@@ -455,7 +455,8 @@ def main() -> int:
     )
     dev_only = parser.parse_args().dev
     try:
-        examples = load_examples(PROCESSED)
+        # Campaigns are measured as incidents, by run_incidents.py.
+        examples = [e for e in load_examples(PROCESSED) if e.split != "campaign"]
         model = load_model(PROCESSED / "model.joblib")
     except FileNotFoundError as exc:
         print(f"{exc.filename} is missing; run `make data` and `make train`", file=sys.stderr)

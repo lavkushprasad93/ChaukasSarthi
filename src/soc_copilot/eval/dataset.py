@@ -15,6 +15,7 @@ class Example:
     """One alert, ready to be ranked and judged."""
 
     alert: Alert
+    event: Event
     features: AlertFeatures
     verdict: Verdict
     label: str
@@ -51,6 +52,7 @@ def load_examples(folder: Path) -> list[Example]:
     return [
         Example(
             alert=record.alert,
+            event=record.event,
             features=values,
             verdict=judge(
                 record.alert.techniques[0],

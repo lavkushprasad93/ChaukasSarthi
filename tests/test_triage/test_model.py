@@ -58,7 +58,7 @@ def make_examples(split: str, seed: int) -> list[Example]:
             verdict = Verdict.TRUE_POSITIVE if attack else Verdict.FALSE_POSITIVE
             label = "attack" if attack else "benign"
             examples.append(
-                Example(alert, features, verdict, label, "src", f"{split}-{group}", split)
+                Example(alert, None, features, verdict, label, "src", f"{split}-{group}", split)
             )
     return examples
 

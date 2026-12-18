@@ -9,6 +9,7 @@ from pathlib import Path
 from download_datasets import LOG_SUFFIXES, RAW, ROOT, Entry, load_manifest
 
 OUTPUT = ROOT / "data" / "processed" / "labels.csv"
+CAMPAIGN_BASIS = "emulation_plan"
 COLUMNS = ("file", "source", "group", "label", "techniques", "label_basis", "split")
 
 
@@ -20,12 +21,15 @@ def assign_splits(entries: list[Entry]) -> dict[str, str]:
     """Put each group in "dev" or "test", so that both hold about half of every technique.
 
     Groups with the same label and techniques are put in hash order and dealt out alternately. The
-    hash also decides which split gets the first one.
+    hash also decides which split gets the first one. Recordings of whole campaigns get a split of
+    their own: nothing is trained or tuned on them.
     """
     strata: dict[str, set[str]] = defaultdict(set)
+    splits = {e.group: "campaign" for e in entries if e.label_basis == CAMPAIGN_BASIS}
     for entry in entries:
+        if entry.group in splits:
+            continue
         strata[f"{entry.label}|{entry.techniques}"].add(entry.group)
-    splits: dict[str, str] = {}
     for stratum, groups in strata.items():
         first = int(_digest(stratum), 16) % 2
         for index, group in enumerate(sorted(groups, key=_digest)):

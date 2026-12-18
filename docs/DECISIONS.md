@@ -25,7 +25,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Benign logs come from Nextron evtx-baseline | Clean captures from several Windows versions, used by the Sigma project for false-positive tests |
 | Splunk attack_data is limited to rule techniques and files up to 5 MB | The full set is about 4 GB |
 | Files that Microsoft Defender blocks are excluded | Results must not depend on local antivirus settings |
-| OTRF compound datasets (APT29) wait until M7 | They matter for correlation, and label many techniques at once |
+| Of the OTRF compound datasets, only the APT29 host logs are used | The only ones with a published plan for every step |
 | Alerts and the events they cite are stored as JSON lines; other events are not stored | Re-reading the logs is fast enough, so a database adds nothing yet |
 | Rules that use an unsupported Sigma feature fail to load | A rule that silently never matches is worse than an error |
 | Rules may be tuned on the `dev` split only | Keeps the `test` split honest. See EVAL_PROTOCOL.md |
@@ -34,6 +34,9 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Ten broad, low-severity rules | The other rules raised only 3 alerts on the benign `dev` logs, so there was nothing to prioritise. Real alert queues contain such rules |
 | Repeated matches are merged for an hour | One program caused 981 identical alerts. Hiding such floods would inflate the volume reduction |
 | A rule history baseline next to the model | The model relies most on the rule, so the fair question is what it adds to a lookup table |
+| Incidents are split by host and time, not by user | An attacker who gains higher rights continues as another user |
+| An incident's score is its highest alert score | On the `dev` split, combining several techniques ranked incidents slightly worse |
+| The APT29 campaigns have their own split | They are used once, as a check on an attack with many steps. Nothing is trained or tuned on them |
 | The heuristic baseline is never tuned | The model is compared with a fixed rule of thumb |
 | Metrics use the standard library | They are short and easy to check by hand |
 | Explanations replace one feature at a time instead of using SHAP | Needs no further dependency and works for any model |

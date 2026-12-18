@@ -10,6 +10,7 @@ them, then writes one row per log file to `data/processed/labels.csv`.
 | EVTX-ATTACK-SAMPLES | attack | Technique inferred from the file name | Technique |
 | OTRF Security-Datasets (atomic, Windows host logs) | attack | Technique from the dataset's metadata | Dataset ID |
 | Splunk attack_data | attack | Technique from the dataset's metadata | Dataset folder |
+| OTRF Security-Datasets, APT29 campaign | attack | Emulation plan | Day |
 | Nextron evtx-baseline (Windows 7, 10, Server 2022, Server 2022 AD) | benign | Clean virtual machines | Machine |
 
 Splunk attack_data holds about 4 GB of Windows XML logs. Only files up to 5 MB whose technique is
@@ -36,7 +37,7 @@ Two kinds of alert on attack files are not judged, because neither answer can be
 Train and test are split by `group`, never by event or alert. EVTX-ATTACK-SAMPLES files of the same
 technique share a group, because they come from one author's lab and are often near-duplicates.
 
-`labels.csv` assigns each group to `dev` or `test`. Groups with the same label and techniques are put
+`labels.csv` assigns each group to `dev` or `test`; the two campaigns have their own split. Groups with the same label and techniques are put
 in hash order and dealt out alternately, so both splits hold about half of every technique. A
 technique with a single group is in one split only.
 
@@ -122,6 +123,31 @@ In M7 a time-zone error was fixed in the JSON reader. It had put Security events
 hours away from the Sysmon events of the same attack, which changed how repeats were merged and which
 alerts counted as nearby. The model was trained again with the same method and all results were
 replaced. The conclusions stayed the same.
+
+## Incidents
+
+`src/soc_copilot/correlate/incidents.py` puts alerts of one host into the same incident while no two
+neighbours are more than an hour apart. The incident's score is its highest alert score, and it is
+shown if that reaches the alert threshold. On the `dev` split, gaps from 10 minutes to 4 hours gave
+similar incidents (136 to 157), and combining the scores of several techniques ranked them
+slightly worse than the highest score (PR-AUC 0.66 against 0.68).
+
+`make eval` measures two things:
+
+1. **Single recordings of the `test` split.** An incident is an attack if one of its alerts is a true
+   positive. Incidents without a judged alert are left out.
+2. **Two campaigns.** OTRF replayed MITRE's APT29 evaluation over two days, on four computers.
+   `data/campaign_steps.csv` lists each step of the published plan with its computers and its
+   techniques under their current ATT&CK IDs. The campaigns form their own split. Rules, model,
+   threshold and grouping were fixed before any alert on them was looked at.
+
+For a campaign, the report shows for each computer whether the plan touched it, how many incidents it
+has and how many are shown. The goal is one shown incident per attacked computer and none on the
+others. A step counts as seen if an alert on its computer has one of its techniques. The plan has no
+times, so an alert can match a step it did not come from, and the count is an upper bound.
+
+Each campaign recording lasts about 40 minutes. They show whether an incident tells the story of an
+attack, but not whether a one-hour gap separates attacks that are days apart.
 
 ## Known limits
 

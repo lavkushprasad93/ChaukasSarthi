@@ -110,6 +110,9 @@ def test_splits_share_out_every_technique() -> None:
     assert splits == assign_splits(list(reversed(ENTRIES)))
     strata: dict[tuple[str, str], dict[str, set[str]]] = {}
     for entry in ENTRIES:
+        if entry.label_basis == "emulation_plan":
+            assert splits[entry.group] == "campaign"
+            continue
         sides = strata.setdefault((entry.label, entry.techniques), {"dev": set(), "test": set()})
         sides[splits[entry.group]].add(entry.group)
     for stratum, sides in strata.items():

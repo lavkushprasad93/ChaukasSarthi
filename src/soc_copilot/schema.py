@@ -85,15 +85,31 @@ class Alert(_Model):
     evidence: tuple[str, ...] = Field(min_length=1, description="raw_ref of each matching event.")
 
 
+class TimelineEntry(_Model):
+    """One alert of an incident."""
+
+    time: AwareDatetime
+    alert_id: str = Field(min_length=1)
+    title: str
+    severity: Severity
+    techniques: tuple[TechniqueId, ...] = ()
+    tactics: tuple[str, ...] = ()
+    score: float = Field(description="Estimated probability that the alert shows an attack.")
+    user: str | None = None
+    description: str = Field(description="What the first evidence event recorded.")
+    evidence: tuple[str, ...] = Field(min_length=1, description="raw_ref of each matching event.")
+
+
 class Incident(_Model):
-    """A group of related alerts on one host."""
+    """Alerts on one host that are close in time."""
 
     incident_id: str = Field(min_length=1)
     host: str
     users: tuple[str, ...] = ()
     start: AwareDatetime
     end: AwareDatetime
-    alert_ids: tuple[str, ...] = Field(min_length=1)
+    severity: Severity
+    score: float = Field(description="The highest alert score.")
     techniques: tuple[TechniqueId, ...] = ()
-    tactics: tuple[str, ...] = ()
-    score: float = 0.0
+    tactics: tuple[str, ...] = Field((), description="In ATT&CK order.")
+    timeline: tuple[TimelineEntry, ...] = Field(min_length=1, description="In time order.")

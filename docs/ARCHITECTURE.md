@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 to M6 are done.
+Data flow. Each stage is filled in as its milestone lands; M1 to M7 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -58,3 +58,9 @@ process rule covers both Sysmon 1 and Security 4688.
 Use `python -m soc_copilot.eval.run_eval --dev` while developing. It never touches the `test` split.
 
 `triage/explain.py` lists the features that moved one alert's score the most.
+
+## Correlate
+
+`correlate/incidents.py` turns scored alerts into `Incident` objects: one host, no gap over an hour,
+with a timeline that cites the evidence of every alert. `eval/run_incidents.py` (part of `make eval`)
+builds them for every recording, writes `data/processed/incidents.jsonl` and measures them.

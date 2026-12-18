@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- M7: incidents with a timeline, the APT29 campaign recordings, and `reports/incidents.md`.
 - M6: gradient boosting model (`make train`), explanations for single alerts, and the comparison with
   the baselines in `make eval`, including one that only knows how often each rule was right.
 - M5: alert features, severity and heuristic baselines, ranking metrics and `make eval`.

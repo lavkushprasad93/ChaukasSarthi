@@ -29,6 +29,7 @@ train: detect
 
 eval: train
 	uv run --locked python -m soc_copilot.eval.run_eval
+	uv run --locked python -m soc_copilot.eval.run_incidents
 
 api:
 	@uv run --locked python scripts/not_implemented.py api M9

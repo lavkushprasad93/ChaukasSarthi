@@ -1,0 +1,50 @@
+group,step,hosts,techniques,summary
+otrf:apt29-day1,1.A,SCRANTON,T1204;T1036;T1571,User opens a disguised payload that connects out on port 1234
+otrf:apt29-day1,1.B,SCRANTON,T1059;T1059.001,Interactive cmd and PowerShell
+otrf:apt29-day1,2.A,SCRANTON,T1083;T1119;T1005;T1560;T1074,"Documents are found, collected and compressed"
+otrf:apt29-day1,2.B,SCRANTON,T1041,Archive is sent over the command channel
+otrf:apt29-day1,3.A,SCRANTON,T1105;T1027,Picture with a hidden PowerShell script is uploaded
+otrf:apt29-day1,3.B,SCRANTON,T1546.015;T1548.002;T1071;T1573,UAC bypass through a COM registration starts the new payload
+otrf:apt29-day1,3.C,SCRANTON,T1112,Registry entries of the bypass are removed
+otrf:apt29-day1,4.A,SCRANTON,T1059.001;T1140,More tools are uploaded and unpacked
+otrf:apt29-day1,4.B,SCRANTON,T1057;T1070.004,First implant is stopped and its files deleted
+otrf:apt29-day1,4.C,SCRANTON,T1083;T1033;T1082;T1016;T1057;T1518.001;T1069;T1106,Discovery script
+otrf:apt29-day1,5.A,SCRANTON,T1543.003,New service for persistence
+otrf:apt29-day1,5.B,SCRANTON,T1547.001,Payload in the Startup folder
+otrf:apt29-day1,6.A,SCRANTON,T1552.001;T1003;T1036,Browser passwords are read with a renamed tool
+otrf:apt29-day1,6.B,SCRANTON,T1552.004,Private keys are exported
+otrf:apt29-day1,6.C,SCRANTON,T1003,Password hashes are dumped
+otrf:apt29-day1,7.A,SCRANTON,T1113;T1115;T1056,"Screenshots, clipboard and keystrokes"
+otrf:apt29-day1,7.B,SCRANTON,T1005;T1560;T1048,Files are encrypted and sent to a WebDAV share
+otrf:apt29-day1,8.A,SCRANTON;NASHUA,T1018;T1021.006;T1057,Remote PowerShell session to a second computer
+otrf:apt29-day1,8.B,SCRANTON;NASHUA,T1027.002,Packed payload is copied to the second computer
+otrf:apt29-day1,8.C,SCRANTON;NASHUA,T1021.002;T1569.002;T1078,Payload is run there with PsExec
+otrf:apt29-day1,9.A,NASHUA,T1105,More tools are uploaded
+otrf:apt29-day1,9.B,NASHUA,T1059.001;T1083;T1119;T1005;T1560;T1074;T1041,Documents are collected and sent out
+otrf:apt29-day1,9.C,NASHUA,T1070.004,Files are deleted
+otrf:apt29-day1,10.A,SCRANTON,T1569.002;T1547.001,After a reboot the service starts the payload
+otrf:apt29-day1,10.B,SCRANTON,T1547.001;T1106;T1134,Startup payload runs with a stolen token
+otrf:apt29-day2,11.A,UTICA,T1204;T1564.004;T1497;T1082;T1120;T1033;T1016;T1057;T1083;T1547.001;T1140;T1059.001;T1071;T1573,User opens a link file that installs a Run key and a PowerShell implant
+otrf:apt29-day2,12.A,UTICA,T1070.006;T1083,File times are changed
+otrf:apt29-day2,12.B,UTICA,T1518.001,Antivirus products are listed
+otrf:apt29-day2,12.C,UTICA,T1012,Installed software is read from the registry
+otrf:apt29-day2,13.A,UTICA,T1082,Computer name
+otrf:apt29-day2,13.B,UTICA,T1518.001,Domain name
+otrf:apt29-day2,13.C,UTICA,T1033,Current user
+otrf:apt29-day2,13.D,UTICA,T1057,Running processes
+otrf:apt29-day2,14.A,UTICA,T1546.015;T1548.002,UAC bypass through a COM registration
+otrf:apt29-day2,14.B,UTICA,T1047;T1105;T1003;T1027;T1057;T1140,Mimikatz is downloaded and run through a WMI class
+otrf:apt29-day2,15.A,UTICA,T1546.003;T1033,WMI event subscription for persistence
+otrf:apt29-day2,16.A,UTICA;NEWYORK,T1018,Domain controller is found
+otrf:apt29-day2,16.B,UTICA,T1033;T1106,Domain SID is read
+otrf:apt29-day2,16.C,UTICA;NEWYORK,T1078;T1021.006,Remote PowerShell session to the domain controller
+otrf:apt29-day2,16.D,UTICA;NEWYORK,T1105;T1003,Mimikatz is copied there and dumps the KRBTGT hash
+otrf:apt29-day2,17.A,UTICA,T1114,Emails are collected
+otrf:apt29-day2,17.B,UTICA,T1005;T1074,A file is staged
+otrf:apt29-day2,17.C,UTICA,T1560;T1027,The file is compressed and disguised
+otrf:apt29-day2,18.A,UTICA,T1102;T1048,The file is sent to OneDrive
+otrf:apt29-day2,19.A,UTICA,T1070.004;T1055,Files are deleted from inside PowerShell
+otrf:apt29-day2,19.B,UTICA,T1070.004;T1055,Files are deleted from inside PowerShell
+otrf:apt29-day2,19.C,UTICA,T1070.004;T1055,Files are deleted from inside PowerShell
+otrf:apt29-day2,20.A,UTICA,T1218.011;T1546.003;T1059.001,After a reboot both persistence methods start
+otrf:apt29-day2,20.B,UTICA;SCRANTON,T1550.003;T1021.006;T1136,"Golden ticket, remote session to another computer and a new account"

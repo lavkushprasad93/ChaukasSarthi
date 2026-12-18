@@ -114,8 +114,11 @@ def main() -> int:
         _open("evidence.jsonl") as evidence,
         _open("processes.jsonl") as processes,
     ):
-        results = pool.map(detect_file, [row["file"] for row in rows])
-        for row, result in zip(rows, results, strict=True):
+        # Largest first, so that the longest log does not start last.
+        by_size = sorted(rows, key=lambda row: -(RAW / row["file"]).stat().st_size)
+        running = {row["file"]: pool.submit(detect_file, row["file"]) for row in by_size}
+        for row in rows:
+            result = running.pop(row["file"]).result()
             alerts.writelines(f"{line}\n" for line in result.alerts)
             evidence.writelines(f"{line}\n" for line in result.evidence)
             processes.write(f"{result.processes}\n")
