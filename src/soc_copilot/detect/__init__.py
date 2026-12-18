@@ -1,0 +1,1 @@
+"""Sigma-subset detection engine."""
