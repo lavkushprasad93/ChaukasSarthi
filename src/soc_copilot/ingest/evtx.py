@@ -1,65 +1,40 @@
 """EVTX file reader."""
 
-import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
-from Evtx.Evtx import ChunkHeader, Evtx
+from evtx import PyEvtxParser
 
 from soc_copilot.ingest.records import IngestError, RawRecord
 
 _NS = "{http://schemas.microsoft.com/win/2004/08/events/event}"
-_PADDED_HEX = re.compile(r"0x0+([0-9a-f]+)")
-_RECORD_MAGIC = 0x00002A2A
-# A 64 KiB chunk cannot hold more records than this (24-byte minimum record size).
-_MAX_CHUNK_RECORDS = 0x10000 // 24
 
 
 def read_evtx(path: Path, name: str) -> Iterator[RawRecord | IngestError]:
     """Yield one item per source record: the record, or the reason it could not be read."""
-    with Evtx(str(path)) as log:
-        header = log.get_file_header()
-        if not header.check_magic():
-            raise ValueError(f"{name} is not an EVTX file")
-        # A log copied from a running system is "dirty": its header undercounts the chunks, so
-        # read to the end of the file. The space after the last used chunk has no signature.
-        declared = header.chunk_count()
-        for index, chunk in enumerate(header.chunks(include_inactive=header.is_dirty())):
-            if index >= declared and not chunk.check_magic():
-                continue
-            yield from _read_chunk(chunk, name, index)
-
-
-def _read_chunk(chunk: ChunkHeader, source: str, index: int) -> Iterator[RawRecord | IngestError]:
-    where = f"{source}#chunk{index}"
-    if not chunk.check_magic():
-        yield IngestError(where, "invalid chunk header")
-        return
-
-    seen = 0
-    # python-evtx raises many unrelated exception types on corrupt input, so catch them all.
     try:
-        for record in chunk.records():
-            seen += 1
-            raw_ref = f"{source}#{record.record_num()}"
-            try:
-                # python-evtx does not check these itself and would return a damaged record.
-                if record.magic() != _RECORD_MAGIC or record.size() != record.size2():
-                    raise ValueError("invalid record header")
-                yield parse_event_xml(record.xml(), raw_ref)
-            except Exception as exc:
-                yield IngestError(raw_ref, f"{type(exc).__name__}: {exc}")
-    except Exception as exc:
-        yield IngestError(where, f"chunk unreadable after {seen} records: {exc}")
-        seen += 1
+        records = iter(PyEvtxParser(str(path)).records())
+    except RuntimeError as exc:
+        raise ValueError(f"{name} is not an EVTX file") from exc
 
-    # The library stops quietly at a corrupt record; the header says how many to expect.
-    expected = chunk.log_last_record_number() - chunk.log_first_record_number() + 1
-    if 0 < expected <= _MAX_CHUNK_RECORDS:
-        for missing in range(seen, expected):
-            yield IngestError(f"{where}/{missing}", "record missing or corrupt")
+    position = 0
+    while True:
+        position += 1
+        # The parser raises for a damaged record or chunk and then carries on with the next one.
+        try:
+            record = next(records)
+        except StopIteration:
+            return
+        except RuntimeError as exc:
+            yield IngestError(f"{name}#position{position}", str(exc))
+            continue
+        raw_ref = f"{name}#{record['event_record_id']}"
+        try:
+            yield parse_event_xml(record["data"], raw_ref)
+        except (SyntaxError, ValueError) as exc:  # ElementTree's ParseError is a SyntaxError
+            yield IngestError(raw_ref, f"{type(exc).__name__}: {exc}")
 
 
 def parse_event_xml(xml: str, raw_ref: str) -> RawRecord:
@@ -102,16 +77,9 @@ def _event_data(root: ET.Element) -> dict[str, str]:
 
     data: dict[str, str] = {}
     for name, value in pairs:
-        value = _strip_hex_padding(value)
         data[name] = f"{data[name]}\n{value}" if name in data else value
     return data
 
 
 def _local_name(element: ET.Element) -> str:
     return element.tag.rpartition("}")[2]
-
-
-def _strip_hex_padding(value: str) -> str:
-    """Undo python-evtx zero-padding: Windows shows 0x1fffff, the library 0x001fffff."""
-    match = _PADDED_HEX.fullmatch(value)
-    return f"0x{match[1]}" if match else value

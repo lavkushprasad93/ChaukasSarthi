@@ -29,8 +29,8 @@ class IngestResult:
     errors: list[IngestError] = field(default_factory=list)
 
 
-def ingest_file(path: Path, name: str | None = None) -> IngestResult:
-    """Read and normalise one log file.
+def read_events(path: Path, name: str | None = None) -> Iterator[Event | IngestError]:
+    """Read and normalise one log file, yielding one item per source record.
 
     `name` prefixes every raw_ref. Pass the path relative to the dataset folder when reading
     several files, because different datasets reuse the same file names.
@@ -38,13 +38,22 @@ def ingest_file(path: Path, name: str | None = None) -> IngestResult:
     reader = _READERS.get(path.suffix.lower())
     if reader is None:
         raise ValueError(f"unsupported log format: {path.name}")
-    result = IngestResult()
     for item in reader(path, name or path.name):
         if isinstance(item, IngestError):
-            result.errors.append(item)
+            yield item
             continue
         try:
-            result.events.append(normalise(item))
+            yield normalise(item)
         except ValidationError as exc:
-            result.errors.append(IngestError(item.raw_ref, str(exc)))
+            yield IngestError(item.raw_ref, str(exc))
+
+
+def ingest_file(path: Path, name: str | None = None) -> IngestResult:
+    """Collect `read_events` into lists. Prefer `read_events` for large files."""
+    result = IngestResult()
+    for item in read_events(path, name):
+        if isinstance(item, IngestError):
+            result.errors.append(item)
+        else:
+            result.events.append(item)
     return result

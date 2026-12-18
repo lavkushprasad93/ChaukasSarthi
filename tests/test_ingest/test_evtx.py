@@ -32,20 +32,6 @@ def test_utc_suffix_timestamp() -> None:
     assert parse_event_xml(xml, "r").timestamp == expected
 
 
-@pytest.mark.parametrize(
-    ("rendered", "expected"),
-    [
-        ("0x001fffff", "0x1fffff"),
-        ("0x0000000000000000", "0x0"),
-        ("0x1010", "0x1010"),
-        ("run 0x0012", "run 0x0012"),
-    ],
-)
-def test_hex_padding_is_removed(rendered: str, expected: str) -> None:
-    body = f'<EventData><Data Name="GrantedAccess">{rendered}</Data></EventData>'
-    assert parse_event_xml(event_xml(body), "r").data == {"GrantedAccess": expected}
-
-
 def test_user_data_events() -> None:
     body = """<UserData><LogFileCleared xmlns="http://example.test/other">
 <SubjectUserName>alice</SubjectUserName></LogFileCleared></UserData>"""

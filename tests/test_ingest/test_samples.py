@@ -62,16 +62,15 @@ def test_two_log_sources_agree_on_the_same_process() -> None:
 
 
 @pytest.mark.parametrize(
-    ("field_offset", "damage", "readable"),
+    ("field_offset", "damage"),
     [
-        pytest.param(0, b"\0\0\0\0", 5, id="signature"),
-        pytest.param(4, b"\xff\xff\xff\xff", 2, id="size hides later records"),
+        pytest.param(0, b"\0\0\0\0", id="signature"),
+        pytest.param(4, b"\xff\xff\xff\xff", id="size"),
+        pytest.param(24, b"\xee" * 200, id="content"),
     ],
 )
-def test_corrupt_records_are_reported(
-    tmp_path: Path, field_offset: int, damage: bytes, readable: int
-) -> None:
-    """Damage the third record of a real file: nothing may disappear without an error."""
+def test_corrupt_record_is_reported(tmp_path: Path, field_offset: int, damage: bytes) -> None:
+    """Damage the third record of a real file: only that one is lost, and it is reported."""
     content = bytearray(sample(SYSMON_EVTX).read_bytes())
     record = -1
     for _ in range(3):
@@ -81,8 +80,7 @@ def test_corrupt_records_are_reported(
     path = tmp_path / "corrupt.evtx"
     path.write_bytes(content)
     result = ingest_file(path)
-    assert len(result.events) == readable
-    assert len(result.events) + len(result.errors) == 6
+    assert (len(result.events), len(result.errors)) == (5, 1)
 
 
 def test_dirty_log_is_read_past_its_stale_chunk_count(tmp_path: Path) -> None:
