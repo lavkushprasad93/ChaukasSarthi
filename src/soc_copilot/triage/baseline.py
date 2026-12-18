@@ -1,6 +1,7 @@
 """Baseline alert rankings that a trained model has to beat. A higher score is more urgent."""
 
 import math
+from collections.abc import Iterable
 
 from soc_copilot.features.build import AlertFeatures
 
@@ -27,3 +28,21 @@ def heuristic_score(features: AlertFeatures) -> float:
     # A rule that keeps firing is more likely to be noise.
     score -= 0.5 * math.log10(1 + features.same_rule_nearby)
     return score
+
+
+class RuleHistory:
+    """Baseline C: how often a rule was right on past alerts, which an analyst could note down."""
+
+    def __init__(self, history: Iterable[tuple[str, str, bool]]) -> None:
+        """`history` holds (rule, group, whether the alert was a true positive)."""
+        self._history = list(history)
+        self._average = sum(hit for *_, hit in self._history) / len(self._history)
+
+    def score(self, rule: str, group: str) -> float:
+        """Share of true positives among the rule's alerts in other groups.
+
+        One made-up alert with the average share is added, so that rules with few alerts stay close
+        to the average.
+        """
+        hits = [hit for r, g, hit in self._history if r == rule and g != group]
+        return (sum(hits) + self._average) / (len(hits) + 1)

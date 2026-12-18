@@ -26,7 +26,7 @@ from soc_copilot.eval.metrics import (
 )
 from soc_copilot.features.build import SEVERITY_RANK
 from soc_copilot.schema import Severity
-from soc_copilot.triage.baseline import heuristic_score, severity_score
+from soc_copilot.triage.baseline import RuleHistory, heuristic_score, severity_score
 from soc_copilot.triage.predict import TriageModel, load_model
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -55,6 +55,10 @@ VIEWS: dict[str, tuple[str, Callable[[Example], bool]]] = {
         "False positives from benign logs only",
         lambda e: _judged(e) and (is_positive(e) or e.label == "benign"),
     ),
+    "attack_only": (
+        "False positives from attack logs only",
+        lambda e: _judged(e) and e.label == "attack",
+    ),
     "without_low_rules": (
         "Without the low-severity rules",
         lambda e: _judged(e) and e.features.severity > SEVERITY_RANK[Severity.LOW],
@@ -79,6 +83,14 @@ def build_rankings(examples: Sequence[Example], model: TriageModel | None) -> Ra
         "Severity": dict(zip(ids, map(severity_score, features), strict=True)),
         "Heuristic": dict(zip(ids, map(heuristic_score, features), strict=True)),
     }
+    history = RuleHistory(
+        (e.features.rule, e.group, is_positive(e))
+        for e in examples
+        if e.split == "dev" and _judged(e)
+    )
+    rankings["Rule history"] = {
+        e.alert.alert_id: history.score(e.features.rule, e.group) for e in examples
+    }
     if model:
         _check_model(examples, model)
         rankings["Model"] = dict(zip(ids, model.score(features), strict=True))
@@ -95,14 +107,14 @@ def _check_model(examples: Sequence[Example], model: TriageModel) -> None:
 
 
 def evaluate(
-    dev: Sequence[Example], test: Sequence[Example], scores_by_id: dict[str, float]
+    dev: Sequence[Example], test: Sequence[Example], name: str, rankings: Rankings
 ) -> dict[str, Any]:
-    """Choose the threshold on `dev`, then measure on `test`."""
+    """Choose the threshold of ranking `name` on `dev`, then measure on `test`."""
+    scores_by_id = rankings[name]
     dev_scores = [scores_by_id[example.alert.alert_id] for example in dev]
     threshold = threshold_for_recall([is_positive(e) for e in dev], dev_scores, TARGET_RECALL)
     labels = [is_positive(example) for example in test]
     scores = [scores_by_id[example.alert.alert_id] for example in test]
-    severity = [severity_score(example.features) for example in test]
     groups = [example.group for example in test]
 
     def interval(metric: Callable[[list[bool], list[float]], float]) -> list[float]:
@@ -111,19 +123,30 @@ def evaluate(
         )
         return [_round(low), _round(high)]
 
-    def gain(drawn: list[int]) -> float:
-        drawn_labels = [labels[i] for i in drawn]
-        return average_precision(drawn_labels, [scores[i] for i in drawn]) - average_precision(
-            drawn_labels, [severity[i] for i in drawn]
-        )
+    def gain_over(baseline: str) -> tuple[float | None, list[float | None]]:
+        other = [rankings[baseline][example.alert.alert_id] for example in test]
+
+        def gain(drawn: list[int]) -> float:
+            drawn_labels = [labels[i] for i in drawn]
+            return average_precision(drawn_labels, [scores[i] for i in drawn]) - average_precision(
+                drawn_labels, [other[i] for i in drawn]
+            )
+
+        low, high = bootstrap_interval(groups, gain)
+        return _round(gain(list(range(len(test))))), [_round(low), _round(high)]
+
+    over_severity = gain_over("Severity")
+    over_history = gain_over("Rule history")
 
     attacks = {e.group for e in test if is_positive(e)}
     kept = {e.group for e, s in zip(test, scores, strict=True) if is_positive(e) and s >= threshold}
     return {
         "pr_auc": _round(average_precision(labels, scores)),
         "pr_auc_95ci": interval(average_precision),
-        "pr_auc_gain_over_severity": _round(gain(list(range(len(test))))),
-        "pr_auc_gain_over_severity_95ci": [_round(v) for v in bootstrap_interval(groups, gain)],
+        "pr_auc_gain_over_severity": over_severity[0],
+        "pr_auc_gain_over_severity_95ci": over_severity[1],
+        "pr_auc_gain_over_rule_history": over_history[0],
+        "pr_auc_gain_over_rule_history_95ci": over_history[1],
         "threshold": _round(threshold),
         **_at_threshold(confusion(labels, scores, threshold)),
         "recall_95ci": interval(lambda y, s: confusion(y, s, threshold).recall),
@@ -239,7 +262,7 @@ def build_report(
             "title": title,
             "alerts": len(measured),
             "true_positives": sum(map(is_positive, measured)),
-            "rankings": {name: evaluate(dev, measured, s) for name, s in rankings.items()},
+            "rankings": {name: evaluate(dev, measured, name, rankings) for name in rankings},
         }
         if view == "main":
             thresholds = {
@@ -310,8 +333,8 @@ def render(report: dict[str, Any]) -> str:
         ]
         lines += _table(
             [
-                *("Ranking", "PR-AUC", "Gain over severity", "Recall", "Volume reduction"),
-                *("Precision", "F1", "FP rate"),
+                *("Ranking", "PR-AUC", "Gain over severity", "Gain over rule history"),
+                *("Recall", "Volume reduction", "Precision", "F1", "FP rate"),
                 *("Attack groups kept", *(f"Precision at {k}" for k in TOP_K)),
             ],
             [
@@ -319,6 +342,7 @@ def render(report: dict[str, Any]) -> str:
                     name,
                     _with_interval(r, "pr_auc", "{:.3f}"),
                     _with_interval(r, "pr_auc_gain_over_severity", "{:+.3f}"),
+                    _with_interval(r, "pr_auc_gain_over_rule_history", "{:+.3f}"),
                     _with_interval(r, "recall", "{:.0%}"),
                     _with_interval(r, "volume_reduction", "{:.0%}"),
                     _format(r["precision"], "{:.0%}"),

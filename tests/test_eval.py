@@ -161,6 +161,7 @@ def test_report(processed: Path) -> None:
     assert views == {
         "main": 8,
         "benign_only": 7,
+        "attack_only": 3,
         "without_low_rules": 3,
         "log_cleared_counted": 9,
     }

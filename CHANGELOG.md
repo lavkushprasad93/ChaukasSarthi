@@ -4,7 +4,7 @@
 
 ### Added
 - M6: gradient boosting model (`make train`), explanations for single alerts, and the comparison with
-  the baselines in `make eval`.
+  the baselines in `make eval`, including one that only knows how often each rule was right.
 - M5: alert features, severity and heuristic baselines, ranking metrics and `make eval`.
 - Ten broad, low-severity rules, so that the benign logs raise alerts to prioritise.
 - `make detect` also stores the events that alerts cite and the programs started in each log.

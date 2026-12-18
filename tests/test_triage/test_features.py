@@ -8,7 +8,7 @@ import pytest
 
 from soc_copilot.features.build import AlertFeatures, AlertRecord, Rarity, build_features
 from soc_copilot.schema import Alert, Event, Severity
-from soc_copilot.triage.baseline import heuristic_score, severity_score
+from soc_copilot.triage.baseline import RuleHistory, heuristic_score, severity_score
 
 START = datetime(2024, 1, 1, tzinfo=UTC)
 TOOL = "C:\\Users\\a\\AppData\\Local\\Tool.exe"
@@ -144,3 +144,13 @@ def test_severity_baseline_uses_nothing_else() -> None:
 def test_heuristic_baseline(change: dict, difference: float) -> None:
     score = heuristic_score(replace(BASE, **change)) - heuristic_score(BASE)
     assert math.isclose(score, difference)
+
+
+def test_rule_history_leaves_out_the_alerts_own_group() -> None:
+    history = RuleHistory([("r1", "g1", True), ("r1", "g2", True), ("r2", "g2", False)] * 2)
+    average = 2 / 3
+    assert history.score("r1", "new") == pytest.approx((4 + average) / 5)
+    assert history.score("r1", "g1") == pytest.approx((2 + average) / 3)
+    assert history.score("r2", "new") == pytest.approx(average / 3)
+    # Nothing is known about a rule that only fired in the alert's own group, or never.
+    assert history.score("r2", "g2") == history.score("r3", "new") == pytest.approx(average)

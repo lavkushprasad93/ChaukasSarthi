@@ -67,14 +67,16 @@ Alerts with equal scores are treated as one step, so their order cannot change a
 come from drawing whole groups again 1,000 times, because alerts of one group are not independent.
 The test split has benign logs from only two machines, so the intervals understate that uncertainty.
 
-The same metrics are reported for four sets of alerts:
+The same metrics are reported for five sets of alerts:
 
 1. **All judged alerts.** The main result.
 2. **False positives from benign logs only.** Leaves out false positives on attack files, many of
    which are other steps of the attack.
-3. **Without the low-severity rules.** Ten broad rules were added in M5 so that there is something to
+3. **False positives from attack logs only.** Leaves out the benign logs, so a ranking cannot gain by
+   telling the two kinds of log apart.
+4. **Without the low-severity rules.** Ten broad rules were added in M5 so that there is something to
    prioritise. They make a large volume reduction easy, so this view shows what is left without them.
-4. **Log-cleared alerts counted as false positives.**
+5. **Log-cleared alerts counted as false positives.**
 
 ## Features
 
@@ -92,6 +94,8 @@ each other than a short one.
 - **Heuristic:** severity, plus points for other tactics nearby, a rare program and a user-writable
   folder, minus points for a rule that keeps firing. The weights were set by hand before any result
   was seen and stay fixed.
+- **Rule history:** how often the rule was right on the `dev` split. For `dev` alerts, their own group
+  is left out. It shows how much of the model's result needs nothing but the rule's name.
 
 ## Model
 
@@ -110,6 +114,9 @@ each other than a short one.
 The model beats the severity baseline only if the 95% interval of its PR-AUC gain over severity, on
 all judged alerts of the `test` split, lies above zero. This was written down before the model was
 measured there. The baselines had been measured on the `test` split in M5, so that part was known.
+
+The rule history baseline and the view with attack logs only were added after the model had been
+measured on the `test` split. The model was not changed after that measurement.
 
 ## Known limits
 

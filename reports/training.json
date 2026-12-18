@@ -1,0 +1,102 @@
+{
+  "split": "dev",
+  "alerts": 412,
+  "true_positives": 91,
+  "groups": 85,
+  "folds": 5,
+  "repeats": 5,
+  "severity_pr_auc": 0.64066,
+  "logistic_regression": {
+    "pr_auc": 0.63105,
+    "lowest": 0.549902,
+    "highest": 0.70696
+  },
+  "gradient_boosting": [
+    {
+      "max_leaf_nodes": 4,
+      "min_samples_leaf": 5,
+      "pr_auc": 0.626655,
+      "lowest": 0.589613,
+      "highest": 0.64725
+    },
+    {
+      "max_leaf_nodes": 4,
+      "min_samples_leaf": 10,
+      "pr_auc": 0.62398,
+      "lowest": 0.590601,
+      "highest": 0.651679
+    },
+    {
+      "max_leaf_nodes": 4,
+      "min_samples_leaf": 20,
+      "pr_auc": 0.626484,
+      "lowest": 0.596074,
+      "highest": 0.654198
+    },
+    {
+      "max_leaf_nodes": 8,
+      "min_samples_leaf": 5,
+      "pr_auc": 0.665833,
+      "lowest": 0.634541,
+      "highest": 0.689432
+    },
+    {
+      "max_leaf_nodes": 8,
+      "min_samples_leaf": 10,
+      "pr_auc": 0.668525,
+      "lowest": 0.654079,
+      "highest": 0.698917
+    },
+    {
+      "max_leaf_nodes": 8,
+      "min_samples_leaf": 20,
+      "pr_auc": 0.652443,
+      "lowest": 0.628545,
+      "highest": 0.670207
+    },
+    {
+      "max_leaf_nodes": 16,
+      "min_samples_leaf": 5,
+      "pr_auc": 0.669997,
+      "lowest": 0.649765,
+      "highest": 0.694617
+    },
+    {
+      "max_leaf_nodes": 16,
+      "min_samples_leaf": 10,
+      "pr_auc": 0.683602,
+      "lowest": 0.634965,
+      "highest": 0.707088
+    },
+    {
+      "max_leaf_nodes": 16,
+      "min_samples_leaf": 20,
+      "pr_auc": 0.659951,
+      "lowest": 0.641333,
+      "highest": 0.680644
+    }
+  ],
+  "chosen": {
+    "max_leaf_nodes": 16,
+    "min_samples_leaf": 10,
+    "pr_auc": 0.683602,
+    "lowest": 0.634965,
+    "highest": 0.707088
+  },
+  "importance": {
+    "rule": 0.208769,
+    "alerts_nearby": 0.129547,
+    "severity": 0.105932,
+    "same_rule_nearby": 0.028261,
+    "rules_nearby": 0.023543,
+    "program_share": 0.020527,
+    "tactics_nearby": 0.019842,
+    "repeats": 0.005654,
+    "command_length": 0.005294,
+    "program_folder": 0.003369,
+    "tactic": 0.00211,
+    "command_entropy": 7e-05,
+    "parent_child_share": -0.000536,
+    "user_type": -0.001978
+  }
+}

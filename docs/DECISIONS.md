@@ -33,6 +33,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | More rule files than the 15 planned behaviours | One technique per rule keeps alerts and coverage clear, and one behaviour can show up in different logs |
 | Ten broad, low-severity rules | The other rules raised only 3 alerts on the benign `dev` logs, so there was nothing to prioritise. Real alert queues contain such rules |
 | Repeated matches are merged for an hour | One program caused 981 identical alerts. Hiding such floods would inflate the volume reduction |
+| A rule history baseline next to the model | The model relies most on the rule, so the fair question is what it adds to a lookup table |
 | The heuristic baseline is never tuned | The model is compared with a fixed rule of thumb |
 | Metrics use the standard library | They are short and easy to check by hand |
 | Explanations replace one feature at a time instead of using SHAP | Needs no further dependency and works for any model |
