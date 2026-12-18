@@ -1,0 +1,30 @@
+title: Unsigned Library Loaded From a User-Writable Folder
+id: e9d9582b-e7c9-4fc2-a4e3-e3167c27b8f9
+status: experimental
+description: >-
+  Detects a program loading a library without a valid signature from a folder any user can write
+  to.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1574/001/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.defense-evasion
+  - attack.t1574.001
+logsource:
+  product: windows
+  category: image_load
+detection:
+  selection:
+    ImageLoaded|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+    Signed: 'false'
+  condition: selection
+falsepositives:
+  - Very common. Many installers and desktop programs ship unsigned libraries.
+level: low

@@ -25,11 +25,15 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Splunk attack_data is limited to rule techniques and files up to 5 MB | The full set is about 4 GB |
 | Files that Microsoft Defender blocks are excluded | Results must not depend on local antivirus settings |
 | OTRF compound datasets (APT29) wait until M7 | They matter for correlation, and label many techniques at once |
-| Alerts are stored as JSON lines; events are not stored | Re-reading the logs is fast enough, so a database adds nothing yet |
+| Alerts and the events they cite are stored as JSON lines; other events are not stored | Re-reading the logs is fast enough, so a database adds nothing yet |
 | Rules that use an unsupported Sigma feature fail to load | A rule that silently never matches is worse than an error |
 | Rules may be tuned on the `dev` split only | Keeps the `test` split honest. See EVAL_PROTOCOL.md |
 | ATT&CK IDs follow v18 | v19 (April 2026) splits the Defense Evasion tactic and moves techniques such as T1562, but the spec and the dataset labels use the earlier IDs |
 | More rule files than the 15 planned behaviours | One technique per rule keeps alerts and coverage clear, and one behaviour can show up in different logs |
+| Ten broad, low-severity rules | The other rules raised only 3 alerts on the benign `dev` logs, so there was nothing to prioritise. Real alert queues contain such rules |
+| Repeated matches are merged for an hour | One program caused 981 identical alerts. Hiding such floods would inflate the volume reduction |
+| The heuristic baseline is never tuned | The model is compared with a fixed rule of thumb |
+| Metrics use the standard library | They are short, and M5 needs no machine learning package |
 | Brute force uses Sigma correlation rules | The Sigma standard replaced the older `timeframe` syntax with them |
 | CI actions pinned to commit SHAs | Tags can be moved |
 

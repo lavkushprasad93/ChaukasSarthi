@@ -50,6 +50,49 @@ The split was introduced in M4. Before that, the five M3 rules had been run on a
 counts and missed files had been looked at. The `test` split is therefore not completely unseen for
 them.
 
+## What is measured
+
+A ranking gives every alert a score. The threshold is the highest score that keeps 95% of the true
+positives on the `dev` split. Everything reported is then measured on the `test` split, so the recall
+there can be higher or lower than 95%.
+
+- **PR-AUC**, the area under the precision-recall curve (average precision). An unranked queue scores
+  the share of true positives.
+- **Volume reduction:** the share of alerts below the threshold, which an analyst would not see.
+- **Attack groups kept:** groups with at least one true positive still above the threshold. One
+  missed alert matters less when another alert shows the same attack.
+- Precision, recall, F1, false-positive rate, confusion matrix and the precision of the top alerts.
+
+Alerts with equal scores are treated as one step, so their order cannot change a result. Intervals
+come from drawing whole groups again 1,000 times, because alerts of one group are not independent.
+The test split has benign logs from only two machines, so the intervals understate that uncertainty.
+
+The same metrics are reported for four sets of alerts:
+
+1. **All judged alerts.** The main result.
+2. **False positives from benign logs only.** Leaves out false positives on attack files, many of
+   which are other steps of the attack.
+3. **Without the low-severity rules.** Ten broad rules were added in M5 so that there is something to
+   prioritise. They make a large volume reduction easy, so this view shows what is left without them.
+4. **Log-cleared alerts counted as false positives.**
+
+## Features
+
+`src/soc_copilot/features/build.py` builds them. Host and user names, dates, time of day, data source
+and file names are left out, because a model could use them to recognise the recording. The spec lists
+time of day, but here it only shows when a lab was used. Program rarity is fitted on the `dev` split,
+and an alert's own group does not count towards it.
+
+Some context still depends on the recording. A long recording of a busy computer has more alerts near
+each other than a short one.
+
+## Baselines
+
+- **Severity:** the rule's severity.
+- **Heuristic:** severity, plus points for other tactics nearby, a rare program and a user-writable
+  folder, minus points for a rule that keeps firing. The weights were set by hand before any result
+  was seen and stay fixed.
+
 ## Known limits
 
 - **File-level labels.** An attack file also contains normal background activity. A rule that fires

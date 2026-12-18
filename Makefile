@@ -27,8 +27,8 @@ coverage:
 train:
 	@uv run --locked python scripts/not_implemented.py train M6
 
-eval:
-	@uv run --locked python scripts/not_implemented.py eval M5
+eval: detect
+	uv run --locked python -m soc_copilot.eval.run_eval
 
 api:
 	@uv run --locked python scripts/not_implemented.py api M9

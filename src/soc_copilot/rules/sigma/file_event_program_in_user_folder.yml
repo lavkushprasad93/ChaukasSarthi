@@ -1,0 +1,40 @@
+title: Program or Script Written to a User-Writable Folder
+id: 052435ba-7139-4c62-9e7f-ccca2820e1dc
+status: experimental
+description: >-
+  Detects a program, library or script created in a folder any user can write to, where
+  downloaded attack tools are usually placed.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1105/
+date: 2026-12-18
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+    TargetFilename|endswith:
+      - '.exe'
+      - '.dll'
+      - '.scr'
+      - '.bat'
+      - '.cmd'
+      - '.ps1'
+      - '.vbs'
+      - '.js'
+      - '.hta'
+  # PowerShell writes these files itself to test its execution policy.
+  filter_policy_test:
+    TargetFilename|contains: '\__PSScriptPolicyTest_'
+  condition: selection and not filter_policy_test
+falsepositives:
+  - Very common. Installers, updaters and browser downloads do this.
+level: low

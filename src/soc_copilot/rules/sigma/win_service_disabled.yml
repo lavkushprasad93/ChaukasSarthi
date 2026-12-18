@@ -1,0 +1,23 @@
+title: Service Disabled
+id: afda00de-f93f-404e-94bf-6dd76969c13c
+status: experimental
+description: >-
+  Detects the start type of a service being changed to disabled. Attackers disable security and
+  backup services before they act.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1562/001/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7040
+    param3: disabled
+  condition: selection
+falsepositives:
+  - Windows updates, software removal and administrators turning off unused services.
+level: low

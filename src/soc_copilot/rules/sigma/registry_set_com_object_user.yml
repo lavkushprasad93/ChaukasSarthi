@@ -1,0 +1,26 @@
+title: COM Object Registered for One User
+id: 243173a8-645e-4e9f-8685-57e1a4e15171
+status: experimental
+description: >-
+  Detects a COM object registered in a user's part of the registry. It takes priority over the
+  one for the whole computer, so attackers use it to run their code inside other programs.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1546/015/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1546.015
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|startswith: 'HKU\'
+    TargetObject|contains:
+      - '\InprocServer32\'
+      - '\LocalServer32\'
+  condition: selection
+falsepositives:
+  - Software installed for one user, such as OneDrive, Teams and Dropbox.
+level: low

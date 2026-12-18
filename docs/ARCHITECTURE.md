@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 to M4 are done.
+Data flow. Each stage is filled in as its milestone lands; M1 to M5 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -8,7 +8,7 @@ Data flow. Each stage is filled in as its milestone lands; M1 to M4 are done.
 | Detection engine | `soc_copilot.detect`, `soc_copilot/rules/sigma` | M3-M4 |
 | Features | `soc_copilot.features` | M5 |
 | Evaluation harness | `soc_copilot.eval` | M5 |
-| ML triage | `soc_copilot.triage` | M5-M6 |
+| Baselines and ML triage | `soc_copilot.triage` | M5-M6 |
 | Correlation | `soc_copilot.correlate` | M7 |
 | LLM summary and verifier | `soc_copilot.llm` | M8 |
 | API and dashboard | `soc_copilot.api`, `ui/` | M9 |
@@ -33,7 +33,8 @@ Use `read_events` to stream large files.
 2. `sigma_eval.py` compiles the rule's log source and detection sections into functions. Its module
    docstring lists the supported Sigma subset. Anything else is rejected at load time.
 3. `engine.py` runs the compiled rules over the events of one log and emits an `Alert` for each match.
-   Alert IDs are derived from the rule and evidence, so repeated runs give identical output.
+   Repeats by the same program on the same computer are merged for an hour. Alert IDs are derived
+   from the rule and evidence, so repeated runs give identical output.
 4. `sigma_correlation.py` finds bursts of events, and a burst followed by another event. A
    correlation rule shares a file with the base rules it counts; base rules raise no alerts. The
    engine keeps only matching events, sorts them by time and evaluates correlations at the end of
@@ -41,3 +42,15 @@ Use `read_events` to stream large files.
 
 Rules use Sigma field names. `sigma_eval.py` maps those whose names differ between log sources, so one
 process rule covers both Sysmon 1 and Security 4688.
+
+## Evaluate
+
+`make detect` stores the alerts, the events they cite and the programs started in each log under
+`data/processed`. `make eval` runs it and then:
+
+1. `eval/dataset.py` joins alerts with their labels and builds features (`features/build.py`).
+2. `triage/baseline.py` scores every alert.
+3. `eval/run_eval.py` picks thresholds on the `dev` split, measures on the `test` split and writes
+   `reports/metrics.json` and `reports/evaluation.md`.
+
+Use `python -m soc_copilot.eval.run_eval --dev` while developing. It never touches the `test` split.

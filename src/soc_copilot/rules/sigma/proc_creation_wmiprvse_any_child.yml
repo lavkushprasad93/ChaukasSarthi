@@ -1,0 +1,28 @@
+title: Program Started by the WMI Provider Host
+id: be9e36cf-a6dc-41ca-98e0-15de63b61223
+status: experimental
+description: >-
+  Detects any program started through WMI, except helpers of WMI itself.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1047/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1047
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith: '\wmiprvse.exe'
+  filter_helper:
+    Image|endswith:
+      - '\wmiprvse.exe'
+      - '\wmiadap.exe'
+      - '\mofcomp.exe'
+      - '\werfault.exe'
+      - '\conhost.exe'
+  condition: selection and not filter_helper
+falsepositives:
+  - Management agents, monitoring tools and logon scripts.
+level: low

@@ -23,7 +23,7 @@ def fires(rules: list[Rule], case: Case) -> bool:
     provider = "Microsoft-Windows-Eventlog" if event_id in {104, 1102} else "Test"
     timestamp = datetime(2024, 1, 1, tzinfo=UTC)
     raw = RawRecord("r#1", timestamp, "recorded", "HOST1", event_id, channel, provider, data)
-    return bool(list(Detector(rules).run([normalise(raw)])))
+    return bool(Detector(rules).run([normalise(raw)]))
 
 
 def test_every_rule_has_both_kinds_of_test() -> None:
@@ -49,7 +49,7 @@ def test_log_cleared_ignores_other_providers() -> None:
     raw = RawRecord(
         "r#1", datetime(2024, 1, 1, tzinfo=UTC), "recorded", "H", 104, "System", "Other", {}
     )
-    assert not list(Detector(RULES["win_event_log_cleared"]).run([normalise(raw)]))
+    assert not Detector(RULES["win_event_log_cleared"]).run([normalise(raw)])
 
 
 def test_rules_are_complete_and_documented() -> None:

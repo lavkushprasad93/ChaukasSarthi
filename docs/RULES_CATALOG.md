@@ -1,8 +1,15 @@
 # Rules catalog
 
-32 rules in 30 files cover the 15 behaviours in [SPEC.md](SPEC.md) section 7.3 and
-20 ATT&CK techniques. They live in `src/soc_copilot/rules/sigma/`. Each has tests for events it
+42 rules in 40 files cover the 15 behaviours in [SPEC.md](SPEC.md) section 7.3 and
+23 ATT&CK techniques. They live in `src/soc_copilot/rules/sigma/`. Each has tests for events it
 must and must not match in `tests/test_rules/`.
+
+Ten rules are marked *broad*. They are low-severity rules that also fire on normal software, as in a
+real alert queue. Without them, almost no alert came from the benign logs and there was nothing to
+prioritise.
+
+Repeated matches of a rule by the same program and parent on one computer are merged into one alert
+for an hour.
 
 ![ATT&CK coverage matrix](coverage_matrix.svg)
 
@@ -40,6 +47,16 @@ must and must not match in `tests/test_rules/`.
 | 14 | [`proc_creation_office_child_shell`](#proc_creation_office_child_shell) | [T1204.002](https://attack.mitre.org/versions/v18/techniques/T1204/002/) | high | Sysmon 1, Security 4688 |
 | 15 | [`proc_creation_system_parent_shell`](#proc_creation_system_parent_shell) | [T1059](https://attack.mitre.org/versions/v18/techniques/T1059/) | high | Sysmon 1, Security 4688 |
 | 15 | [`create_remote_thread_suspicious_source`](#create_remote_thread_suspicious_source) | [T1055](https://attack.mitre.org/versions/v18/techniques/T1055/) | high | Sysmon 8 |
+| 1, broad | [`proc_creation_powershell_policy_bypass`](#proc_creation_powershell_policy_bypass) | [T1059.001](https://attack.mitre.org/versions/v18/techniques/T1059/001/) | low | Sysmon 1, Security 4688 |
+| 3, broad | [`win_scheduled_task_registered`](#win_scheduled_task_registered) | [T1053.005](https://attack.mitre.org/versions/v18/techniques/T1053/005/) | low | Security 4698, TaskScheduler 106 |
+| 10, broad | [`win_service_disabled`](#win_service_disabled) | [T1562.001](https://attack.mitre.org/versions/v18/techniques/T1562/001/) | low | System 7040 |
+| 12, broad | [`proc_creation_wmiprvse_any_child`](#proc_creation_wmiprvse_any_child) | [T1047](https://attack.mitre.org/versions/v18/techniques/T1047/) | low | Sysmon 1, Security 4688 |
+| 13, broad | [`win_service_installed`](#win_service_installed) | [T1543.003](https://attack.mitre.org/versions/v18/techniques/T1543/003/) | low | System 7045, Security 4697 |
+| 15, broad | [`create_remote_thread_any`](#create_remote_thread_any) | [T1055](https://attack.mitre.org/versions/v18/techniques/T1055/) | low | Sysmon 8 |
+| extra, broad | [`proc_creation_user_folder`](#proc_creation_user_folder) | [T1204.002](https://attack.mitre.org/versions/v18/techniques/T1204/002/) | low | Sysmon 1, Security 4688 |
+| extra, broad | [`file_event_program_in_user_folder`](#file_event_program_in_user_folder) | [T1105](https://attack.mitre.org/versions/v18/techniques/T1105/) | low | Sysmon 11 |
+| extra, broad | [`image_load_unsigned_user_folder`](#image_load_unsigned_user_folder) | [T1574.001](https://attack.mitre.org/versions/v18/techniques/T1574/001/) | low | Sysmon 7 |
+| extra, broad | [`registry_set_com_object_user`](#registry_set_com_object_user) | [T1546.015](https://attack.mitre.org/versions/v18/techniques/T1546/015/) | low | Sysmon 13 |
 
 ## proc_creation_powershell_encoded
 
@@ -264,3 +281,64 @@ must and must not match in `tests/test_rules/`.
 - **Expected false positives:** debuggers, accessibility tools and protected software that runs from
   AppData.
 - **Misses:** injection that does not create a remote thread, and tools in other folders.
+
+## proc_creation_powershell_policy_bypass
+
+- **Logic:** PowerShell started with an option that skips the profile, or with a loose execution
+  policy.
+- **Expected false positives:** very common. Installers, management tools and editors do this.
+- **Misses:** PowerShell started with default options.
+
+## win_scheduled_task_registered
+
+- **Logic:** any task registered outside `\Microsoft\Windows\`.
+- **Expected false positives:** updaters and management software.
+- **Misses:** tasks an attacker places under `\Microsoft\Windows\`, and changes to an existing task.
+
+## win_service_disabled
+
+- **Logic:** the start type of any service is changed to disabled.
+- **Expected false positives:** Windows updates, software removal and administrators.
+- **Misses:** services that are stopped or deleted but not disabled.
+
+## proc_creation_wmiprvse_any_child
+
+- **Logic:** the WMI provider host starts any program except its own helpers.
+- **Expected false positives:** management agents, monitoring tools and Windows servicing.
+- **Misses:** programs started through WMI that create another process indirectly.
+
+## win_service_installed
+
+- **Logic:** any new service or driver.
+- **Expected false positives:** every driver and service that software installs.
+- **Misses:** changes to an existing service.
+
+## create_remote_thread_any
+
+- **Logic:** any program starts a thread in another process.
+- **Expected false positives:** Windows components, security products and debuggers.
+- **Misses:** injection that does not create a remote thread.
+
+## proc_creation_user_folder
+
+- **Logic:** a program runs from a user-writable folder.
+- **Expected false positives:** very common. Browsers, updaters, installers and chat programs.
+- **Misses:** malware in other folders, and scripts, whose interpreter is in a system folder.
+
+## file_event_program_in_user_folder
+
+- **Logic:** a program, library or script is created in a user-writable folder.
+- **Expected false positives:** very common. Installers, updaters and browser downloads.
+- **Misses:** other folders and file types, and a file that is renamed after it is written.
+
+## image_load_unsigned_user_folder
+
+- **Logic:** a program loads an unsigned library from a user-writable folder.
+- **Expected false positives:** very common. Many desktop programs ship unsigned libraries.
+- **Misses:** signed libraries with a weakness, and other folders.
+
+## registry_set_com_object_user
+
+- **Logic:** the program behind a COM object is set in a user's part of the registry.
+- **Expected false positives:** software installed for one user.
+- **Misses:** changes for the whole computer, and Sysmon settings that leave out these keys.

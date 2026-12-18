@@ -1,0 +1,26 @@
+title: Service Installed
+id: 2e895914-4e7b-4754-8de3-a7a504a80522
+status: experimental
+description: >-
+  Detects any new service. Services start with Windows and often run with system rights, so
+  attackers use them to stay on a computer.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1543/003/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.003
+logsource:
+  product: windows
+detection:
+  selection_system:
+    Channel: System
+    EventID: 7045
+  selection_security:
+    Channel: Security
+    EventID: 4697
+  condition: 1 of selection_*
+falsepositives:
+  - Every driver and service that software installs.
+level: low

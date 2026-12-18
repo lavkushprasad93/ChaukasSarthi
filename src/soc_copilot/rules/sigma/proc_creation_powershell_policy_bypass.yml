@@ -1,0 +1,29 @@
+title: PowerShell Started Without Profile or Policy
+id: fdd238ef-08a5-494a-ad7b-bc6262bd449e
+status: experimental
+description: >-
+  Detects PowerShell started with options that skip the user's profile or the script execution
+  policy.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1059/001/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  powershell:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - PowerShell.EXE
+        - pwsh.dll
+  option:
+    CommandLine|re: '(?i)\s[-/](?:nop\w*|e(?:p|x\w*)\s+["'']?(?:bypass|unrestricted|remotesigned))\b'
+  condition: powershell and option
+falsepositives:
+  - Very common. Installers, management tools and editors start PowerShell like this.
+level: low

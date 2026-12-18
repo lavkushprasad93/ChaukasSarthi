@@ -31,6 +31,10 @@ def share(name: str, file: str, access_list: str) -> Case:
     return "Security", 5145, data
 
 
+def library(path: str, signed: str) -> Case:
+    return SYSMON, 7, {"Image": "C:\\a.exe", "ImageLoaded": path, "Signed": signed}
+
+
 def thread(source: str, target: str) -> Case:
     return SYSMON, 8, {"SourceImage": source, "TargetImage": target}
 
@@ -423,6 +427,84 @@ CASES: dict[str, tuple[list[Case], list[Case]]] = {
         [
             thread(SYSTEM32 + "csrss.exe", SYSTEM32 + "notepad.exe"),
             thread("C:\\Program Files\\App\\a.exe", "C:\\Program Files\\App\\b.exe"),
+        ],
+    ),
+    "proc_creation_user_folder": (
+        [process("C:\\Users\\a\\AppData\\Local\\Temp\\a.exe", "a.exe")],
+        [
+            process("C:\\Program Files\\App\\a.exe", "a.exe C:\\Users\\a\\AppData\\x"),
+            process(SYSTEM32 + "cmd.exe", "cmd", "C:\\Users\\Public\\a.exe"),
+        ],
+    ),
+    "file_event_program_in_user_folder": (
+        [(SYSMON, 11, {"TargetFilename": "C:\\Users\\a\\Downloads\\setup.EXE"})],
+        [
+            (SYSMON, 11, {"TargetFilename": "C:\\Users\\a\\Downloads\\report.pdf"}),
+            (SYSMON, 11, {"TargetFilename": "C:\\Program Files\\App\\a.exe"}),
+            (SYSMON, 11, {"TargetFilename": "C:\\x\\Temp\\__PSScriptPolicyTest_ab.c1.ps1"}),
+            (SYSMON, 23, {"TargetFilename": "C:\\Users\\a\\Downloads\\setup.exe"}),
+        ],
+    ),
+    "win_service_installed": (
+        [
+            ("System", 7045, {"ServiceName": "x", "ImagePath": "C:\\Program Files\\A\\a.exe"}),
+            ("Security", 4697, {"ServiceFileName": "C:\\Program Files\\A\\a.exe"}),
+        ],
+        [("System", 7036, {"param1": "x"}), ("Application", 7045, {})],
+    ),
+    "win_scheduled_task_registered": (
+        [
+            task("\\Backup", "<Command>C:\\Program Files\\Backup\\b.exe</Command>"),
+            ("Microsoft-Windows-TaskScheduler/Operational", 106, {"TaskName": "\\Backup"}),
+        ],
+        [
+            task("\\Microsoft\\Windows\\Defrag\\x", "<Command>defrag.exe</Command>"),
+            ("Microsoft-Windows-TaskScheduler/Operational", 200, {"TaskName": "\\Backup"}),
+        ],
+    ),
+    "create_remote_thread_any": (
+        [thread("C:\\Program Files\\App\\a.exe", SYSTEM32 + "notepad.exe")],
+        [
+            (SYSMON, 10, {"SourceImage": "C:\\a.exe", "TargetImage": "C:\\b.exe"}),
+            thread("<unknown process>", SYSTEM32 + "notepad.exe"),
+        ],
+    ),
+    "image_load_unsigned_user_folder": (
+        [library("C:\\Users\\a\\AppData\\Local\\a.dll", "false")],
+        [
+            library("C:\\Users\\a\\AppData\\Local\\a.dll", "true"),
+            library("C:\\Program Files\\App\\a.dll", "false"),
+        ],
+    ),
+    "proc_creation_powershell_policy_bypass": (
+        [
+            process(POWERSHELL, "powershell.exe -ExecutionPolicy Bypass -File C:\\setup.ps1"),
+            process(POWERSHELL, "powershell -NoProfile -Command Get-Service"),
+        ],
+        [
+            process(POWERSHELL, "powershell.exe -File C:\\setup.ps1"),
+            process("C:\\tools\\app.exe", "app.exe -nop"),
+        ],
+    ),
+    "proc_creation_wmiprvse_any_child": (
+        [process("C:\\App\\agent.exe", "agent", SYSTEM32 + "wbem\\WmiPrvSE.exe")],
+        [
+            process(SYSTEM32 + "wbem\\WMIADAP.exe", "wmiadap", SYSTEM32 + "wbem\\WmiPrvSE.exe"),
+            process("C:\\App\\agent.exe", "agent", SYSTEM32 + "services.exe"),
+        ],
+    ),
+    "registry_set_com_object_user": (
+        [registry("HKU\\S-1-5-21-1_Classes\\CLSID\\{1}\\InprocServer32\\(Default)")],
+        [
+            registry("HKLM\\SOFTWARE\\Classes\\CLSID\\{1}\\InprocServer32\\(Default)"),
+            registry("HKU\\S-1-5-21-1_Classes\\CLSID\\{1}\\ProgID\\(Default)"),
+        ],
+    ),
+    "win_service_disabled": (
+        [("System", 7040, {"param1": "Backup", "param2": "auto start", "param3": "disabled"})],
+        [
+            ("System", 7040, {"param1": "Backup", "param2": "disabled", "param3": "auto start"}),
+            ("Application", 7040, {"param3": "disabled"}),
         ],
     ),
 }

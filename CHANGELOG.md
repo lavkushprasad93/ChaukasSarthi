@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- M5: alert features, severity and heuristic baselines, ranking metrics and `make eval`.
+- Ten broad, low-severity rules, so that the benign logs raise alerts to prioritise.
+- `make detect` also stores the events that alerts cite and the programs started in each log.
 - M4: 27 more detection rules, Sigma correlation rules for brute force, the ATT&CK coverage matrix
   (`make coverage`) and a full rules catalog.
 - Development and test splits in `labels.csv`, and the labelling rule as code.
@@ -15,6 +18,7 @@
 - M0: repository scaffold, Makefile, CI workflow, documentation skeleton and smoke tests.
 
 ### Changed
+- Repeated matches of a rule by the same program on one computer are merged for an hour.
 - `make detect` prints counts for the development split only.
 - The LSASS access rule excludes the Malicious Software Removal Tool and Sysmon.
 - EVTX files are parsed with `evtx` instead of `python-evtx`.

@@ -1,11 +1,16 @@
 """Run every rule over the labelled logs.
 
-Writes every alert to data/processed/alerts.jsonl. Prints raw counts for each rule on the
-development split only, so that rules are never adjusted to the test split. `make eval` (M5) reports
-the test split.
+Writes to data/processed:
+- alerts.jsonl: every alert.
+- evidence.jsonl: the events the alerts point at, in the common schema.
+- processes.jsonl: the programs started in each log, for rarity features.
+
+Prints raw counts for each rule on the development split only, so that rules are never adjusted to
+the test split. `make eval` reports the test split.
 """
 
 import csv
+import json
 import sys
 import time
 from collections import Counter, defaultdict
@@ -14,18 +19,21 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
+from typing import TextIO
 
 from soc_copilot.detect.engine import Detector
 from soc_copilot.detect.sigma_loader import load_rules
 from soc_copilot.eval.labels import Verdict, judge, same_technique
+from soc_copilot.features.build import program_name
 from soc_copilot.ingest import IngestError, read_events
 from soc_copilot.schema import Event
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 LABELS = ROOT / "data" / "processed" / "labels.csv"
-OUTPUT = ROOT / "data" / "processed" / "alerts.jsonl"
+OUTPUT = ROOT / "data" / "processed"
 WORKERS = 4
+PROCESS_STARTS = {(1, "Microsoft-Windows-Sysmon/Operational"), (4688, "Security")}
 COLUMNS = ("true pos.", "FP attack", "FP benign", "not judged", "files found")
 
 
@@ -38,6 +46,8 @@ class FileResult:
     alerts: list[str] = field(default_factory=list)
     # Rule titles, once per alert.
     titles: list[str] = field(default_factory=list)
+    evidence: list[str] = field(default_factory=list)
+    processes: str = ""
 
 
 @cache
@@ -47,6 +57,7 @@ def _detector() -> Detector:
 
 def detect_file(name: str) -> FileResult:
     result = FileResult()
+    started: set[tuple[str, str]] = set()
 
     def events() -> Iterator[Event]:
         for item in read_events(RAW / name, name):
@@ -54,12 +65,26 @@ def detect_file(name: str) -> FileResult:
                 result.errors += 1
             else:
                 result.events += 1
+                if (item.event_id, item.channel) in PROCESS_STARTS and item.process_image:
+                    parent, child = (
+                        program_name(item.parent_image),
+                        program_name(item.process_image),
+                    )
+                    started.add((parent or "", child))
                 yield item
 
-    for alert in _detector().run(events()):
+    cited = {}
+    for alert, evidence in _detector().detections(events()):
         result.alerts.append(alert.model_dump_json())
         result.titles.append(alert.rule_title)
+        cited |= {event.raw_ref: event for event in evidence}
+    result.evidence = [event.model_dump_json(exclude_none=True) for event in cited.values()]
+    result.processes = json.dumps({"file": name, "started": sorted(started)})
     return result
+
+
+def _open(name: str) -> TextIO:
+    return (OUTPUT / name).open("w", encoding="utf-8", newline="\n")
 
 
 def _column(verdict: Verdict, label: str) -> str:
@@ -84,11 +109,15 @@ def main() -> int:
     started = time.perf_counter()
     with (
         ProcessPoolExecutor(WORKERS) as pool,
-        OUTPUT.open("w", encoding="utf-8", newline="\n") as output,
+        _open("alerts.jsonl") as alerts,
+        _open("evidence.jsonl") as evidence,
+        _open("processes.jsonl") as processes,
     ):
         results = pool.map(detect_file, [row["file"] for row in rows])
         for row, result in zip(rows, results, strict=True):
-            output.writelines(f"{line}\n" for line in result.alerts)
+            alerts.writelines(f"{line}\n" for line in result.alerts)
+            evidence.writelines(f"{line}\n" for line in result.evidence)
+            processes.write(f"{result.processes}\n")
             totals.update(events=result.events, errors=result.errors, alerts=len(result.alerts))
             if row["split"] != "dev":
                 continue
@@ -105,7 +134,7 @@ def main() -> int:
     print(f"{totals['events']:,} events in {len(rows):,} files", end="")
     print(f", {totals['errors']:,} unreadable records")
     print(f"{seconds:.0f} s, {totals['events'] / seconds:,.0f} events/s with {WORKERS} processes")
-    print(f"{totals['alerts']:,} alerts written to {OUTPUT}\n")
+    print(f"{totals['alerts']:,} alerts written to {OUTPUT / 'alerts.jsonl'}\n")
     print("Development split. FP: false positives. files found: files labelled with the rule's")
     print("technique that it fired on, out of all such files.\n")
     print(f"{'Rule':50}" + "".join(f"{column:>13}" for column in COLUMNS))

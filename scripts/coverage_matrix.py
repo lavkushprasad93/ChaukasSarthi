@@ -27,9 +27,12 @@ NAMES = {
     "T1218.010": "Regsvr32",
     "T1218.011": "Rundll32",
     "T1490": "Inhibit Recovery",
+    "T1543.003": "Windows Service",
+    "T1546.015": "COM Hijacking",
     "T1547.001": "Run Keys",
     "T1562.001": "Disable Tools",
     "T1569.002": "Service Execution",
+    "T1574.001": "DLL Hijacking",
 }
 # One hue, darker for more rules. The last step also stands for any higher count.
 STEPS = ("#cce3fd", "#9dc8f7", "#6aabf1")

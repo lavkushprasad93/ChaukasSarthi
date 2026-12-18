@@ -1,0 +1,23 @@
+title: Remote Thread Created
+id: 057f0b34-a3c5-4fe9-b0d4-735d43e2e103
+status: experimental
+description: >-
+  Detects a program starting a thread in another process. This is a common way to inject code,
+  but Windows and security software do it too.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1055/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.privilege-escalation
+  - attack.t1055
+logsource:
+  product: windows
+  category: create_remote_thread
+detection:
+  selection:
+    SourceImage|contains: '\'
+  condition: selection
+falsepositives:
+  - Windows components, debuggers, security products and virtual machine tools.
+level: low

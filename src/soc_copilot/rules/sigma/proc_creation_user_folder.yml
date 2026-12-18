@@ -1,0 +1,27 @@
+title: Program Run From a User-Writable Folder
+id: b5ec8c82-0184-40fe-ba0a-df51f7a89e2e
+status: experimental
+description: >-
+  Detects a program started from a folder any user can write to. Malware often runs from there,
+  and so does a lot of normal software.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1204/002/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1204.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+  condition: selection
+falsepositives:
+  - Very common. Browsers, updaters, installers and chat programs run from these folders.
+level: low

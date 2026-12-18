@@ -1,0 +1,28 @@
+title: Scheduled Task Registered
+id: aa25702b-9914-419e-83be-77d7d38f31c6
+status: experimental
+description: >-
+  Detects any new scheduled task outside the folder for Windows' own tasks.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1053/005/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1053.005
+logsource:
+  product: windows
+detection:
+  selection_security:
+    Channel: Security
+    EventID: 4698
+  selection_scheduler:
+    Channel: Microsoft-Windows-TaskScheduler/Operational
+    EventID: 106
+  filter_windows:
+    TaskName|startswith: '\Microsoft\Windows\'
+  condition: 1 of selection_* and not filter_windows
+falsepositives:
+  - Updaters and management software that register tasks.
+level: low

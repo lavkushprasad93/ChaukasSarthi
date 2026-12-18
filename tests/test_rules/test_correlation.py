@@ -31,7 +31,7 @@ def logon(
 
 
 def run(events: list[Event]) -> list[Alert]:
-    return list(Detector(load_rule_file(RULE_FILE)).run(events))
+    return Detector(load_rule_file(RULE_FILE)).run(events)
 
 
 def titles(events: list[Event]) -> list[str]:
@@ -125,8 +125,8 @@ def test_a_new_burst_after_a_pause_is_a_new_alert() -> None:
 
 def test_runs_do_not_share_events() -> None:
     detector = Detector(load_rule_file(RULE_FILE))
-    assert not list(detector.run([logon(i) for i in range(9)]))
-    assert not list(detector.run([logon(9)]))
+    assert not detector.run([logon(i) for i in range(9)])
+    assert not detector.run([logon(9)])
 
 
 VALID = RULE_FILE.read_text(encoding="utf-8")
