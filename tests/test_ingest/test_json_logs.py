@@ -61,3 +61,19 @@ def test_bad_lines_are_reported_not_dropped(tmp_path: Path) -> None:
 def test_unsupported_format(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unsupported"):
         ingest_file(tmp_path / "log.csv")
+
+
+def test_winlogbeat_layout(tmp_path: Path) -> None:
+    record = {
+        "@timestamp": "2019-05-18T20:36:46.254Z",
+        "event_id": 4688,
+        "log_name": "Security",
+        "source_name": "Microsoft-Windows-Security-Auditing",
+        "computer_name": "HOST1",
+        "host": {"name": "COLLECTOR"},
+        "event_data": {"NewProcessName": "C:\\a.exe"},
+    }
+    event = ingest_file(write(tmp_path, record)).events[0]
+    assert (event.host, event.event_id, event.channel) == ("HOST1", 4688, "Security")
+    assert event.process_image == "C:\\a.exe"
+    assert event.timestamp == datetime(2019, 5, 18, 20, 36, 46, 254000, tzinfo=UTC)

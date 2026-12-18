@@ -4,7 +4,7 @@ setup:
 	uv sync --locked
 
 samples:
-	uv run --locked python scripts/download_datasets.py
+	uv run --locked python scripts/download_datasets.py --samples
 
 test:
 	uv run --locked pytest
@@ -15,7 +15,8 @@ lint:
 
 # Replaced by real commands as each milestone lands.
 data:
-	@uv run --locked python scripts/not_implemented.py data M2
+	uv run --locked python scripts/download_datasets.py
+	uv run --locked python scripts/build_labels.py
 
 detect:
 	@uv run --locked python scripts/not_implemented.py detect M3

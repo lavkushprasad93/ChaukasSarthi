@@ -10,12 +10,14 @@ from soc_copilot.ingest.evtx import read_evtx
 from soc_copilot.ingest.json_logs import read_json
 from soc_copilot.ingest.normalise import normalise
 from soc_copilot.ingest.records import IngestError, RawRecord
+from soc_copilot.ingest.xml_logs import read_xml
 from soc_copilot.schema import Event
 
-_READERS: dict[str, Callable[[Path], Iterator[RawRecord | IngestError]]] = {
+_READERS: dict[str, Callable[[Path, str], Iterator[RawRecord | IngestError]]] = {
     ".evtx": read_evtx,
     ".json": read_json,
     ".jsonl": read_json,
+    ".log": read_xml,
 }
 
 
@@ -27,13 +29,17 @@ class IngestResult:
     errors: list[IngestError] = field(default_factory=list)
 
 
-def ingest_file(path: Path) -> IngestResult:
-    """Read and normalise one log file."""
+def ingest_file(path: Path, name: str | None = None) -> IngestResult:
+    """Read and normalise one log file.
+
+    `name` prefixes every raw_ref. Pass the path relative to the dataset folder when reading
+    several files, because different datasets reuse the same file names.
+    """
     reader = _READERS.get(path.suffix.lower())
     if reader is None:
         raise ValueError(f"unsupported log format: {path.name}")
     result = IngestResult()
-    for item in reader(path):
+    for item in reader(path, name or path.name):
         if isinstance(item, IngestError):
             result.errors.append(item)
             continue

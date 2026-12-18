@@ -11,11 +11,12 @@ import pytest
 from soc_copilot.ingest import ingest_file
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = json.loads((ROOT / "data/samples/manifest.json").read_text(encoding="utf-8"))
+EXPECTED = json.loads((ROOT / "data/samples/expected_counts.json").read_text(encoding="utf-8"))
+SYSMON_EVTX, _, OTRF_JSON = EXPECTED
 
 
 def sample(name: str) -> Path:
-    path = ROOT / "data/raw/samples" / name
+    path = ROOT / "data/raw" / name
     if not path.exists():
         if os.environ.get("CI"):
             pytest.fail(f"{name} is missing in CI")
@@ -23,16 +24,17 @@ def sample(name: str) -> Path:
     return path
 
 
-@pytest.mark.parametrize("entry", MANIFEST, ids=lambda e: e["file"])
-def test_event_counts_match_source(entry: dict[str, Any]) -> None:
-    result = ingest_file(sample(entry["file"]))
+@pytest.mark.parametrize(("name", "expected"), EXPECTED.items(), ids=["sysmon", "security", "otrf"])
+def test_event_counts_match_source(name: str, expected: dict[str, Any]) -> None:
+    result = ingest_file(sample(name), name)
     assert result.errors == []
-    assert Counter(str(e.event_id) for e in result.events) == entry["event_counts"]
+    assert Counter(str(e.event_id) for e in result.events) == expected["event_counts"]
+    assert all(e.raw_ref.startswith(f"{name}#") for e in result.events)
     assert len({e.raw_ref for e in result.events}) == len(result.events)
 
 
 def test_evtx_fields() -> None:
-    events = ingest_file(sample("sysmon_comsvcs_memdump.evtx")).events
+    events = ingest_file(sample(SYSMON_EVTX)).events
     access = next(e for e in events if e.event_id == 10)
     assert access.process_image == "C:\\Windows\\system32\\rundll32.exe"
     assert access.target_image == "C:\\Windows\\system32\\notepad.exe"
@@ -41,7 +43,7 @@ def test_evtx_fields() -> None:
 
 def test_two_log_sources_agree_on_the_same_process() -> None:
     """Sysmon 1 and Security 4688 both logged the dump command, so they must normalise alike."""
-    events = ingest_file(sample("otrf_lsass_comsvcs.json")).events
+    events = ingest_file(sample(OTRF_JSON)).events
     sysmon = next(e for e in events if e.event_id == 1)
     security = next(e for e in events if e.event_id == 4688)
     for name in (
@@ -70,7 +72,7 @@ def test_corrupt_records_are_reported(
     tmp_path: Path, field_offset: int, damage: bytes, readable: int
 ) -> None:
     """Damage the third record of a real file: nothing may disappear without an error."""
-    content = bytearray(sample("sysmon_comsvcs_memdump.evtx").read_bytes())
+    content = bytearray(sample(SYSMON_EVTX).read_bytes())
     record = -1
     for _ in range(3):
         record = content.index(b"\x2a\x2a\x00\x00", record + 1)
@@ -85,7 +87,7 @@ def test_corrupt_records_are_reported(
 
 def test_dirty_log_is_read_past_its_stale_chunk_count(tmp_path: Path) -> None:
     """A log copied from a running system declares fewer chunks than it holds."""
-    content = bytearray(sample("sysmon_comsvcs_memdump.evtx").read_bytes())
+    content = bytearray(sample(SYSMON_EVTX).read_bytes())
     content[42:44] = (0).to_bytes(2, "little")  # chunk count
     content[120:124] = (1).to_bytes(4, "little")  # dirty flag
     path = tmp_path / "dirty.evtx"

@@ -5,8 +5,8 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M1 (log ingestion). EVTX and JSON logs are parsed into one event schema. No detection,
-model or API code exists yet.
+**Status:** M2 (datasets and labels). EVTX, JSON and XML logs are parsed into one event schema, and
+labelled attack and benign logs are downloaded by script. No detection, model or API code exists yet.
 
 ## Setup
 
@@ -19,6 +19,8 @@ make lint
 make test
 ```
 
+`make data` downloads the full datasets (about 300 MB, about 4 GB unpacked).
+
 On Windows: `winget install astral-sh.uv ezwinports.make`, then open a new terminal.
 
 ## Data sources
@@ -28,6 +30,10 @@ here.
 
 - [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) (GPL-3.0)
 - [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT)
+- [Splunk attack_data](https://github.com/splunk/attack_data) (Apache-2.0)
+- [Nextron evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0), benign logs
+
+The logs contain the text of real attack commands, so antivirus software may flag some of them.
 
 ## Results
 
@@ -46,6 +52,7 @@ TODO. Every number here will come from `make eval` output saved in `reports/`.
 - [Project spec](docs/SPEC.md)
 - [Decisions](docs/DECISIONS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Evaluation protocol](docs/EVAL_PROTOCOL.md)
 
 ## License
 

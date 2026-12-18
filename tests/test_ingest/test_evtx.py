@@ -26,6 +26,12 @@ def test_system_fields() -> None:
     assert record.data == {}
 
 
+def test_utc_suffix_timestamp() -> None:
+    xml = event_xml("").replace("05.678901+00:00", "05.678901 UTC")
+    expected = datetime(2024, 1, 2, 3, 4, 5, 678901, tzinfo=UTC)
+    assert parse_event_xml(xml, "r").timestamp == expected
+
+
 @pytest.mark.parametrize(
     ("rendered", "expected"),
     [
@@ -60,4 +66,4 @@ def test_non_evtx_file_is_rejected(tmp_path: Path) -> None:
     path = tmp_path / "fake.evtx"
     path.write_bytes(b"not an event log" * 1000)
     with pytest.raises(ValueError, match="not an EVTX file"):
-        list(read_evtx(path))
+        list(read_evtx(path, "fake.evtx"))

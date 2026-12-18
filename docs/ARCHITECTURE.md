@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 is done.
+Data flow. Each stage is filled in as its milestone lands; M1 and M2 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -18,7 +18,7 @@ Data flow. Each stage is filled in as its milestone lands; M1 is done.
 `ingest_file(path)` returns the normalised events and a list of errors. Every source record ends up
 in one of the two, so a damaged record is visible instead of silently missing.
 
-1. A reader (`evtx.py` or `json_logs.py`) yields raw records with their original field names.
+1. A reader (`evtx.py`, `json_logs.py` or `xml_logs.py`) yields raw records with their original field names.
 2. `normalise.py` maps them to `Event`, including fields whose meaning depends on the event ID.
 
 Each event keeps its original data in `fields` and a unique `raw_ref` (`file#record`) that later

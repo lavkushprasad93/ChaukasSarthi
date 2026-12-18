@@ -17,19 +17,19 @@ _RECORD_MAGIC = 0x00002A2A
 _MAX_CHUNK_RECORDS = 0x10000 // 24
 
 
-def read_evtx(path: Path) -> Iterator[RawRecord | IngestError]:
+def read_evtx(path: Path, name: str) -> Iterator[RawRecord | IngestError]:
     """Yield one item per source record: the record, or the reason it could not be read."""
     with Evtx(str(path)) as log:
         header = log.get_file_header()
         if not header.check_magic():
-            raise ValueError(f"{path.name} is not an EVTX file")
+            raise ValueError(f"{name} is not an EVTX file")
         # A log copied from a running system is "dirty": its header undercounts the chunks, so
         # read to the end of the file. The space after the last used chunk has no signature.
         declared = header.chunk_count()
         for index, chunk in enumerate(header.chunks(include_inactive=header.is_dirty())):
             if index >= declared and not chunk.check_magic():
                 continue
-            yield from _read_chunk(chunk, path.name, index)
+            yield from _read_chunk(chunk, name, index)
 
 
 def _read_chunk(chunk: ChunkHeader, source: str, index: int) -> Iterator[RawRecord | IngestError]:
@@ -74,7 +74,9 @@ def parse_event_xml(xml: str, raw_ref: str) -> RawRecord:
 
     provider = system.find(f"{_NS}Provider")
     created = system.find(f"{_NS}TimeCreated")
-    timestamp = datetime.fromisoformat(created.get("SystemTime", "") if created is not None else "")
+    system_time = created.get("SystemTime", "") if created is not None else ""
+    # A few published logs write "2023-03-08 22:03:08.241719 UTC" instead of ISO 8601.
+    timestamp = datetime.fromisoformat(system_time.removesuffix(" UTC"))
     return RawRecord(
         raw_ref=raw_ref,
         # SystemTime is UTC by definition.

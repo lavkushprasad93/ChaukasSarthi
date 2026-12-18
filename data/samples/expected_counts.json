@@ -1,0 +1,17 @@
+{
+  "evtx_attack_samples/Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx": {
+    "counted_with": "Windows Get-WinEvent",
+    "event_counts": {"1": 2, "7": 2, "10": 1, "11": 1}
+  },
+  "evtx_attack_samples/Lateral Movement/LM_WMI_4624_4688_TargetHost.evtx": {
+    "counted_with": "Windows Get-WinEvent",
+    "event_counts": {"4624": 6, "4688": 2}
+  },
+  "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json": {
+    "counted_with": "Node.js JSON.parse per line",
+    "event_counts": {
+      "1": 1, "5": 3, "7": 30, "10": 68, "11": 2, "12": 29, "13": 15, "1102": 1, "4656": 5,
+      "4658": 10, "4663": 5, "4688": 1, "4689": 3, "4690": 5, "5156": 3, "5158": 3
+    }
+  }
+}
