@@ -46,6 +46,9 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 
 ## Open
 
+- The model's features about nearby alerts. They carry its advantage on single recordings and mislead
+  it on the APT29 campaigns. Removing them or labelling alerts by attack step would change the model, so
+  it needs a decision. The campaigns can then no longer serve as an unseen check.
 - LLM provider, local Ollama or cloud API. Decide before M8.
 
 ## Corrections to the spec

@@ -5,9 +5,10 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M6 (ranking model). Labelled attack and benign logs are downloaded by script, parsed into
-one event schema and checked against 42 Sigma rules for 23 ATT&CK techniques. A trained model ranks
-the alerts and is compared with simple baselines. Incidents, summaries and the API do not exist yet.
+**Status:** M7 (incidents). Labelled attack and benign logs are downloaded by script, parsed into one
+event schema and checked against 42 Sigma rules for 23 ATT&CK techniques. A trained model ranks the
+alerts, and alerts on one computer are joined into incidents with a timeline. Summaries and the API do
+not exist yet.
 
 ![ATT&CK coverage matrix](docs/coverage_matrix.svg)
 
@@ -22,7 +23,7 @@ make lint
 make test
 ```
 
-`make data` downloads the full datasets (about 300 MB, about 4 GB unpacked). `make detect` then runs
+`make data` downloads the full datasets (about 375 MB, about 5 GB on disk). `make detect` then runs
 every rule over them and writes `data/processed/alerts.jsonl`. `make train` fits the model on those
 alerts. `make coverage` redraws the matrix above.
 
@@ -64,12 +65,38 @@ Read the 53% with care:
 - **Much of it is easy noise.** Ten broad, low-severity rules were added on purpose to create a
   realistic queue. Without them the model hides 35% and keeps 86% of the true positives, which misses
   the 95% target.
+- **The model leans on how busy a recording is.** Without its four features about nearby alerts, PR-AUC
+  on the development split falls from 0.71 to 0.57, below severity alone (0.62). The next section shows
+  why that matters.
 - **The intervals are wide.** The 53% has an interval from 19% to 74%, and the test split has benign
   logs from only two machines.
 
 [reports/evaluation.md](reports/evaluation.md) has all intervals, other views and breakdowns.
-`make eval` runs detection and training again and regenerates it in about three minutes. The
+`make eval` runs detection and training again and regenerates all reports in about five minutes. The
 [evaluation protocol](docs/EVAL_PROTOCOL.md) explains the labels and their limits.
+
+### Incidents on an attack with many steps
+
+OTRF's recording of the APT29 emulation plan was used once, after rules, model and grouping were
+fixed. Each attacked computer became one incident, and no incident appeared on a computer that was not
+attacked. The [timelines](reports/campaign_timelines.json) show steps such as credential dumping from
+LSASS, the move to a second computer with PsExec and the planted Run key in the right order.
+
+| Day | Computer | Alerts | Incidents | Model score | At the alert threshold |
+|---|---|---|---|---|---|
+| 1 | NASHUA | 11 | 1 | 0.10 | **hidden** |
+| 1 | SCRANTON | 23 | 1 | 0.18 | shown |
+| 2 | NEWYORK | 2 | 1 | 0.33 | shown |
+| 2 | SCRANTON | 2 | 1 | 0.33 | shown |
+| 2 | UTICA | 35 | 1 | 0.14 | shown |
+
+**The grouping works, but the model ranks this attack badly.** The five incidents score above only
+between 9 and 40 of the 74 false-positive incidents in the test split, and one of them would be
+hidden. Most training recordings show a single technique, so the model learned that many alerts close
+together mean false positives. In a real attack they mean the opposite.
+
+Alerts match 12 of 25 steps on day 1 and 9 of 24 steps on day 2. The plan has no times,
+so this is an upper bound. [reports/incidents.md](reports/incidents.md) lists every step.
 
 ## Limitations
 

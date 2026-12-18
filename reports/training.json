@@ -83,6 +83,11 @@
     "lowest": 0.652627,
     "highest": 0.738451
   },
+  "chosen_without_nearby_alerts": {
+    "pr_auc": 0.572956,
+    "lowest": 0.527338,
+    "highest": 0.630285
+  },
   "importance": {
     "rule": 0.232616,
     "severity": 0.143401,

@@ -137,8 +137,14 @@ def measure_campaign(
     steps: Sequence[dict[str, str]],
     threshold: float,
     covered: set[str],
+    computers: set[str],
+    false_positives: Sequence[float],
 ) -> dict[str, Any]:
-    """Compare the incidents of one campaign with the attacker's plan."""
+    """Compare the incidents of one campaign with the attacker's plan.
+
+    `computers` are all recorded ones, and `false_positives` the scores of other incidents without
+    an attack, for comparison.
+    """
 
     def matches(example: Example, step: dict[str, str]) -> bool:
         return _host(example.alert.host) in step["hosts"].split(";") and any(
@@ -147,16 +153,20 @@ def measure_campaign(
 
     attacked = {host for step in steps for host in step["hosts"].split(";")}
     hosts = {}
-    for host in sorted(attacked | {_host(case.incident.host) for case in cases}):
+    for host in sorted(computers | attacked | {_host(case.incident.host) for case in cases}):
         own = [case for case in cases if _host(case.incident.host) == host]
         alerts = [example for case in own for example in case.examples]
+        best = max((case.incident.score for case in own), default=None)
         hosts[host] = {
             "attacked": host in attacked,
             "alerts": len(alerts),
             "alerts_matching_a_step": sum(any(matches(e, s) for s in steps) for e in alerts),
             "incidents": len(own),
             "incidents_shown": sum(case.incident.score >= threshold for case in own),
-            "highest_score": max((case.incident.score for case in own), default=None),
+            "highest_score": best,
+            "false_positives_below": (
+                None if best is None else sum(score < best for score in false_positives)
+            ),
             "tactics": max((len(case.incident.tactics) for case in own), default=0),
         }
     rows = []
@@ -174,7 +184,27 @@ def measure_campaign(
                 "matching_alerts": sorted({e.alert.rule_title for e in found}),
             }
         )
-    return {"hosts": hosts, "steps": rows}
+    return {"hosts": hosts, "false_positives": len(false_positives), "steps": rows}
+
+
+def true_positives_by_neighbours(examples: Sequence[Example]) -> list[dict[str, Any]]:
+    """How often alerts with few or many others nearby are true positives."""
+    rows = []
+    for low, high in ((0, 2), (3, 9), (10, None)):
+        inside = [
+            example
+            for example in examples
+            if VIEWS["main"][1](example)
+            and low <= example.features.alerts_nearby <= (high or sys.maxsize)
+        ]
+        rows.append(
+            {
+                "nearby": f"{low} to {high}" if high else f"{low} or more",
+                "alerts": len(inside),
+                "true_positives": sum(map(is_positive, inside)),
+            }
+        )
+    return rows
 
 
 def _host(name: str) -> str:
@@ -230,7 +260,8 @@ def render(report: dict[str, Any]) -> str:
         lines += _table(
             [
                 *("Host", "Attacked", "Alerts", "Matching a step", "Incidents"),
-                *("Shown", "Highest score", "Most tactics in one"),
+                *("Shown", "Highest score", "False-positive incidents below it"),
+                "Most tactics in one",
             ],
             [
                 [
@@ -241,6 +272,9 @@ def render(report: dict[str, Any]) -> str:
                     str(row["incidents"]),
                     str(row["incidents_shown"]),
                     _format(row["highest_score"], "{:.2f}"),
+                    "n/a"
+                    if row["false_positives_below"] is None
+                    else f"{row['false_positives_below']} of {campaign['false_positives']}",
                     str(row["tactics"]),
                 ]
                 for host, row in campaign["hosts"].items()
@@ -264,6 +298,20 @@ def render(report: dict[str, Any]) -> str:
                 ]
                 for step in steps
             ],
+        )
+    if neighbours := report.get("development_alerts_by_neighbours"):
+        lines += [
+            "",
+            "## Why campaign alerts score low",
+            "",
+            "Judged alerts of the development split, which the model learned from, by the number of"
+            " other alerts on the same computer within ten minutes. Training recordings mostly show"
+            " one technique each, so the model learned that a busy computer means false positives.",
+            "",
+        ]
+        lines += _table(
+            ["Other alerts nearby", "Alerts", "True positives"],
+            [[r["nearby"], str(r["alerts"]), str(r["true_positives"])] for r in neighbours],
         )
     return "\n".join([*lines, ""])
 
@@ -294,12 +342,22 @@ def main() -> int:
     if dev_only:
         print(render(report))
         return 0
+    report["development_alerts_by_neighbours"] = true_positives_by_neighbours(
+        [example for example in examples if example.split == "dev"]
+    )
     covered = {rule.techniques[0] for rule in load_rules()}
-    campaigns = {
-        group: [case for case in cases if case.group == group] for group in sorted(load_steps())
-    }
+    steps = load_steps()
+    computers = {h for rows in steps.values() for row in rows for h in row["hosts"].split(";")}
+    false_positives = [
+        case.incident.score
+        for case in cases
+        if case.split == "test" and case.verdict is Verdict.FALSE_POSITIVE
+    ]
+    campaigns = {group: [case for case in cases if case.group == group] for group in sorted(steps)}
     report["campaigns"] = {
-        group: measure_campaign(found, load_steps()[group], thresholds["Model"], covered)
+        group: measure_campaign(
+            found, steps[group], thresholds["Model"], covered, computers, false_positives
+        )
         for group, found in campaigns.items()
     }
     timelines = {

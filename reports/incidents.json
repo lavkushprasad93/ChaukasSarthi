@@ -1,0 +1,577 @@
+{
+  "measured_on": "test",
+  "threshold": 0.097725,
+  "recordings": {
+    "alerts": 608,
+    "incidents": 147,
+    "attack_incidents": 73,
+    "rankings": {
+      "Severity": {
+        "pr_auc": 0.496499,
+        "pr_auc_95ci": [
+          0.398135,
+          0.601467
+        ],
+        "shown": 147,
+        "precision": 0.496599,
+        "recall": 1.0,
+        "confusion": {
+          "tp": 73,
+          "fp": 74,
+          "fn": 0,
+          "tn": 0
+        }
+      },
+      "Rule history": {
+        "pr_auc": 0.559319,
+        "pr_auc_95ci": [
+          0.453547,
+          0.678955
+        ],
+        "shown": 131,
+        "precision": 0.549618,
+        "recall": 0.986301,
+        "confusion": {
+          "tp": 72,
+          "fp": 59,
+          "fn": 1,
+          "tn": 15
+        }
+      },
+      "Model": {
+        "pr_auc": 0.673709,
+        "pr_auc_95ci": [
+          0.553514,
+          0.790558
+        ],
+        "shown": 137,
+        "precision": 0.525547,
+        "recall": 0.986301,
+        "confusion": {
+          "tp": 72,
+          "fp": 65,
+          "fn": 1,
+          "tn": 9
+        }
+      }
+    }
+  },
+  "development_alerts_by_neighbours": [
+    {
+      "nearby": "0 to 2",
+      "alerts": 183,
+      "true_positives": 66
+    },
+    {
+      "nearby": "3 to 9",
+      "alerts": 103,
+      "true_positives": 20
+    },
+    {
+      "nearby": "10 or more",
+      "alerts": 111,
+      "true_positives": 0
+    }
+  ],
+  "campaigns": {
+    "otrf:apt29-day1": {
+      "hosts": {
+        "NASHUA": {
+          "attacked": true,
+          "alerts": 11,
+          "alerts_matching_a_step": 4,
+          "incidents": 1,
+          "incidents_shown": 0,
+          "highest_score": 0.095190694,
+          "false_positives_below": 9,
+          "tactics": 7
+        },
+        "NEWYORK": {
+          "attacked": false,
+          "alerts": 0,
+          "alerts_matching_a_step": 0,
+          "incidents": 0,
+          "incidents_shown": 0,
+          "highest_score": null,
+          "false_positives_below": null,
+          "tactics": 0
+        },
+        "SCRANTON": {
+          "attacked": true,
+          "alerts": 23,
+          "alerts_matching_a_step": 15,
+          "incidents": 1,
+          "incidents_shown": 1,
+          "highest_score": 0.179613655,
+          "false_positives_below": 22,
+          "tactics": 6
+        },
+        "UTICA": {
+          "attacked": false,
+          "alerts": 0,
+          "alerts_matching_a_step": 0,
+          "incidents": 0,
+          "incidents_shown": 0,
+          "highest_score": null,
+          "false_positives_below": null,
+          "tactics": 0
+        }
+      },
+      "false_positives": 74,
+      "steps": [
+        {
+          "step": "1.A",
+          "hosts": "SCRANTON",
+          "summary": "User opens a disguised payload that connects out on port 1234",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Program Run From a User-Writable Folder"
+          ]
+        },
+        {
+          "step": "1.B",
+          "hosts": "SCRANTON",
+          "summary": "Interactive cmd and PowerShell",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Encoded PowerShell Command Line",
+            "PowerShell Download or Hidden Command Line",
+            "PowerShell Started Without Profile or Policy",
+            "Suspicious PowerShell Script Block"
+          ]
+        },
+        {
+          "step": "2.A",
+          "hosts": "SCRANTON",
+          "summary": "Documents are found, collected and compressed",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "2.B",
+          "hosts": "SCRANTON",
+          "summary": "Archive is sent over the command channel",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "3.A",
+          "hosts": "SCRANTON",
+          "summary": "Picture with a hidden PowerShell script is uploaded",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Program or Script Written to a User-Writable Folder"
+          ]
+        },
+        {
+          "step": "3.B",
+          "hosts": "SCRANTON",
+          "summary": "UAC bypass through a COM registration starts the new payload",
+          "covered_by_a_rule": true,
+          "matching_alerts": []
+        },
+        {
+          "step": "3.C",
+          "hosts": "SCRANTON",
+          "summary": "Registry entries of the bypass are removed",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "4.A",
+          "hosts": "SCRANTON",
+          "summary": "More tools are uploaded and unpacked",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Encoded PowerShell Command Line",
+            "PowerShell Download or Hidden Command Line",
+            "PowerShell Started Without Profile or Policy",
+            "Suspicious PowerShell Script Block"
+          ]
+        },
+        {
+          "step": "4.B",
+          "hosts": "SCRANTON",
+          "summary": "First implant is stopped and its files deleted",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "4.C",
+          "hosts": "SCRANTON",
+          "summary": "Discovery script",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "5.A",
+          "hosts": "SCRANTON",
+          "summary": "New service for persistence",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Service Installed"
+          ]
+        },
+        {
+          "step": "5.B",
+          "hosts": "SCRANTON",
+          "summary": "Payload in the Startup folder",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Autostart Entry Added to a Run Key"
+          ]
+        },
+        {
+          "step": "6.A",
+          "hosts": "SCRANTON",
+          "summary": "Browser passwords are read with a renamed tool",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "LSASS Process Memory Access"
+          ]
+        },
+        {
+          "step": "6.B",
+          "hosts": "SCRANTON",
+          "summary": "Private keys are exported",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "6.C",
+          "hosts": "SCRANTON",
+          "summary": "Password hashes are dumped",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "LSASS Process Memory Access"
+          ]
+        },
+        {
+          "step": "7.A",
+          "hosts": "SCRANTON",
+          "summary": "Screenshots, clipboard and keystrokes",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "7.B",
+          "hosts": "SCRANTON",
+          "summary": "Files are encrypted and sent to a WebDAV share",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "8.A",
+          "hosts": "SCRANTON;NASHUA",
+          "summary": "Remote PowerShell session to a second computer",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "8.B",
+          "hosts": "SCRANTON;NASHUA",
+          "summary": "Packed payload is copied to the second computer",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "8.C",
+          "hosts": "SCRANTON;NASHUA",
+          "summary": "Payload is run there with PsExec",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Program Written to an Administrative Share",
+            "Suspicious Service Installed"
+          ]
+        },
+        {
+          "step": "9.A",
+          "hosts": "NASHUA",
+          "summary": "More tools are uploaded",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Program or Script Written to a User-Writable Folder"
+          ]
+        },
+        {
+          "step": "9.B",
+          "hosts": "NASHUA",
+          "summary": "Documents are collected and sent out",
+          "covered_by_a_rule": true,
+          "matching_alerts": []
+        },
+        {
+          "step": "9.C",
+          "hosts": "NASHUA",
+          "summary": "Files are deleted",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "10.A",
+          "hosts": "SCRANTON",
+          "summary": "After a reboot the service starts the payload",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Autostart Entry Added to a Run Key"
+          ]
+        },
+        {
+          "step": "10.B",
+          "hosts": "SCRANTON",
+          "summary": "Startup payload runs with a stolen token",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Autostart Entry Added to a Run Key"
+          ]
+        }
+      ]
+    },
+    "otrf:apt29-day2": {
+      "hosts": {
+        "NASHUA": {
+          "attacked": false,
+          "alerts": 0,
+          "alerts_matching_a_step": 0,
+          "incidents": 0,
+          "incidents_shown": 0,
+          "highest_score": null,
+          "false_positives_below": null,
+          "tactics": 0
+        },
+        "NEWYORK": {
+          "attacked": true,
+          "alerts": 2,
+          "alerts_matching_a_step": 1,
+          "incidents": 1,
+          "incidents_shown": 1,
+          "highest_score": 0.325599569,
+          "false_positives_below": 38,
+          "tactics": 3
+        },
+        "SCRANTON": {
+          "attacked": true,
+          "alerts": 2,
+          "alerts_matching_a_step": 1,
+          "incidents": 1,
+          "incidents_shown": 1,
+          "highest_score": 0.33044889,
+          "false_positives_below": 40,
+          "tactics": 2
+        },
+        "UTICA": {
+          "attacked": true,
+          "alerts": 35,
+          "alerts_matching_a_step": 30,
+          "incidents": 1,
+          "incidents_shown": 1,
+          "highest_score": 0.141563783,
+          "false_positives_below": 13,
+          "tactics": 6
+        }
+      },
+      "false_positives": 74,
+      "steps": [
+        {
+          "step": "11.A",
+          "hosts": "UTICA",
+          "summary": "User opens a link file that installs a Run key and a PowerShell implant",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Autostart Entry Added to a Run Key",
+            "Encoded PowerShell Command Line",
+            "PowerShell Download or Hidden Command Line",
+            "PowerShell Started Without Profile or Policy",
+            "Program Run From a User-Writable Folder",
+            "Suspicious PowerShell Script Block"
+          ]
+        },
+        {
+          "step": "12.A",
+          "hosts": "UTICA",
+          "summary": "File times are changed",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "12.B",
+          "hosts": "UTICA",
+          "summary": "Antivirus products are listed",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "12.C",
+          "hosts": "UTICA",
+          "summary": "Installed software is read from the registry",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "13.A",
+          "hosts": "UTICA",
+          "summary": "Computer name",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "13.B",
+          "hosts": "UTICA",
+          "summary": "Domain name",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "13.C",
+          "hosts": "UTICA",
+          "summary": "Current user",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "13.D",
+          "hosts": "UTICA",
+          "summary": "Running processes",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "14.A",
+          "hosts": "UTICA",
+          "summary": "UAC bypass through a COM registration",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "COM Object Registered for One User"
+          ]
+        },
+        {
+          "step": "14.B",
+          "hosts": "UTICA",
+          "summary": "Mimikatz is downloaded and run through a WMI class",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "LSASS Process Memory Access",
+            "Program Started by the WMI Provider Host",
+            "Program or Script Written to a User-Writable Folder",
+            "Shell Started by the WMI Provider Host"
+          ]
+        },
+        {
+          "step": "15.A",
+          "hosts": "UTICA",
+          "summary": "WMI event subscription for persistence",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "16.A",
+          "hosts": "UTICA;NEWYORK",
+          "summary": "Domain controller is found",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "16.B",
+          "hosts": "UTICA",
+          "summary": "Domain SID is read",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "16.C",
+          "hosts": "UTICA;NEWYORK",
+          "summary": "Remote PowerShell session to the domain controller",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "16.D",
+          "hosts": "UTICA;NEWYORK",
+          "summary": "Mimikatz is copied there and dumps the KRBTGT hash",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "LSASS Process Memory Access",
+            "Program or Script Written to a User-Writable Folder"
+          ]
+        },
+        {
+          "step": "17.A",
+          "hosts": "UTICA",
+          "summary": "Emails are collected",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "17.B",
+          "hosts": "UTICA",
+          "summary": "A file is staged",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "17.C",
+          "hosts": "UTICA",
+          "summary": "The file is compressed and disguised",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "18.A",
+          "hosts": "UTICA",
+          "summary": "The file is sent to OneDrive",
+          "covered_by_a_rule": false,
+          "matching_alerts": []
+        },
+        {
+          "step": "19.A",
+          "hosts": "UTICA",
+          "summary": "Files are deleted from inside PowerShell",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Remote Thread Created"
+          ]
+        },
+        {
+          "step": "19.B",
+          "hosts": "UTICA",
+          "summary": "Files are deleted from inside PowerShell",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Remote Thread Created"
+          ]
+        },
+        {
+          "step": "19.C",
+          "hosts": "UTICA",
+          "summary": "Files are deleted from inside PowerShell",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Remote Thread Created"
+          ]
+        },
+        {
+          "step": "20.A",
+          "hosts": "UTICA",
+          "summary": "After a reboot both persistence methods start",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "Encoded PowerShell Command Line",
+            "PowerShell Download or Hidden Command Line",
+            "PowerShell Started Without Profile or Policy",
+            "Suspicious PowerShell Script Block",
+            "Suspicious Rundll32 Execution"
+          ]
+        },
+        {
+          "step": "20.B",
+          "hosts": "UTICA;SCRANTON",
+          "summary": "Golden ticket, remote session to another computer and a new account",
+          "covered_by_a_rule": true,
+          "matching_alerts": [
+            "User Account Created"
+          ]
+        }
+      ]
+    }
+  }
+}

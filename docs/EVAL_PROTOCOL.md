@@ -149,6 +149,10 @@ times, so an alert can match a step it did not come from, and the count is an up
 Each campaign recording lasts about 40 minutes. They show whether an incident tells the story of an
 attack, but not whether a one-hour gap separates attacks that are days apart.
 
+After the campaigns had been measured, the comparison with other false-positive incidents, the table of
+nearby alerts and the model without nearby-alert features (`reports/training.json`) were added to
+explain the low scores. Rules, model and grouping were not changed.
+
 ## Known limits
 
 - **File-level labels.** An attack file also contains normal background activity. A rule that fires
@@ -165,5 +169,8 @@ attack, but not whether a one-hour gap separates attacks that are days apart.
 - **Missing files.** Microsoft Defender blocks some logs because they contain malicious script text.
   They are listed in `data/manifest_excluded.csv`. All but four are Empire datasets, so
   encoded-PowerShell attacks are under-represented.
+- **One technique per recording.** Judging an alert by the file's technique makes most alerts of a busy
+  recording false positives. The model's features about nearby alerts learn this, and it is wrong for
+  attacks with many steps. The APT29 campaigns show the effect.
 - **Simulated data.** All attacks ran in labs, and the benign logs are clean machines with light use.
   False-positive rates in a real network will be higher.

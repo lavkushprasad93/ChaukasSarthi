@@ -44,6 +44,8 @@ FOLDS = 5
 REPEATS = 5
 MAX_LEAF_NODES = (4, 8, 16)
 MIN_SAMPLES_LEAF = (5, 10, 20)
+# Features that depend on how busy the recording is.
+NEARBY = ("alerts_nearby", "rules_nearby", "tactics_nearby", "same_rule_nearby")
 
 Matrix = NDArray[Any]
 Split = tuple[NDArray[np.intp], NDArray[np.intp]]
@@ -177,6 +179,8 @@ def train(examples: Sequence[Example]) -> tuple[TriageModel, dict[str, Any]]:
         },
         training_groups=frozenset(groups.tolist()),
     )
+    blind = x.copy()
+    blind[:, [COLUMNS.index(name) for name in NEARBY]] = 0
     severity = average_precision(y.tolist(), [severity_score(e.features) for e in examples])
     return model, {
         "split": "dev",
@@ -189,6 +193,7 @@ def train(examples: Sequence[Example]) -> tuple[TriageModel, dict[str, Any]]:
         "logistic_regression": _summary(cross_validate(logistic_regression, x, y, groups)),
         "gradient_boosting": candidates,
         "chosen": best,
+        "chosen_without_nearby_alerts": _summary(cross_validate(factory, blind, y, groups)),
         "importance": {
             name: round(drop, 6) for name, drop in importance(factory, x, y, groups).items()
         },

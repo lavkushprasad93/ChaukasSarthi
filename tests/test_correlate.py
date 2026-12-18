@@ -1,5 +1,6 @@
 """Grouping alerts into incidents, and measuring incidents against an attack plan."""
 
+import json
 import re
 from datetime import UTC, datetime, timedelta
 
@@ -9,7 +10,7 @@ from soc_copilot.correlate.incidents import MAX_VALUE, ScoredAlert, correlate, d
 from soc_copilot.eval import run_incidents
 from soc_copilot.eval.dataset import Example
 from soc_copilot.eval.labels import Verdict
-from soc_copilot.schema import Alert, Event, Severity
+from soc_copilot.schema import Alert, Event, Incident, Severity
 
 START = datetime(2024, 1, 1, tzinfo=UTC)
 
@@ -125,12 +126,20 @@ def test_campaign_is_compared_with_the_plan() -> None:
         {"step": "1", "hosts": "PC1;PC3", "techniques": "T1047;T1005", "summary": "x"},
         {"step": "2", "hosts": "PC1", "techniques": "T1005", "summary": "y"},
     ]
-    result = run_incidents.measure_campaign(cases, steps, 0.5, {"T1047"})
+    result = run_incidents.measure_campaign(
+        cases, steps, 0.5, {"T1047"}, {"PC1", "PC4"}, [0.05, 0.5, 0.9]
+    )
     hosts = {
         name: (h["attacked"], h["alerts_matching_a_step"], h["incidents"], h["incidents_shown"])
         for name, h in result["hosts"].items()
     }
-    assert hosts == {"PC1": (True, 1, 1, 1), "PC2": (False, 0, 1, 0), "PC3": (True, 0, 0, 0)}
+    assert hosts == {
+        "PC1": (True, 1, 1, 1),
+        "PC2": (False, 0, 1, 0),
+        "PC3": (True, 0, 0, 0),
+        "PC4": (False, 0, 0, 0),
+    }
+    assert [h["false_positives_below"] for h in result["hosts"].values()] == [2, 1, None, None]
     assert [s["matching_alerts"] for s in result["steps"]] == [["rule a"], []]
     assert [s["covered_by_a_rule"] for s in result["steps"]] == [True, False]
 
@@ -145,3 +154,42 @@ def test_campaign_steps_are_well_formed() -> None:
         for row in rows:
             assert all(re.fullmatch(r"T\d{4}(\.\d{3})?", t) for t in row["techniques"].split(";"))
             assert set(row["hosts"].split(";")) <= {"SCRANTON", "NASHUA", "UTICA", "NEWYORK"}
+
+
+def test_committed_reports_agree() -> None:
+    reports = run_incidents.REPORTS
+    report = json.loads((reports / "incidents.json").read_text(encoding="utf-8"))
+    rendered = (reports / "incidents.md").read_text(encoding="utf-8")
+    assert rendered == run_incidents.render(report)
+    timelines = json.loads((reports / "campaign_timelines.json").read_text(encoding="utf-8"))
+    assert timelines.keys() == report["campaigns"].keys()
+    for group, incidents in timelines.items():
+        hosts = report["campaigns"][group]["hosts"].values()
+        assert len(incidents) == sum(host["incidents"] for host in hosts)
+        for item in incidents:
+            incident = Incident.model_validate(item)
+            times = [entry.time for entry in incident.timeline]
+            assert times == sorted(times)
+            assert (incident.start, incident.end) == (times[0], times[-1])
+            assert incident.score == max(entry.score for entry in incident.timeline)
+
+
+def test_readme_shows_the_committed_incident_results() -> None:
+    report = json.loads((run_incidents.REPORTS / "incidents.json").read_text(encoding="utf-8"))
+    readme = " ".join((run_incidents.ROOT / "README.md").read_text(encoding="utf-8").split())
+    for group, campaign in report["campaigns"].items():
+        for name, host in campaign["hosts"].items():
+            if host["attacked"]:
+                shown = "shown" if host["incidents_shown"] else "**hidden**"
+                cells = f"| {group[-1]} | {name} | {host['alerts']} | {host['incidents']} |"
+                assert f"{cells} {host['highest_score']:.2f} | {shown} |" in readme
+        seen = sum(bool(step["matching_alerts"]) for step in campaign["steps"])
+        assert f"{seen} of {len(campaign['steps'])} steps on day {group[-1]}" in readme
+    below = [
+        host["false_positives_below"]
+        for campaign in report["campaigns"].values()
+        for host in campaign["hosts"].values()
+        if host["attacked"]
+    ]
+    total = campaign["false_positives"]
+    assert f"between {min(below)} and {max(below)} of the {total} false" in readme
