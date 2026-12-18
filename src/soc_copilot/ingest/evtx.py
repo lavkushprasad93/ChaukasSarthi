@@ -20,9 +20,15 @@ _MAX_CHUNK_RECORDS = 0x10000 // 24
 def read_evtx(path: Path) -> Iterator[RawRecord | IngestError]:
     """Yield one item per source record: the record, or the reason it could not be read."""
     with Evtx(str(path)) as log:
-        if not log.get_file_header().check_magic():
+        header = log.get_file_header()
+        if not header.check_magic():
             raise ValueError(f"{path.name} is not an EVTX file")
-        for index, chunk in enumerate(log.chunks()):
+        # A log copied from a running system is "dirty": its header undercounts the chunks, so
+        # read to the end of the file. The space after the last used chunk has no signature.
+        declared = header.chunk_count()
+        for index, chunk in enumerate(header.chunks(include_inactive=header.is_dirty())):
+            if index >= declared and not chunk.check_magic():
+                continue
             yield from _read_chunk(chunk, path.name, index)
 
 

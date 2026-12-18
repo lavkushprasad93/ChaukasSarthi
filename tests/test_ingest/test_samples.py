@@ -81,3 +81,14 @@ def test_corrupt_records_are_reported(
     result = ingest_file(path)
     assert len(result.events) == readable
     assert len(result.events) + len(result.errors) == 6
+
+
+def test_dirty_log_is_read_past_its_stale_chunk_count(tmp_path: Path) -> None:
+    """A log copied from a running system declares fewer chunks than it holds."""
+    content = bytearray(sample("sysmon_comsvcs_memdump.evtx").read_bytes())
+    content[42:44] = (0).to_bytes(2, "little")  # chunk count
+    content[120:124] = (1).to_bytes(4, "little")  # dirty flag
+    path = tmp_path / "dirty.evtx"
+    path.write_bytes(content + bytes(0x10000))
+    result = ingest_file(path)
+    assert (len(result.events), result.errors) == (6, [])
