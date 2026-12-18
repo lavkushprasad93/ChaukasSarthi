@@ -38,6 +38,12 @@ class Confusion:
         return _ratio(self.fn + self.tn, self.tp + self.fp + self.fn + self.tn)
 
 
+def brier_score(labels: Sequence[bool], scores: Sequence[float]) -> float:
+    """Mean squared error of probabilities. Lower is better."""
+    errors = [(score - label) ** 2 for label, score in zip(labels, scores, strict=True)]
+    return _ratio(sum(errors), len(errors))
+
+
 def confusion(labels: Sequence[bool], scores: Sequence[float], threshold: float) -> Confusion:
     """Counts when alerts with at least the threshold score are kept."""
     tp = sum(label and score >= threshold for label, score in zip(labels, scores, strict=True))

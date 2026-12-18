@@ -93,6 +93,24 @@ each other than a short one.
   folder, minus points for a rule that keeps firing. The weights were set by hand before any result
   was seen and stay fixed.
 
+## Model
+
+`make train` fits a gradient boosting classifier on the judged alerts of the `dev` split.
+
+- **Settings:** nine combinations of tree size and leaf size are compared by PR-AUC on held-out
+  groups: five folds, repeated five times. A group is never divided between fitting and checking.
+  `reports/training.json` lists every combination and a logistic regression for comparison.
+- **Probabilities:** scores are calibrated with a sigmoid, again on held-out groups.
+- **Threshold:** chosen on scores that `dev` alerts get from models fitted without their group. Scores
+  of alerts the model has seen would be too high.
+- **Importance:** how far held-out PR-AUC falls when one feature is shuffled.
+- **Checks:** `make eval` stops if the model was trained on a group of the `test` split or on other
+  alerts than the current ones.
+
+The model beats the severity baseline only if the 95% interval of its PR-AUC gain over severity, on
+all judged alerts of the `test` split, lies above zero. This was written down before the model was
+measured there. The baselines had been measured on the `test` split in M5, so that part was known.
+
 ## Known limits
 
 - **File-level labels.** An attack file also contains normal background activity. A rule that fires

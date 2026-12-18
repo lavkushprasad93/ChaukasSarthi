@@ -10,6 +10,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | 2026-12-18 | UI is React + Vite + Tailwind | Stronger portfolio piece than Streamlit |
 | 2026-12-18 | `evtx` parses EVTX, replacing `python-evtx` | `python-evtx` read about 137 events/s, stopped early on dirty logs and returned damaged records as valid |
 | 2026-12-18 | `PyYAML` loads Sigma rules | Sigma rules are YAML, which the standard library cannot read |
+| 2026-12-18 | `scikit-learn` trains the ranking model | Gradient boosting, calibration and group-based folds. One minor version is pinned, so that Python 3.11 and 3.12 give the same results |
 | 2026-12-18 | Benign data comes from public datasets, not the developer's own machine | Personal logs must not be used |
 
 ## Defaults, open to change
@@ -33,7 +34,9 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Ten broad, low-severity rules | The other rules raised only 3 alerts on the benign `dev` logs, so there was nothing to prioritise. Real alert queues contain such rules |
 | Repeated matches are merged for an hour | One program caused 981 identical alerts. Hiding such floods would inflate the volume reduction |
 | The heuristic baseline is never tuned | The model is compared with a fixed rule of thumb |
-| Metrics use the standard library | They are short, and M5 needs no machine learning package |
+| Metrics use the standard library | They are short and easy to check by hand |
+| Explanations replace one feature at a time instead of using SHAP | Needs no further dependency and works for any model |
+| The model file is not committed | It is rebuilt by `make train`, and loading a model file from someone else can run code |
 | Brute force uses Sigma correlation rules | The Sigma standard replaced the older `timeframe` syntax with them |
 | CI actions pinned to commit SHAs | Tags can be moved |
 

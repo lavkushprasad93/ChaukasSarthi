@@ -181,6 +181,7 @@ def test_command_writes_the_same_reports_every_time(
     reports = tmp_path / "reports"
     monkeypatch.setattr(run_eval, "PROCESSED", processed)
     monkeypatch.setattr(run_eval, "REPORTS", reports)
+    monkeypatch.setattr(run_eval, "load_model", lambda path: None)
     monkeypatch.setattr(sys, "argv", ["run_eval", "--dev"])
     assert run_eval.main() == 0
     assert not reports.exists()

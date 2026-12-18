@@ -24,10 +24,10 @@ detect:
 coverage:
 	uv run --locked python scripts/coverage_matrix.py
 
-train:
-	@uv run --locked python scripts/not_implemented.py train M6
+train: detect
+	uv run --locked python -m soc_copilot.triage.train
 
-eval: detect
+eval: train
 	uv run --locked python -m soc_copilot.eval.run_eval
 
 api:
