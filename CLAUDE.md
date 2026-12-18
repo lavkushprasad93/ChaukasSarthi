@@ -21,7 +21,7 @@ targeting SOC Analyst / security+AI internships. Every claim must be measurable.
 - After each milestone, update README, CHANGELOG and docs/DECISIONS.md.
 
 ## Commands (keep these working)
-make setup | make data | make test | make lint | make detect | make train | make eval | make api | make ui
+make setup | make samples | make data | make test | make lint | make detect | make train | make eval | make api | make ui
 
 Targets for milestones that are not built yet exit with an error naming the milestone.
 

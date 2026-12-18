@@ -1,7 +1,10 @@
-.PHONY: setup data test lint detect train eval api ui
+.PHONY: setup samples data test lint detect train eval api ui
 
 setup:
 	uv sync --locked
+
+samples:
+	uv run --locked python scripts/download_datasets.py
 
 test:
 	uv run --locked pytest

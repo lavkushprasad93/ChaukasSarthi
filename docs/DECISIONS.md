@@ -8,6 +8,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 |---|---|---|
 | 2026-12-18 | Repo lives outside OneDrive | Avoids syncing large datasets and attack samples to the cloud |
 | 2026-12-18 | UI is React + Vite + Tailwind | Stronger portfolio piece than Streamlit |
+| 2026-12-18 | `python-evtx` parses EVTX | Listed in the spec, and it installs and reads the samples on Windows |
 
 ## Defaults, open to change
 
@@ -17,6 +18,8 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | No CIC-IDS2017 network track | Optional, and outside the Windows-log focus |
 | Skip M10 (live Wazuh lab) | The development laptop has 12 GB RAM, which is tight for the lab |
 | uv for environments, Python 3.12 locally, 3.11 and 3.12 in CI | Lockfile gives reproducible installs |
+| Public samples are downloaded, not committed | EVTX-ATTACK-SAMPLES is GPL-3.0 and this repository is MIT |
+| Parquet/SQLite storage waits until M2 | Three small samples do not need it, and it may add a dependency |
 | CI actions pinned to commit SHAs | Tags can be moved |
 
 ## Open
@@ -36,3 +39,14 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
    subset cannot express. M3 adds count-over-window support.
 5. **Extra schema fields.** The section 7.1 list lacks fields that the planned rules need, such as
    `target_image`, `granted_access`, `service_name`, `task_name` and `target_user`. M1 adds them.
+
+## Data quirks handled in M1
+
+- `python-evtx` zero-pads hex values (`0x001fffff`), which would break rules that match Windows'
+  own form (`0x1fffff`). The reader removes the padding.
+- `python-evtx` returns damaged records without complaint. The reader checks each record header and
+  compares the number of records read with the chunk header.
+- OTRF JSON writes local time on a 12-hour clock without AM/PM or a zone. UTC comes from Sysmon's
+  `UtcTime`; other events use the file's offset when every Sysmon event agrees on it, and are
+  marked `assumed_utc` otherwise.
+- In event 4688 `ProcessId` is the parent process; in other events it is the process itself.

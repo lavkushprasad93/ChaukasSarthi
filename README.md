@@ -5,7 +5,8 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M0 (repository scaffold). No detection, model or API code exists yet.
+**Status:** M1 (log ingestion). EVTX and JSON logs are parsed into one event schema. No detection,
+model or API code exists yet.
 
 ## Setup
 
@@ -13,11 +14,20 @@ Requires [uv](https://docs.astral.sh/uv/) and GNU Make.
 
 ```
 make setup
+make samples   # downloads three small public logs used by the tests
 make lint
 make test
 ```
 
 On Windows: `winget install astral-sh.uv ezwinports.make`, then open a new terminal.
+
+## Data sources
+
+Logs are downloaded at pinned commits and checked against SHA-256 sums. They are not redistributed
+here.
+
+- [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) (GPL-3.0)
+- [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT)
 
 ## Results
 
