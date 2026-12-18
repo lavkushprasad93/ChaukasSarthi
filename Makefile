@@ -1,4 +1,4 @@
-.PHONY: setup samples data test lint detect train eval api ui
+.PHONY: setup samples data test lint detect coverage train eval api ui
 
 setup:
 	uv sync --locked
@@ -20,6 +20,9 @@ data:
 
 detect:
 	uv run --locked python scripts/run_detection.py
+
+coverage:
+	uv run --locked python scripts/coverage_matrix.py
 
 train:
 	@uv run --locked python scripts/not_implemented.py train M6

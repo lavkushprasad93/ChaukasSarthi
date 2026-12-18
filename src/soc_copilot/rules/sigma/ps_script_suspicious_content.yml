@@ -1,0 +1,44 @@
+title: Suspicious PowerShell Script Block
+id: a12c7c74-ab5f-4e73-b817-976e667117c7
+status: experimental
+description: >-
+  Detects logged PowerShell code that downloads and runs a script, unpacks and runs encoded data,
+  loads a .NET assembly from memory or calls Windows memory functions.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1059/001/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: ps_script
+detection:
+  selection_download:
+    ScriptBlockText|contains:
+      - Net.WebClient
+      - DownloadString
+      - Invoke-WebRequest
+      - Invoke-RestMethod
+  selection_encoded:
+    ScriptBlockText|contains: FromBase64String
+  # Either of the above is common alone, so it must be combined with running the result.
+  evaluate:
+    ScriptBlockText|re: '(?i)\b(?:iex|invoke-expression)\b|\[scriptblock\]::create'
+  # Code hidden in an environment variable.
+  evaluate_environment:
+    ScriptBlockText|re: '(?i)\b(?:iex|invoke-expression)\s*\(?\s*\$env:'
+  memory_assembly:
+    ScriptBlockText|re: '(?i)reflection\.assembly\]::load\('
+  memory_api:
+    ScriptBlockText|contains:
+      - VirtualAlloc
+      - VirtualProtect
+      - WriteProcessMemory
+      - CreateRemoteThread
+      - GetDelegateForFunctionPointer
+  condition: (1 of selection_* and evaluate) or evaluate_environment or 1 of memory_*
+falsepositives:
+  - Package managers such as Chocolatey, whose installer downloads and runs a script.
+  - Administration modules that call Windows functions directly.
+level: medium

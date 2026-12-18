@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 to M3 are done.
+Data flow. Each stage is filled in as its milestone lands; M1 to M4 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -32,8 +32,12 @@ Use `read_events` to stream large files.
 1. `sigma_loader.py` validates each rule file, including its ATT&CK tags.
 2. `sigma_eval.py` compiles the rule's log source and detection sections into functions. Its module
    docstring lists the supported Sigma subset. Anything else is rejected at load time.
-3. `engine.py` runs the compiled rules over events and emits an `Alert` for each match. Alert IDs are
-   derived from the rule and evidence, so repeated runs give identical output.
+3. `engine.py` runs the compiled rules over the events of one log and emits an `Alert` for each match.
+   Alert IDs are derived from the rule and evidence, so repeated runs give identical output.
+4. `sigma_correlation.py` finds bursts of events, and a burst followed by another event. A
+   correlation rule shares a file with the base rules it counts; base rules raise no alerts. The
+   engine keeps only matching events, sorts them by time and evaluates correlations at the end of
+   the log.
 
 Rules use Sigma field names. `sigma_eval.py` maps those whose names differ between log sources, so one
 process rule covers both Sysmon 1 and Security 4688.

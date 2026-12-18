@@ -1,0 +1,43 @@
+title: Suspicious Service Installed
+id: c63ad3f3-2b88-4497-872b-01e6bfcb7216
+status: experimental
+description: >-
+  Detects a new service that runs a shell command, a remote file or a randomly named program, or
+  that belongs to PsExec. Remote execution tools create such services on the target computer.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1569/002/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  product: windows
+detection:
+  selection_system:
+    Channel: System
+    EventID: 7045
+  selection_security:
+    Channel: Security
+    EventID: 4697
+  image_command:
+    ImagePath|contains:
+      - comspec
+      - cmd.exe
+      - 'cmd /'
+      - powershell
+      - rundll32
+      - mshta
+      - '\ADMIN$\'
+      - '\\127.0.0.1\'
+      - '\\localhost\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - psexesvc
+  # Some remote execution tools use eight random letters as the file name.
+  image_random:
+    ImagePath|re: '(?i)^"?(?:%systemroot%|%windir%|[a-z]:\\windows)\\(?:system32\\)?[a-z]{8}\.exe"?$'
+  condition: 1 of selection_* and 1 of image_*
+falsepositives:
+  - Administrators using PsExec.
+  - Installers that start a temporary service.
+level: high

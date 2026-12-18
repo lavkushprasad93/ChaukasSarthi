@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1106 808" width="1106" height="808" font-family="system-ui, Segoe UI, Arial, sans-serif" role="img" aria-label="ATT&amp;CK coverage: 32 rules, 20 techniques, 8 of 14 tactics (ATT&amp;CK v18)">
+<rect width="1106" height="808" fill="#ffffff"/>
+<text x="24" y="36" font-size="18" fill="#191919" font-weight="600">ATT&amp;CK coverage of the detection rules</text>
+<text x="24" y="58" font-size="13" fill="#666666">32 rules, 20 techniques, 8 of 14 tactics (ATT&amp;CK v18)</text>
+<text x="852" y="58" font-size="12" fill="#666666">Rules per technique</text>
+<rect x="974" y="47" width="14" height="14" rx="3" fill="#cce3fd"/>
+<text x="992" y="58" font-size="12" fill="#666666">1</text>
+<rect x="1012" y="47" width="14" height="14" rx="3" fill="#9dc8f7"/>
+<text x="1030" y="58" font-size="12" fill="#666666">2</text>
+<rect x="1050" y="47" width="14" height="14" rx="3" fill="#6aabf1"/>
+<text x="1068" y="58" font-size="12" fill="#666666">3+</text>
+<line x1="24" x2="1082" y1="88" y2="88" stroke="#e3e3e3"/>
+<text x="24" y="117" font-size="13" fill="#666666">Reconnaissance</text>
+<text x="194" y="117" font-size="12" fill="#666666">No rules</text>
+<line x1="24" x2="1082" y1="136" y2="136" stroke="#e3e3e3"/>
+<text x="24" y="165" font-size="13" fill="#666666">Resource Development</text>
+<text x="194" y="165" font-size="12" fill="#666666">No rules</text>
+<line x1="24" x2="1082" y1="184" y2="184" stroke="#e3e3e3"/>
+<text x="24" y="213" font-size="13" fill="#666666">Initial Access</text>
+<text x="194" y="213" font-size="12" fill="#666666">No rules</text>
+<line x1="24" x2="1082" y1="232" y2="232" stroke="#e3e3e3"/>
+<text x="24" y="261" font-size="13" fill="#191919">Execution</text>
+<g><title>T1047 WMI: Process Created Through WMIC; Shell Started by the WMI Provider Host</title>
+<rect x="194" y="236" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="202" y="253" font-size="12" fill="#191919" font-weight="600">WMI</text>
+<text x="202" y="268" font-size="11" fill="#191919">T1047 · 2 rules</text>
+</g>
+<g><title>T1053.005 Scheduled Task: Scheduled Task Created With a Suspicious Action; Suspicious Scheduled Task Registered</title>
+<rect x="342" y="236" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="350" y="253" font-size="12" fill="#191919" font-weight="600">Scheduled Task</text>
+<text x="350" y="268" font-size="11" fill="#191919">T1053.005 · 2 rules</text>
+</g>
+<g><title>T1059 Script Interpreter: Shell Started by a System or Server Process</title>
+<rect x="490" y="236" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="498" y="253" font-size="12" fill="#191919" font-weight="600">Script Interpreter</text>
+<text x="498" y="268" font-size="11" fill="#191919">T1059 · 1 rule</text>
+</g>
+<g><title>T1059.001 PowerShell: Encoded PowerShell Command Line; PowerShell Download or Hidden Command Line; Suspicious PowerShell Script Block</title>
+<rect x="638" y="236" width="146" height="40" rx="4" fill="#6aabf1"/>
+<text x="646" y="253" font-size="12" fill="#191919" font-weight="600">PowerShell</text>
+<text x="646" y="268" font-size="11" fill="#191919">T1059.001 · 3 rules</text>
+</g>
+<g><title>T1204.002 Malicious File: Shell Started by an Office Application</title>
+<rect x="786" y="236" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="794" y="253" font-size="12" fill="#191919" font-weight="600">Malicious File</text>
+<text x="794" y="268" font-size="11" fill="#191919">T1204.002 · 1 rule</text>
+</g>
+<g><title>T1569.002 Service Execution: Suspicious Service Installed</title>
+<rect x="934" y="236" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="942" y="253" font-size="12" fill="#191919" font-weight="600">Service Execution</text>
+<text x="942" y="268" font-size="11" fill="#191919">T1569.002 · 1 rule</text>
+</g>
+<line x1="24" x2="1082" y1="280" y2="280" stroke="#e3e3e3"/>
+<text x="24" y="309" font-size="13" fill="#191919">Persistence</text>
+<g><title>T1053.005 Scheduled Task: Scheduled Task Created With a Suspicious Action; Suspicious Scheduled Task Registered</title>
+<rect x="194" y="284" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="202" y="301" font-size="12" fill="#191919" font-weight="600">Scheduled Task</text>
+<text x="202" y="316" font-size="11" fill="#191919">T1053.005 · 2 rules</text>
+</g>
+<g><title>T1098 Account Manipulation: Administrators Group Changed With Net.exe; Member Added to an Administrators Group</title>
+<rect x="342" y="284" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="350" y="301" font-size="12" fill="#191919" font-weight="600">Account Manipulation</text>
+<text x="350" y="316" font-size="11" fill="#191919">T1098 · 2 rules</text>
+</g>
+<g><title>T1136.001 Create Local Account: User Account Created With Net.exe; User Account Created</title>
+<rect x="490" y="284" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="498" y="301" font-size="12" fill="#191919" font-weight="600">Create Local Account</text>
+<text x="498" y="316" font-size="11" fill="#191919">T1136.001 · 2 rules</text>
+</g>
+<g><title>T1547.001 Run Keys: Autostart Entry Added to a Run Key</title>
+<rect x="638" y="284" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="646" y="301" font-size="12" fill="#191919" font-weight="600">Run Keys</text>
+<text x="646" y="316" font-size="11" fill="#191919">T1547.001 · 1 rule</text>
+</g>
+<line x1="24" x2="1082" y1="328" y2="328" stroke="#e3e3e3"/>
+<text x="24" y="357" font-size="13" fill="#191919">Privilege Escalation</text>
+<g><title>T1053.005 Scheduled Task: Scheduled Task Created With a Suspicious Action; Suspicious Scheduled Task Registered</title>
+<rect x="194" y="332" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="202" y="349" font-size="12" fill="#191919" font-weight="600">Scheduled Task</text>
+<text x="202" y="364" font-size="11" fill="#191919">T1053.005 · 2 rules</text>
+</g>
+<g><title>T1055 Process Injection: Remote Thread Created by a Suspicious Process</title>
+<rect x="342" y="332" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="350" y="349" font-size="12" fill="#191919" font-weight="600">Process Injection</text>
+<text x="350" y="364" font-size="11" fill="#191919">T1055 · 1 rule</text>
+</g>
+<g><title>T1098 Account Manipulation: Administrators Group Changed With Net.exe; Member Added to an Administrators Group</title>
+<rect x="490" y="332" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="498" y="349" font-size="12" fill="#191919" font-weight="600">Account Manipulation</text>
+<text x="498" y="364" font-size="11" fill="#191919">T1098 · 2 rules</text>
+</g>
+<g><title>T1547.001 Run Keys: Autostart Entry Added to a Run Key</title>
+<rect x="638" y="332" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="646" y="349" font-size="12" fill="#191919" font-weight="600">Run Keys</text>
+<text x="646" y="364" font-size="11" fill="#191919">T1547.001 · 1 rule</text>
+</g>
+<line x1="24" x2="1082" y1="376" y2="376" stroke="#e3e3e3"/>
+<text x="24" y="405" font-size="13" fill="#191919">Defense Evasion</text>
+<g><title>T1055 Process Injection: Remote Thread Created by a Suspicious Process</title>
+<rect x="194" y="380" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="202" y="397" font-size="12" fill="#191919" font-weight="600">Process Injection</text>
+<text x="202" y="412" font-size="11" fill="#191919">T1055 · 1 rule</text>
+</g>
+<g><title>T1070.001 Clear Event Logs: Windows Event Log Cleared</title>
+<rect x="342" y="380" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="350" y="397" font-size="12" fill="#191919" font-weight="600">Clear Event Logs</text>
+<text x="350" y="412" font-size="11" fill="#191919">T1070.001 · 1 rule</text>
+</g>
+<g><title>T1218.005 Mshta: Suspicious Mshta Execution</title>
+<rect x="490" y="380" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="498" y="397" font-size="12" fill="#191919" font-weight="600">Mshta</text>
+<text x="498" y="412" font-size="11" fill="#191919">T1218.005 · 1 rule</text>
+</g>
+<g><title>T1218.010 Regsvr32: Suspicious Regsvr32 Execution</title>
+<rect x="638" y="380" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="646" y="397" font-size="12" fill="#191919" font-weight="600">Regsvr32</text>
+<text x="646" y="412" font-size="11" fill="#191919">T1218.010 · 1 rule</text>
+</g>
+<g><title>T1218.011 Rundll32: Suspicious Rundll32 Execution</title>
+<rect x="786" y="380" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="794" y="397" font-size="12" fill="#191919" font-weight="600">Rundll32</text>
+<text x="794" y="412" font-size="11" fill="#191919">T1218.011 · 1 rule</text>
+</g>
+<g><title>T1562.001 Disable Tools: Microsoft Defender Tampering Command; Microsoft Defender Disabled in the Registry; Microsoft Defender Protection Disabled</title>
+<rect x="934" y="380" width="146" height="40" rx="4" fill="#6aabf1"/>
+<text x="942" y="397" font-size="12" fill="#191919" font-weight="600">Disable Tools</text>
+<text x="942" y="412" font-size="11" fill="#191919">T1562.001 · 3 rules</text>
+</g>
+<line x1="24" x2="1082" y1="424" y2="424" stroke="#e3e3e3"/>
+<text x="24" y="453" font-size="13" fill="#191919">Credential Access</text>
+<g><title>T1003.001 LSASS Memory: LSASS Process Memory Access; LSASS Memory Dump Command</title>
+<rect x="194" y="428" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="202" y="445" font-size="12" fill="#191919" font-weight="600">LSASS Memory</text>
+<text x="202" y="460" font-size="11" fill="#191919">T1003.001 · 2 rules</text>
+</g>
+<g><title>T1110 Brute Force: Burst of Failed Logons; Successful Logon After a Burst of Failures; Burst of Failed Logons Without a Source Address</title>
+<rect x="342" y="428" width="146" height="40" rx="4" fill="#6aabf1"/>
+<text x="350" y="445" font-size="12" fill="#191919" font-weight="600">Brute Force</text>
+<text x="350" y="460" font-size="11" fill="#191919">T1110 · 3 rules</text>
+</g>
+<line x1="24" x2="1082" y1="472" y2="472" stroke="#e3e3e3"/>
+<text x="24" y="501" font-size="13" fill="#666666">Discovery</text>
+<text x="194" y="501" font-size="12" fill="#666666">No rules</text>
+<line x1="24" x2="1082" y1="520" y2="520" stroke="#e3e3e3"/>
+<text x="24" y="549" font-size="13" fill="#191919">Lateral Movement</text>
+<g><title>T1021.002 SMB Admin Shares: Administrative Share Connected With Net.exe; Program Written to an Administrative Share</title>
+<rect x="194" y="524" width="146" height="40" rx="4" fill="#9dc8f7"/>
+<text x="202" y="541" font-size="12" fill="#191919" font-weight="600">SMB Admin Shares</text>
+<text x="202" y="556" font-size="11" fill="#191919">T1021.002 · 2 rules</text>
+</g>
+<line x1="24" x2="1082" y1="568" y2="568" stroke="#e3e3e3"/>
+<text x="24" y="597" font-size="13" fill="#666666">Collection</text>
+<text x="194" y="597" font-size="12" fill="#666666">No rules</text>
+<line x1="24" x2="1082" y1="616" y2="616" stroke="#e3e3e3"/>
+<text x="24" y="645" font-size="13" fill="#191919">Command and Control</text>
+<g><title>T1105 Tool Transfer: Download Through a Windows System Tool</title>
+<rect x="194" y="620" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="202" y="637" font-size="12" fill="#191919" font-weight="600">Tool Transfer</text>
+<text x="202" y="652" font-size="11" fill="#191919">T1105 · 1 rule</text>
+</g>
+<line x1="24" x2="1082" y1="664" y2="664" stroke="#e3e3e3"/>
+<text x="24" y="693" font-size="13" fill="#666666">Exfiltration</text>
+<text x="194" y="693" font-size="12" fill="#666666">No rules</text>
+<line x1="24" x2="1082" y1="712" y2="712" stroke="#e3e3e3"/>
+<text x="24" y="741" font-size="13" fill="#191919">Impact</text>
+<g><title>T1490 Inhibit Recovery: Shadow Copies Deleted or Recovery Disabled</title>
+<rect x="194" y="716" width="146" height="40" rx="4" fill="#cce3fd"/>
+<text x="202" y="733" font-size="12" fill="#191919" font-weight="600">Inhibit Recovery</text>
+<text x="202" y="748" font-size="11" fill="#191919">T1490 · 1 rule</text>
+</g>
+<text x="24" y="790" font-size="12" fill="#666666">Colour shows how many rules exist, not how well they detect. Techniques can repeat.</text>
+</svg>

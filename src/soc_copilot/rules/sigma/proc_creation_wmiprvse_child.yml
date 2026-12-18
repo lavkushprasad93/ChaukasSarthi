@@ -1,0 +1,31 @@
+title: Shell Started by the WMI Provider Host
+id: 8d873623-6511-40f9-95c7-184ba26bfd9a
+status: experimental
+description: >-
+  Detects the WMI provider host starting a shell, script host or proxy binary. This is what
+  remote process creation through WMI looks like on the target computer.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1047/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1047
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith: '\wmiprvse.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+  condition: selection
+falsepositives:
+  - Management agents such as SCCM, and monitoring tools that run scripts through WMI.
+level: high

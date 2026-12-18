@@ -1,0 +1,51 @@
+title: Suspicious Mshta Execution
+id: 6c586f53-991f-4a37-a609-d65da7f460d4
+status: experimental
+description: >-
+  Detects mshta.exe running inline script, a remote file or a file in a user-writable folder, and
+  any shell or script host that mshta.exe starts.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1218/005/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1218.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  mshta:
+    - Image|endswith: '\mshta.exe'
+    - OriginalFileName: MSHTA.EXE
+  argument_script_or_remote:
+    CommandLine|contains:
+      - 'javascript:'
+      - 'vbscript:'
+      - 'about:'
+      - 'http:'
+      - 'https:'
+  argument_folder:
+    CommandLine|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+  # Started through DCOM, which can be done from another computer.
+  argument_dcom:
+    CommandLine|contains: '-Embedding'
+  child:
+    ParentImage|endswith: '\mshta.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+  condition: (mshta and 1 of argument_*) or child
+falsepositives:
+  - Older business applications and installers built as HTML applications.
+level: high

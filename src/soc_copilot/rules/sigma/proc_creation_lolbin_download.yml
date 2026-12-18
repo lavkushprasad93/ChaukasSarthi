@@ -1,0 +1,35 @@
+title: Download Through a Windows System Tool
+id: 34db255e-eb00-433a-82b9-f58118c5878a
+status: experimental
+description: >-
+  Detects certutil.exe or bitsadmin.exe downloading a file. Both are Windows tools that attackers
+  use instead of bringing their own.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1105/
+date: 2026-12-18
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  certutil_image:
+    - Image|endswith: '\certutil.exe'
+    - OriginalFileName: CertUtil.exe
+  certutil_download:
+    CommandLine|re: '(?i)[-/](?:urlcache|verifyctl|url)\b.*(?:https?|ftp):'
+  bitsadmin_image:
+    - Image|endswith: '\bitsadmin.exe'
+    - OriginalFileName: bitsadmin.exe
+  bitsadmin_download:
+    CommandLine|contains:
+      - '/transfer'
+      - '/addfile'
+  desktopimgdownldr:
+    CommandLine|re: '(?i)/lockscreenurl:["'']?https?:'
+  condition: all of certutil_* or all of bitsadmin_* or desktopimgdownldr
+falsepositives:
+  - Administrators testing certificate revocation.
+  - Older update scripts that use bitsadmin.
+level: medium

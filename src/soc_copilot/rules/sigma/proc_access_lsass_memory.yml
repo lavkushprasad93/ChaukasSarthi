@@ -5,7 +5,7 @@ description: >-
   Detects a process opening LSASS with rights that allow reading its memory, where Windows keeps
   credentials. Credential dumping tools need this access.
 references:
-  - https://attack.mitre.org/techniques/T1003/001/
+  - https://attack.mitre.org/versions/v18/techniques/T1003/001/
 date: 2026-12-18
 tags:
   - attack.credential-access
@@ -35,6 +35,9 @@ detection:
       - 'C:\Windows\System32\csrss.exe'
       - 'C:\Windows\System32\wininit.exe'
       - 'C:\Windows\System32\lsm.exe'
+      - 'C:\Windows\System32\MRT.exe' # Malicious Software Removal Tool
+      - 'C:\Windows\Sysmon.exe'
+      - 'C:\Windows\Sysmon64.exe'
   filter_defender:
     SourceImage|startswith:
       - 'C:\ProgramData\Microsoft\Windows Defender\'

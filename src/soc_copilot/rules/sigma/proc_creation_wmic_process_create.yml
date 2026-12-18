@@ -1,0 +1,27 @@
+title: Process Created Through WMIC
+id: a533e8db-2080-4bda-bd15-bf8813e2e8a9
+status: experimental
+description: >-
+  Detects wmic.exe starting a process, on this computer or another one.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1047/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1047
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  wmic:
+    - Image|endswith: '\wmic.exe'
+    - OriginalFileName: wmic.exe
+  command:
+    CommandLine|contains|all:
+      - process
+      - call
+      - create
+  condition: wmic and command
+falsepositives:
+  - Administration scripts and some deployment tools.
+level: medium

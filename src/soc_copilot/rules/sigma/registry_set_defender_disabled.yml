@@ -1,0 +1,46 @@
+title: Microsoft Defender Disabled in the Registry
+id: 8d9cfaa9-38c5-4cf9-84ec-a06722f49b1d
+status: experimental
+description: >-
+  Detects registry values that turn off Microsoft Defender or one of its protections, or that
+  exclude files from scanning.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1562/001/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_disabled:
+    TargetObject|contains: '\Windows Defender\'
+    TargetObject|endswith:
+      - '\DisableAntiSpyware'
+      - '\DisableAntiVirus'
+      - '\DisableRealtimeMonitoring'
+      - '\DisableBehaviorMonitoring'
+      - '\DisableOnAccessProtection'
+      - '\DisableScanOnRealtimeEnable'
+      - '\DisableIOAVProtection'
+      - '\DisableScriptScanning'
+      - '\DisableBlockAtFirstSeen'
+    Details|contains: '0x00000001'
+  selection_service:
+    TargetObject|endswith:
+      - '\Services\WinDefend\Start'
+      - '\Services\WdFilter\Start'
+      - '\Services\WdNisSvc\Start'
+    Details|contains: '0x00000004'
+  selection_log:
+    TargetObject|endswith:
+      - '\WMI\Autologger\DefenderApiLogger\Start'
+      - '\WMI\Autologger\DefenderAuditLogger\Start'
+    Details|contains: '0x00000000'
+  selection_exclusion:
+    TargetObject|contains: '\Windows Defender\Exclusions\'
+  condition: 1 of selection_*
+falsepositives:
+  - Group Policy on computers that use another antivirus product.
+level: high

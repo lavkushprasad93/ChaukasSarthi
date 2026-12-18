@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- M4: 27 more detection rules, Sigma correlation rules for brute force, the ATT&CK coverage matrix
+  (`make coverage`) and a full rules catalog.
+- Development and test splits in `labels.csv`, and the labelling rule as code.
 - M3: Sigma-subset evaluator, rule loader, detection engine, the first five rules and `make detect`.
 - M2: pinned dataset manifest, full dataset download (`make data`), labels CSV and evaluation
   protocol.
@@ -12,6 +15,8 @@
 - M0: repository scaffold, Makefile, CI workflow, documentation skeleton and smoke tests.
 
 ### Changed
+- `make detect` prints counts for the development split only.
+- The LSASS access rule excludes the Malicious Software Removal Tool and Sysmon.
 - EVTX files are parsed with `evtx` instead of `python-evtx`.
 - `raw_ref` can carry the path relative to the dataset folder, because datasets reuse file names.
 

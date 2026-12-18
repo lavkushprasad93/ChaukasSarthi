@@ -9,6 +9,7 @@ from uuid import UUID
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from soc_copilot.detect.sigma_correlation import Correlation, EventCount, TemporalOrdered
 from soc_copilot.detect.sigma_eval import SigmaError, compile_detection, compile_logsource
 from soc_copilot.schema import Severity
 
@@ -33,8 +34,8 @@ TACTICS = (
 _TECHNIQUE_TAG = re.compile(r"attack\.(t\d{4}(?:\.\d{3})?)")
 
 
-class SigmaRule(BaseModel):
-    """The parts of a Sigma rule this project uses."""
+class _RuleInfo(BaseModel):
+    """What every alerting rule declares."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -47,8 +48,6 @@ class SigmaRule(BaseModel):
     date: date
     modified: date | None = None
     tags: tuple[str, ...] = Field(min_length=1)
-    logsource: dict[str, str]
-    detection: dict[str, Any]
     falsepositives: tuple[str, ...] = Field(min_length=1)
     level: Severity
 
@@ -70,23 +69,100 @@ class SigmaRule(BaseModel):
         return tuple(tag.removeprefix("attack.") for tag in self.tags if tag[7:] in TACTICS)
 
 
-def load_rule(path: Path) -> SigmaRule:
-    """Load one rule file. Raises SigmaError if it is invalid or unsupported."""
+class SigmaRule(_RuleInfo):
+    """A rule that matches single events."""
+
+    logsource: dict[str, str]
+    detection: dict[str, Any]
+
+
+class BaseRule(BaseModel):
+    """A named event pattern that only a correlation uses. It raises no alert itself."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    title: str
+    name: str
+    logsource: dict[str, str]
+    detection: dict[str, Any]
+
+
+class CorrelationRule(_RuleInfo):
+    """A rule over several events. `bases` and `burst` are filled in from the same file."""
+
+    name: str
+    correlation: Correlation
+    bases: tuple[BaseRule, ...] = ()
+    burst: EventCount | None = None
+
+
+Rule = SigmaRule | CorrelationRule
+
+
+def load_rule_file(path: Path) -> list[Rule]:
+    """Load one rule file: a single rule, or correlation rules with the base rules they use.
+
+    Raises SigmaError if anything in it is invalid or unsupported.
+    """
     try:
-        rule = SigmaRule.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
-        compile_logsource(rule.logsource)
-        compile_detection(rule.detection)
+        documents = list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+        if len(documents) == 1:
+            rules: list[Rule] = [SigmaRule.model_validate(documents[0])]
+        else:
+            rules = _link_correlations(documents)
+        for rule in rules:
+            for part in [rule] if isinstance(rule, SigmaRule) else rule.bases:
+                compile_logsource(part.logsource)
+                compile_detection(part.detection)
     except (yaml.YAMLError, ValidationError, SigmaError) as exc:
         raise SigmaError(f"{path.name}: {exc}") from exc
-    return rule
+    return rules
 
 
-def load_rules(folder: Path = RULES_DIR) -> list[SigmaRule]:
+def _link_correlations(documents: list[Any]) -> list[Rule]:
+    """Replace the rule names in correlations with the rules themselves."""
+    bases: dict[str, BaseRule] = {}
+    correlations: dict[str, CorrelationRule] = {}
+    for document in documents:
+        if isinstance(document, dict) and "correlation" in document:
+            rule = CorrelationRule.model_validate(document)
+            correlations[rule.name] = rule
+        else:
+            base = BaseRule.model_validate(document)
+            bases[base.name] = base
+    if len(bases) + len(correlations) != len(documents):
+        raise SigmaError("rule names in one file must be unique")
+
+    linked: list[Rule] = []
+    used: set[str] = set()
+    for rule in correlations.values():
+        names = rule.correlation.rules
+        burst = rule.correlation
+        if isinstance(burst, TemporalOrdered):
+            first = correlations.get(names[0])
+            if first is None or not isinstance(first.correlation, EventCount):
+                raise SigmaError(f"'{names[0]}' must be an event_count correlation in this file")
+            burst = first.correlation
+            if len(burst.group_by) != len(rule.correlation.group_by):
+                raise SigmaError(f"'{rule.name}' must group by as many fields as '{names[0]}'")
+            names = (*burst.rules, names[1])
+        if unknown := set(names) - bases.keys():
+            raise SigmaError(f"unknown rules {sorted(unknown)}")
+        used |= set(names)
+        linked.append(
+            rule.model_copy(update={"bases": tuple(bases[n] for n in names), "burst": burst})
+        )
+    if unused := bases.keys() - used:
+        raise SigmaError(f"rules {sorted(unused)} are not used by a correlation")
+    return linked
+
+
+def load_rules(folder: Path = RULES_DIR) -> list[Rule]:
     """Load every rule in a folder, in file-name order."""
-    rules: dict[UUID, SigmaRule] = {}
+    rules: dict[UUID, Rule] = {}
     for path in sorted(folder.glob("*.yml")):
-        rule = load_rule(path)
-        if rule.id in rules:
-            raise SigmaError(f"{path.name}: duplicate rule id {rule.id}")
-        rules[rule.id] = rule
+        for rule in load_rule_file(path):
+            if rule.id in rules:
+                raise SigmaError(f"{path.name}: duplicate rule id {rule.id}")
+            rules[rule.id] = rule
     return list(rules.values())

@@ -1,0 +1,28 @@
+title: User Account Created
+id: 38f33bfc-c729-4741-8b48-1c0fe45094f1
+status: experimental
+description: >-
+  Detects a new user account. Attackers create accounts to keep access. Domain accounts raise the
+  same event on the domain controller.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1136/001/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  # Accounts that Windows creates for its own features.
+  filter_windows:
+    TargetUserName:
+      - DefaultAccount
+      - WDAGUtilityAccount
+      - HomeGroupUser$
+  condition: selection and not filter_windows
+falsepositives:
+  - Administrators and setup programs creating accounts. Compare with change records.
+level: low

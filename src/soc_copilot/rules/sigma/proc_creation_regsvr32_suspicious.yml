@@ -1,0 +1,39 @@
+title: Suspicious Regsvr32 Execution
+id: ffca5f80-b136-446e-89d3-0b3b4c02ca02
+status: experimental
+description: >-
+  Detects regsvr32.exe loading a script component, a remote file or a library in a user-writable
+  folder.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1218/010/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1218.010
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  regsvr32:
+    - Image|endswith: '\regsvr32.exe'
+    - OriginalFileName: REGSVR32.EXE
+  argument_script_or_remote:
+    CommandLine|contains:
+      - scrobj
+      - 'http:'
+      - 'https:'
+      - '.sct'
+  argument_folder:
+    CommandLine|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+  # This argument gives a renamed copy away.
+  renamed:
+    CommandLine|re: '(?i)\s[-/]i:["'']?(?:https?|ftp):'
+  condition: (regsvr32 and 1 of argument_*) or renamed
+falsepositives:
+  - Installers registering libraries from a temporary folder.
+level: medium

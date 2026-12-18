@@ -27,6 +27,10 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | OTRF compound datasets (APT29) wait until M7 | They matter for correlation, and label many techniques at once |
 | Alerts are stored as JSON lines; events are not stored | Re-reading the logs is fast enough, so a database adds nothing yet |
 | Rules that use an unsupported Sigma feature fail to load | A rule that silently never matches is worse than an error |
+| Rules may be tuned on the `dev` split only | Keeps the `test` split honest. See EVAL_PROTOCOL.md |
+| ATT&CK IDs follow v18 | v19 (April 2026) splits the Defense Evasion tactic and moves techniques such as T1562, but the spec and the dataset labels use the earlier IDs |
+| More rule files than the 15 planned behaviours | One technique per rule keeps alerts and coverage clear, and one behaviour can show up in different logs |
+| Brute force uses Sigma correlation rules | The Sigma standard replaced the older `timeframe` syntax with them |
 | CI actions pinned to commit SHAs | Tags can be moved |
 
 ## Open
@@ -45,7 +49,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
    of the attack. Features must not expose hostname or absolute time, rarity statistics are fitted
    on training data only, and results are reported per source.
 5. **Threshold rules.** Rule 11 (brute force) counts events in a time window, which the section 7.2
-   subset cannot express. M4 adds count-over-window support together with that rule.
+   subset cannot express. M4 added Sigma correlation rules for it.
 6. **Extra schema fields.** The section 7.1 list lacks fields that the planned rules need, such as
    `target_image`, `granted_access`, `service_name`, `task_name` and `target_user`. M1 adds them.
 

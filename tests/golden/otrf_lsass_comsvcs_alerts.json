@@ -1,5 +1,41 @@
 [
   {
+    "alert_id": "d8fe6019c0b9f55e",
+    "rule_id": "c2f623a4-fb41-4baa-94d2-d6533b3a054b",
+    "rule_title": "LSASS Memory Dump Command",
+    "severity": "high",
+    "techniques": [
+      "T1003.001"
+    ],
+    "tactics": [
+      "credential-access"
+    ],
+    "timestamp": "2020-10-18T23:50:05.910000Z",
+    "host": "WORKSTATION5",
+    "user": "WORKSTATION5\\wardog",
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#17"
+    ]
+  },
+  {
+    "alert_id": "503c2efd2c1a3143",
+    "rule_id": "a48b302c-1288-4b59-a3fb-afe37baf94c9",
+    "rule_title": "Suspicious Rundll32 Execution",
+    "severity": "medium",
+    "techniques": [
+      "T1218.011"
+    ],
+    "tactics": [
+      "defense-evasion"
+    ],
+    "timestamp": "2020-10-18T23:50:05.910000Z",
+    "host": "WORKSTATION5",
+    "user": "WORKSTATION5\\wardog",
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#17"
+    ]
+  },
+  {
     "alert_id": "105b18af58613d1d",
     "rule_id": "2e6c8115-7301-4bf5-8dcb-1091c40aab3b",
     "rule_title": "Windows Event Log Cleared",
@@ -51,6 +87,42 @@
     "user": null,
     "evidence": [
       "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#76"
+    ]
+  },
+  {
+    "alert_id": "4ba02419ff735890",
+    "rule_id": "c2f623a4-fb41-4baa-94d2-d6533b3a054b",
+    "rule_title": "LSASS Memory Dump Command",
+    "severity": "high",
+    "techniques": [
+      "T1003.001"
+    ],
+    "tactics": [
+      "credential-access"
+    ],
+    "timestamp": "2020-10-18T23:50:05.910000Z",
+    "host": "WORKSTATION5",
+    "user": "WORKSTATION5\\wardog",
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#107"
+    ]
+  },
+  {
+    "alert_id": "8bb7411c444f1b64",
+    "rule_id": "a48b302c-1288-4b59-a3fb-afe37baf94c9",
+    "rule_title": "Suspicious Rundll32 Execution",
+    "severity": "medium",
+    "techniques": [
+      "T1218.011"
+    ],
+    "tactics": [
+      "defense-evasion"
+    ],
+    "timestamp": "2020-10-18T23:50:05.910000Z",
+    "host": "WORKSTATION5",
+    "user": "WORKSTATION5\\wardog",
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#107"
     ]
   }
 ]

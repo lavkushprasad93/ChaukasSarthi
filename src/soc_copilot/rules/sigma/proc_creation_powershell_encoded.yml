@@ -5,7 +5,7 @@ description: >-
   Detects PowerShell started with a Base64-encoded command, or decoding Base64 on its command line.
   Attackers use both to hide what a script does.
 references:
-  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/versions/v18/techniques/T1059/001/
 date: 2026-12-18
 tags:
   - attack.execution

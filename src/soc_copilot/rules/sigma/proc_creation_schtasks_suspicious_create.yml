@@ -5,7 +5,7 @@ description: >-
   Detects schtasks.exe creating a task that mentions a script interpreter, a proxy binary or a
   folder any user can write to. Attackers use such tasks to persist or to run code as another user.
 references:
-  - https://attack.mitre.org/techniques/T1053/005/
+  - https://attack.mitre.org/versions/v18/techniques/T1053/005/
 date: 2026-12-18
 tags:
   - attack.execution

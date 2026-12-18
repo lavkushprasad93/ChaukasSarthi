@@ -1,0 +1,28 @@
+title: Microsoft Defender Tampering Command
+id: 317d2a49-a004-4047-afc8-93d297236107
+status: experimental
+description: >-
+  Detects commands that turn off Microsoft Defender, add a scan exclusion, remove its definitions
+  or stop its service.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1562/001/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  preference:
+    CommandLine|re: '(?i)\b(?:set|add)-mppreference\b.*\s-(?:disable\w+\s+(?:\$?true|1)|exclusion\w+|\w*threat\w*defaultaction\w*|attacksurfacereductionrules\w*)'
+  definitions:
+    CommandLine|contains|all:
+      - MpCmdRun
+      - '-RemoveDefinitions'
+  service:
+    CommandLine|re: '(?i)\b(?:net1?|sc)(?:\.exe)?["'']?\s+(?:stop|delete|config)\s+["'']?windefend\b'
+  condition: 1 of them
+falsepositives:
+  - Administrators adding exclusions or troubleshooting Defender.
+level: high

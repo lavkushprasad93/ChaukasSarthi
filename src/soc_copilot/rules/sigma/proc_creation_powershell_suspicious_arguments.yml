@@ -1,0 +1,44 @@
+title: PowerShell Download or Hidden Command Line
+id: 69431a29-4764-49fc-9b5c-4871684b1f35
+status: experimental
+description: >-
+  Detects PowerShell started with a command that downloads content or evaluates a string as code,
+  or with a hidden window combined with options that skip the profile or execution policy.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1059/001/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  powershell:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - PowerShell.EXE
+        - pwsh.dll
+  argument_download:
+    CommandLine|contains:
+      - Net.WebClient
+      - DownloadString
+      - DownloadFile
+      - DownloadData
+      - Invoke-WebRequest
+      - Invoke-RestMethod
+      - Start-BitsTransfer
+  argument_evaluate:
+    CommandLine|re: '(?i)\b(?:iex|invoke-expression)\b'
+  # PowerShell accepts any unambiguous prefix of an option name.
+  hidden_window:
+    CommandLine|re: '(?i)\s[-/]w(?:i\w*)?\s+(?:h\w*|1)\b'
+  hidden_bypass:
+    CommandLine|re: '(?i)\s[-/](?:nop\w*|e(?:p|x\w*)\s+(?:bypass|unrestricted))\b'
+  condition: powershell and (1 of argument_* or all of hidden_*)
+falsepositives:
+  - Software installers and deployment tools that download with PowerShell.
+  - Scheduled maintenance scripts that run in a hidden window.
+level: medium

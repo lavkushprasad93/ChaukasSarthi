@@ -14,5 +14,5 @@ GOLDEN = ROOT / "tests" / "golden" / "otrf_lsass_comsvcs_alerts.json"
 def test_alerts_match_the_golden_file() -> None:
     detector = Detector(load_rules())
     events = ingest_file(sample(OTRF_JSON), OTRF_JSON).events
-    alerts = [alert.model_dump(mode="json") for event in events for alert in detector.detect(event)]
+    alerts = [alert.model_dump(mode="json") for alert in detector.run(events)]
     assert alerts == json.loads(GOLDEN.read_text(encoding="utf-8"))

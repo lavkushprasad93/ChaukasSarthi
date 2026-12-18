@@ -1,0 +1,29 @@
+title: Microsoft Defender Protection Disabled
+id: 186e40ed-e83e-4c4f-a00e-5139d690ba98
+status: experimental
+description: >-
+  Detects Microsoft Defender reporting that protection was turned off or that a scan exclusion
+  was added.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1562/001/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: windows
+  service: windefend
+detection:
+  selection_disabled:
+    EventID:
+      - 5001 # Real-time protection
+      - 5010 # Scanning for malware
+      - 5012 # Scanning for viruses
+  selection_exclusion:
+    EventID: 5007
+    New Value|contains: '\Windows Defender\Exclusions\'
+  condition: 1 of selection_*
+falsepositives:
+  - Another antivirus product taking over from Defender.
+  - Administrators adding exclusions for databases or development tools.
+level: high

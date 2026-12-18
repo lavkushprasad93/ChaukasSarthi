@@ -1,0 +1,37 @@
+title: Program Written to an Administrative Share
+id: df4c37be-f6bb-4011-964c-ab5b1f922a0f
+status: experimental
+description: >-
+  Detects a program, library or script written over the network to the ADMIN$ or C$ share.
+  Attackers copy their tools this way before running them.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1021/002/
+date: 2026-12-18
+tags:
+  - attack.lateral-movement
+  - attack.t1021.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5145
+    ShareName|endswith:
+      - '\ADMIN$'
+      - '\C$'
+    RelativeTargetName|endswith:
+      - '.exe'
+      - '.dll'
+      - '.sys'
+      - '.bat'
+      - '.cmd'
+      - '.ps1'
+      - '.vbs'
+    # The right to write data, as a message code or as text.
+    AccessList|contains:
+      - '%%4417'
+      - WriteData
+  condition: selection
+falsepositives:
+  - Software deployment tools and administrators copying files.
+level: medium

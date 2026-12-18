@@ -1,0 +1,60 @@
+title: Suspicious Rundll32 Execution
+id: a48b302c-1288-4b59-a3fb-afe37baf94c9
+status: experimental
+description: >-
+  Detects rundll32.exe running script code, a remote file, a library in a user-writable folder or
+  a system function known to start other programs.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1218/011/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1218.011
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  rundll32:
+    - Image|endswith: '\rundll32.exe'
+    - OriginalFileName: RUNDLL32.EXE
+  argument_script_or_remote:
+    CommandLine|contains:
+      - 'javascript:'
+      - 'vbscript:'
+      - 'http:'
+      - 'https:'
+      - RunHTMLApplication
+  # A library on another computer, such as \\server\share\a.dll.
+  argument_share:
+    CommandLine|re: '(?i)rundll32(?:\.exe)?["'']?\s+["'']?\\\\[^\\?.]'
+  argument_folder:
+    CommandLine|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+  argument_launcher:
+    CommandLine|contains:
+      - LaunchINFSection
+      - RegisterOCX
+      - FileProtocolHandler
+      - ShellExec_RunDLL
+      - RouteTheCall
+      - SetupInfObjectInstallAction
+      - InstallHinfSection
+      - 'pcwutl.dll,LaunchApplication'
+  # Malware starts rundll32 without arguments and injects code into it.
+  argument_none:
+    CommandLine|re: '(?i)rundll32(?:\.exe)?["'']?\s*$'
+  # Calling a function by number hides its name.
+  argument_ordinal:
+    CommandLine|re: '(?i)\.\w+["'']?\s*,?\s*#\d+'
+  # The "Open with" dialog. Its argument is the document, not a library.
+  filter_open_with:
+    CommandLine|contains: 'shell32.dll,OpenAs_RunDLL'
+  condition: rundll32 and 1 of argument_* and not filter_open_with
+falsepositives:
+  - Software that keeps its libraries in AppData or ProgramData.
+  - Driver setup through InstallHinfSection.
+level: medium

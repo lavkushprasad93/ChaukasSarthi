@@ -5,7 +5,7 @@ description: >-
   Detects a value written to a Run or RunOnce registry key. Programs listed there start at logon,
   which makes the keys a common persistence method.
 references:
-  - https://attack.mitre.org/techniques/T1547/001/
+  - https://attack.mitre.org/versions/v18/techniques/T1547/001/
 date: 2026-12-18
 tags:
   - attack.persistence

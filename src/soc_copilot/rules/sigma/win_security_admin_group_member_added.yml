@@ -1,0 +1,29 @@
+title: Member Added to an Administrators Group
+id: e176be2a-dcc4-4a94-b95e-f6d300c646b1
+status: experimental
+description: >-
+  Detects an account added to the local Administrators group or to Domain Admins, Schema Admins
+  or Enterprise Admins.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1098/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_local:
+    EventID: 4732
+    TargetSid: S-1-5-32-544
+  selection_domain:
+    EventID:
+      - 4728
+      - 4756
+    TargetSid|re: '^S-1-5-21-.+-(?:512|518|519)$'
+  condition: 1 of selection_*
+falsepositives:
+  - Administrators granting rights, and setup of a new computer or domain.
+level: medium

@@ -1,0 +1,33 @@
+title: Administrators Group Changed With Net.exe
+id: 9746c819-b8cf-44d7-83f7-9b9e5c6cb034
+status: experimental
+description: >-
+  Detects net.exe or net1.exe adding an account to an administrators group.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1098/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    - Image|endswith:
+        - '\net.exe'
+        - '\net1.exe'
+    - OriginalFileName:
+        - net.exe
+        - net1.exe
+  command:
+    CommandLine|re: '(?i)\s(?:local)?group\s.*admin.*\s/ad?d?\b'
+  # net.exe passes the command on to net1.exe, which would raise a second alert.
+  filter_child:
+    Image|endswith: '\net1.exe'
+    ParentImage|endswith: '\net.exe'
+  condition: selection and command and not filter_child
+falsepositives:
+  - Administrators and setup scripts granting rights from the command line.
+level: medium

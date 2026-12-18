@@ -1,0 +1,46 @@
+title: Suspicious Scheduled Task Registered
+id: 04d7fa4c-e314-40c8-803c-fcf74057f1c1
+status: experimental
+description: >-
+  Detects a task registered by any method whose definition mentions a script interpreter, a proxy
+  binary or a folder any user can write to.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1053/005/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+    TaskContent|contains:
+      - powershell
+      - pwsh
+      - cmd.exe
+      - '<Command>cmd<'
+      - comspec
+      - wscript
+      - cscript
+      - mshta
+      - rundll32
+      - regsvr32
+      - '\AppData\'
+      - '%AppData%'
+      - '%LocalAppData%'
+      - '\Temp\'
+      - '%Temp%'
+      - '\Users\Public\'
+      - '\ProgramData\'
+  # Windows keeps its own tasks here, and many of them use rundll32.
+  filter_windows:
+    TaskName|startswith: '\Microsoft\Windows\'
+  condition: selection and not filter_windows
+falsepositives:
+  - Installers and updaters that run from AppData or ProgramData.
+  - Administrators scheduling scripts.
+level: medium

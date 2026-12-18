@@ -43,8 +43,11 @@ _FIELDS = {
     "TargetObject": "registry_key",
     "Details": "registry_value",
     "SourceIp": "src_ip",
+    "IpAddress": "src_ip",
     "DestinationIp": "dst_ip",
     "DestinationPort": "dst_port",
+    "ImagePath": "service_image",
+    "ServiceFileName": "service_image",
 }
 
 _CHANNELS = {
@@ -74,7 +77,10 @@ _STRING_MODIFIERS = {"contains", "startswith", "endswith"}
 
 
 def compile_logsource(logsource: Mapping[str, str]) -> Matcher:
-    """Compile a `logsource` section. Only Windows sources are supported."""
+    """Compile a `logsource` section. Only Windows sources are supported.
+
+    The result must depend only on the channel and event ID; the engine caches it on those.
+    """
     if logsource.get("product") != "windows":
         raise SigmaError("logsource product must be windows")
     if unknown := logsource.keys() - {"product", "category", "service", "definition"}:
@@ -99,7 +105,7 @@ def compile_logsource(logsource: Mapping[str, str]) -> Matcher:
 def compile_detection(detection: Mapping[str, Any]) -> Matcher:
     """Compile a `detection` section."""
     if "timeframe" in detection:
-        raise SigmaError("timeframe is not supported")
+        raise SigmaError("timeframe is not supported; use a correlation rule")
     condition = detection.get("condition")
     if not isinstance(condition, str):
         raise SigmaError("detection needs a single condition string")
@@ -139,7 +145,7 @@ def _compile_field(key: str, value: object) -> Matcher:
     combine = all if "all" in modifiers else any
 
     def match(event: Event) -> bool:
-        actual = _field_value(event, field)
+        actual = field_value(event, field)
         return combine(test(actual) for test in tests)
 
     return match
@@ -188,7 +194,8 @@ def _literal(char: str) -> str:
     return f"[{char}]" if char in "*?[" else char
 
 
-def _field_value(event: Event, field: str) -> str | None:
+def field_value(event: Event, field: str) -> str | None:
+    """The event's value for a Sigma field name, or None if it is absent."""
     if attribute := _FIELDS.get(field):
         value = getattr(event, attribute)
         return None if value is None else str(value)

@@ -1,0 +1,39 @@
+title: Shell Started by a System or Server Process
+id: 5bb1bdef-249a-4906-aa2f-3e3ba465c92e
+status: experimental
+description: >-
+  Detects a Windows system process, database or web server starting a shell. They rarely do so
+  unless a service was abused or a server was exploited.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1059/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1059
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith:
+      - '\services.exe'
+      - '\lsass.exe'
+      - '\winlogon.exe'
+      - '\wininit.exe'
+      - '\csrss.exe'
+      - '\smss.exe'
+      - '\spoolsv.exe'
+      - '\searchindexer.exe'
+      - '\w3wp.exe'
+      - '\sqlservr.exe'
+      - '\httpd.exe'
+      - '\nginx.exe'
+      - '\tomcat*.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  condition: selection
+falsepositives:
+  - Services that run a batch file, and web applications that call scripts.
+level: high

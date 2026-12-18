@@ -1,0 +1,39 @@
+title: Shadow Copies Deleted or Recovery Disabled
+id: af4fc8f8-f4f5-4db5-8ac6-e6e6bf296f07
+status: experimental
+description: >-
+  Detects commands that delete shadow copies or backups, or turn off Windows recovery. Ransomware
+  does this before encrypting files.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1490/
+date: 2026-12-18
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  vssadmin:
+    CommandLine|contains|all:
+      - vssadmin
+      - shadow
+    CommandLine|re: '(?i)\b(?:delete|resize)\b'
+  wmic:
+    CommandLine|contains|all:
+      - wmic
+      - shadowcopy
+      - delete
+  wbadmin:
+    CommandLine|contains: wbadmin
+    CommandLine|re: '(?i)\bdelete\s+(?:catalog|systemstatebackup|backup)\b'
+  bcdedit:
+    CommandLine|contains: bcdedit
+    CommandLine|re: '(?i)recoveryenabled["'']?\s+no|bootstatuspolicy["'']?\s+ignoreallfailures'
+  powershell:
+    CommandLine|contains: Win32_ShadowCopy
+    CommandLine|re: '(?i)\bdelete\(|remove-(?:wmi|cim)'
+  condition: 1 of them
+falsepositives:
+  - Backup software and administrators freeing disk space.
+level: high

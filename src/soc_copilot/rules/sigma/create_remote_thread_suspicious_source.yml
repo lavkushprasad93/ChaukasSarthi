@@ -1,0 +1,42 @@
+title: Remote Thread Created by a Suspicious Process
+id: d3d98589-5a78-4d76-9839-4d22c9d7e713
+status: experimental
+description: >-
+  Detects a script host, proxy binary, Office application or program in a user-writable folder
+  starting a thread in another process, a common way to inject code.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1055/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.privilege-escalation
+  - attack.t1055
+logsource:
+  product: windows
+  category: create_remote_thread
+detection:
+  selection_program:
+    SourceImage|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\powerpnt.exe'
+      - '\notepad.exe'
+  selection_folder:
+    SourceImage|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Downloads\'
+  condition: 1 of selection_*
+falsepositives:
+  - Debuggers, accessibility tools and protected software that runs from AppData.
+level: high

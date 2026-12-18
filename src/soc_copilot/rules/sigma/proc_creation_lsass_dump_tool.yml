@@ -1,0 +1,36 @@
+title: LSASS Memory Dump Command
+id: c2f623a4-fb41-4baa-94d2-d6533b3a054b
+status: experimental
+description: >-
+  Detects command lines that write the memory of LSASS to a file with ProcDump, comsvcs.dll or a
+  similar tool.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1003/001/
+date: 2026-12-18
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  comsvcs_library:
+    CommandLine|contains: comsvcs
+  comsvcs_function:
+    CommandLine|contains:
+      - MiniDump
+      - '#24'
+      - '#+24'
+  dump_target:
+    CommandLine|contains: lsass
+  dump_option:
+    CommandLine|contains:
+      - procdump
+      - minidump
+      - '.dmp'
+      - ' -ma '
+      - ' /ma '
+  condition: all of comsvcs_* or all of dump_*
+falsepositives:
+  - Support engineers collecting an LSASS dump to diagnose logon problems.
+level: high

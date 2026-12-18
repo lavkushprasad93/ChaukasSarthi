@@ -1,0 +1,117 @@
+title: Failed Logon
+name: failed_logon
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_logon:
+    EventID: 4625
+  # A wrong password in Kerberos, logged on the domain controller.
+  selection_kerberos:
+    EventID: 4771
+    Status: '0x18'
+  condition: 1 of selection_*
+---
+title: Failed Logon Without a Source Address
+name: failed_logon_no_address
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+    IpAddress: null
+  condition: selection
+---
+title: Successful Logon
+name: successful_logon
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+  filter_anonymous:
+    TargetUserSid: S-1-5-7
+  filter_computer_account:
+    TargetUserName|endswith: '$'
+  condition: selection and not 1 of filter_*
+---
+title: Burst of Failed Logons
+name: failed_logon_burst
+id: 68eb2d39-1945-43fa-bfc1-780c03321bb4
+status: experimental
+description: >-
+  Detects at least 10 failed logons from one address within 10 minutes. This covers guessing one
+  account's password, and trying a password on many accounts or computers.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1110/
+date: 2026-12-18
+tags:
+  - attack.credential-access
+  - attack.t1110
+correlation:
+  type: event_count
+  rules:
+    - failed_logon
+  group-by:
+    - IpAddress
+  timespan: 10m
+  condition:
+    gte: 10
+falsepositives:
+  - Services and devices that keep using an old password.
+  - Vulnerability scanners.
+level: medium
+---
+title: Successful Logon After a Burst of Failures
+name: logon_after_failed_burst
+id: 9791f512-bead-47e8-8792-6475fd70a737
+status: experimental
+description: >-
+  Detects a successful logon from an address that has just caused a burst of failed logons.
+  The attacker may have found a password.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1110/
+date: 2026-12-18
+tags:
+  - attack.credential-access
+  - attack.t1110
+correlation:
+  type: temporal_ordered
+  rules:
+    - failed_logon_burst
+    - successful_logon
+  group-by:
+    - IpAddress
+  timespan: 10m
+falsepositives:
+  - A shared address, such as a proxy or terminal server, where another user logs on normally.
+level: high
+---
+title: Burst of Failed Logons Without a Source Address
+name: failed_logon_burst_no_address
+id: c4f175ce-dcf9-4dc2-8400-1298375143f4
+status: experimental
+description: >-
+  Detects at least 10 failed logons within 10 minutes that name the same workstation but no address.
+  Windows leaves out the address for some NTLM logons and for programs that check passwords locally.
+references:
+  - https://attack.mitre.org/versions/v18/techniques/T1110/
+date: 2026-12-18
+tags:
+  - attack.credential-access
+  - attack.t1110
+correlation:
+  type: event_count
+  rules:
+    - failed_logon_no_address
+  group-by:
+    - Computer
+    - WorkstationName
+  timespan: 10m
+  condition:
+    gte: 10
+falsepositives:
+  - Services and scheduled tasks that keep using an old password.
+level: medium
