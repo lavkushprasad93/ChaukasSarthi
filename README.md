@@ -5,8 +5,8 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M2 (datasets and labels). EVTX, JSON and XML logs are parsed into one event schema, and
-labelled attack and benign logs are downloaded by script. No detection, model or API code exists yet.
+**Status:** M3 (detection engine). Labelled attack and benign logs are downloaded by script, parsed
+into one event schema and checked against five Sigma rules. No model, summary or API code exists yet.
 
 ## Setup
 
@@ -19,7 +19,8 @@ make lint
 make test
 ```
 
-`make data` downloads the full datasets (about 300 MB, about 4 GB unpacked).
+`make data` downloads the full datasets (about 300 MB, about 4 GB unpacked). `make detect` then runs
+every rule over them and writes `data/processed/alerts.jsonl`.
 
 On Windows: `winget install astral-sh.uv ezwinports.make`, then open a new terminal.
 
@@ -52,6 +53,7 @@ TODO. Every number here will come from `make eval` output saved in `reports/`.
 - [Project spec](docs/SPEC.md)
 - [Decisions](docs/DECISIONS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Rules catalog](docs/RULES_CATALOG.md)
 - [Evaluation protocol](docs/EVAL_PROTOCOL.md)
 
 ## License

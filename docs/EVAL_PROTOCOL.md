@@ -30,6 +30,12 @@ How a parent technique matches its sub-techniques (T1218 and T1218.011) is decid
 Train and test are split by `group`, never by event or alert. EVTX-ATTACK-SAMPLES files of the same
 technique share a group, because they come from one author's lab and are often near-duplicates.
 
+## Rule changes
+
+Rules are written from knowledge of the technique, not adjusted to score well here. After a rule has
+run on these datasets, change it only to fix a defect, and record the change in the changelog. Its
+known gaps and false positives belong in the rules catalog.
+
 ## Known limits
 
 - **File-level labels.** An attack file also contains normal background activity. A rule that fires

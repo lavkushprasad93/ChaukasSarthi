@@ -1,0 +1,29 @@
+title: Autostart Entry Added to a Run Key
+id: 30f17a5a-88ed-4ea9-8152-2a608c9bb41d
+status: experimental
+description: >-
+  Detects a value written to a Run or RunOnce registry key. Programs listed there start at logon,
+  which makes the keys a common persistence method.
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+date: 2026-12-18
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains:
+      - '\CurrentVersion\Run\'
+      - '\CurrentVersion\RunOnce\'
+      - '\CurrentVersion\RunOnceEx\'
+      - '\CurrentVersion\Policies\Explorer\Run\'
+  filter_empty:
+    Details: '(Empty)'
+  condition: selection and not filter_empty
+falsepositives:
+  - Software that starts at logon, such as OneDrive, Teams and browser updaters. This is common.
+level: medium

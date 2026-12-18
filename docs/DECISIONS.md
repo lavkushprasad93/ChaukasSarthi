@@ -8,7 +8,8 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 |---|---|---|
 | 2026-12-18 | Repo lives outside OneDrive | Avoids syncing large datasets and attack samples to the cloud |
 | 2026-12-18 | UI is React + Vite + Tailwind | Stronger portfolio piece than Streamlit |
-| 2026-12-18 | `python-evtx` parses EVTX | Listed in the spec, and it installs and reads the samples on Windows |
+| 2026-12-18 | `evtx` parses EVTX, replacing `python-evtx` | `python-evtx` read about 137 events/s, stopped early on dirty logs and returned damaged records as valid |
+| 2026-12-18 | `PyYAML` loads Sigma rules | Sigma rules are YAML, which the standard library cannot read |
 | 2026-12-18 | Benign data comes from public datasets, not the developer's own machine | Personal logs must not be used |
 
 ## Defaults, open to change
@@ -24,7 +25,8 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Splunk attack_data is limited to rule techniques and files up to 5 MB | The full set is about 4 GB |
 | Files that Microsoft Defender blocks are excluded | Results must not depend on local antivirus settings |
 | OTRF compound datasets (APT29) wait until M7 | They matter for correlation, and label many techniques at once |
-| Parquet/SQLite storage waits until M3 | The detection engine will show what it needs to store |
+| Alerts are stored as JSON lines; events are not stored | Re-reading the logs is fast enough, so a database adds nothing yet |
+| Rules that use an unsupported Sigma feature fail to load | A rule that silently never matches is worse than an error |
 | CI actions pinned to commit SHAs | Tags can be moved |
 
 ## Open
@@ -43,21 +45,17 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
    of the attack. Features must not expose hostname or absolute time, rarity statistics are fitted
    on training data only, and results are reported per source.
 5. **Threshold rules.** Rule 11 (brute force) counts events in a time window, which the section 7.2
-   subset cannot express. M3 adds count-over-window support.
+   subset cannot express. M4 adds count-over-window support together with that rule.
 6. **Extra schema fields.** The section 7.1 list lacks fields that the planned rules need, such as
    `target_image`, `granted_access`, `service_name`, `task_name` and `target_user`. M1 adds them.
 
 ## Data quirks
 
-- `python-evtx` zero-pads hex values (`0x001fffff`), which would break rules that match Windows'
-  own form (`0x1fffff`). The reader removes the padding.
-- `python-evtx` returns damaged records without complaint. The reader checks each record header and
-  compares the number of records read with the chunk header.
 - OTRF JSON writes local time on a 12-hour clock without AM/PM or a zone. UTC comes from Sysmon's
   `UtcTime`; other events use the file's offset when every Sysmon event agrees on it, and are
   marked `assumed_utc` otherwise.
 - In event 4688 `ProcessId` is the parent process; in other events it is the process itself.
 - EVTX files copied from a running system are marked dirty and their header undercounts the chunks.
-  The reader continues to the end of such files.
+  The parser must read to the end of the file; a test covers this.
 - Some Splunk attack_data files mix in text from other log sources. That text is reported as an
   ingest error.

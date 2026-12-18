@@ -1,0 +1,33 @@
+title: Encoded PowerShell Command Line
+id: 82ce369c-a7a3-419d-b8fa-10dd0198fa3d
+status: experimental
+description: >-
+  Detects PowerShell started with a Base64-encoded command, or decoding Base64 on its command line.
+  Attackers use both to hide what a script does.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  powershell:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - PowerShell.EXE
+        - pwsh.dll
+  # PowerShell accepts any prefix of -EncodedCommand, the alias -ec, and / instead of -.
+  argument_encoded:
+    CommandLine|re: '(?i)\s[-/]e(?:c|nc?o?d?e?d?c?o?m?m?a?n?d?)?\s+["'']?[a-z0-9+/]{16,}'
+  argument_decode:
+    CommandLine|contains: FromBase64String
+  condition: powershell and 1 of argument_*
+falsepositives:
+  - Management tools that pass scripts as encoded commands, such as Ansible, Chocolatey and SCCM.
+  - Installers and monitoring agents that embed small scripts.
+level: medium

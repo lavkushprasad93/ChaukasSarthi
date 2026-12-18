@@ -19,7 +19,7 @@ data:
 	uv run --locked python scripts/build_labels.py
 
 detect:
-	@uv run --locked python scripts/not_implemented.py detect M3
+	uv run --locked python scripts/run_detection.py
 
 train:
 	@uv run --locked python scripts/not_implemented.py train M6

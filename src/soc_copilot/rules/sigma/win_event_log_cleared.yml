@@ -1,0 +1,27 @@
+title: Windows Event Log Cleared
+id: 2e6c8115-7301-4bf5-8dcb-1091c40aab3b
+status: experimental
+description: >-
+  Detects the Security log (event 1102) or another event log (event 104) being cleared. Attackers
+  clear logs to remove evidence.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+date: 2026-12-18
+tags:
+  - attack.defense-evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+detection:
+  selection_security:
+    Channel: Security
+    EventID: 1102
+  selection_other:
+    Channel: System
+    EventID: 104
+    Provider_Name: Microsoft-Windows-Eventlog
+  condition: 1 of selection_*
+falsepositives:
+  - Administrators clearing logs during maintenance or when preparing a machine image.
+  - Lab recordings, which often clear the logs just before a simulated attack.
+level: high

@@ -1,0 +1,56 @@
+[
+  {
+    "alert_id": "105b18af58613d1d",
+    "rule_id": "2e6c8115-7301-4bf5-8dcb-1091c40aab3b",
+    "rule_title": "Windows Event Log Cleared",
+    "severity": "high",
+    "techniques": [
+      "T1070.001"
+    ],
+    "tactics": [
+      "defense-evasion"
+    ],
+    "timestamp": "2020-10-18T23:49:39.776000Z",
+    "host": "WORKSTATION5",
+    "user": null,
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#36"
+    ]
+  },
+  {
+    "alert_id": "0a696c0c4f419745",
+    "rule_id": "b2449d54-802f-4228-84f5-719ebcca7120",
+    "rule_title": "LSASS Process Memory Access",
+    "severity": "high",
+    "techniques": [
+      "T1003.001"
+    ],
+    "tactics": [
+      "credential-access"
+    ],
+    "timestamp": "2020-10-18T23:50:05.994000Z",
+    "host": "WORKSTATION5",
+    "user": null,
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#74"
+    ]
+  },
+  {
+    "alert_id": "da89f2b43edeef7a",
+    "rule_id": "b2449d54-802f-4228-84f5-719ebcca7120",
+    "rule_title": "LSASS Process Memory Access",
+    "severity": "high",
+    "techniques": [
+      "T1003.001"
+    ],
+    "tactics": [
+      "credential-access"
+    ],
+    "timestamp": "2020-10-18T23:50:05.963000Z",
+    "host": "WORKSTATION5",
+    "user": null,
+    "evidence": [
+      "otrf/credential_access/psh_lsass_memory_dump_comsvcs/psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json#76"
+    ]
+  }
+]

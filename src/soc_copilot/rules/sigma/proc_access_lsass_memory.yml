@@ -1,0 +1,47 @@
+title: LSASS Process Memory Access
+id: b2449d54-802f-4228-84f5-719ebcca7120
+status: experimental
+description: >-
+  Detects a process opening LSASS with rights that allow reading its memory, where Windows keeps
+  credentials. Credential dumping tools need this access.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+date: 2026-12-18
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    # Every mask here includes PROCESS_VM_READ (0x10).
+    GrantedAccess:
+      - '0x1010'
+      - '0x1038'
+      - '0x1410'
+      - '0x1418'
+      - '0x1438'
+      - '0x143a'
+      - '0x1f0fff'
+      - '0x1f1fff'
+      - '0x1f2fff'
+      - '0x1f3fff'
+      - '0x1fffff'
+  # Windows components that open LSASS with full rights during normal operation.
+  filter_system:
+    SourceImage:
+      - 'C:\Windows\System32\csrss.exe'
+      - 'C:\Windows\System32\wininit.exe'
+      - 'C:\Windows\System32\lsm.exe'
+  filter_defender:
+    SourceImage|startswith:
+      - 'C:\ProgramData\Microsoft\Windows Defender\'
+      - 'C:\Program Files\Windows Defender\'
+    SourceImage|endswith: '\MsMpEng.exe'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Antivirus, EDR and backup agents.
+  - Monitoring tools and Task Manager reading process details.
+level: high

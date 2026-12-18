@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 and M2 are done.
+Data flow. Each stage is filled in as its milestone lands; M1 to M3 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -24,3 +24,16 @@ in one of the two, so a damaged record is visible instead of silently missing.
 Each event keeps its original data in `fields` and a unique `raw_ref` (`file#record`) that later
 stages cite as evidence. `timestamp_source` says whether the UTC time was recorded, inferred or
 only assumed.
+
+Use `read_events` to stream large files.
+
+## Detect
+
+1. `sigma_loader.py` validates each rule file, including its ATT&CK tags.
+2. `sigma_eval.py` compiles the rule's log source and detection sections into functions. Its module
+   docstring lists the supported Sigma subset. Anything else is rejected at load time.
+3. `engine.py` runs the compiled rules over events and emits an `Alert` for each match. Alert IDs are
+   derived from the rule and evidence, so repeated runs give identical output.
+
+Rules use Sigma field names. `sigma_eval.py` maps those whose names differ between log sources, so one
+process rule covers both Sysmon 1 and Security 4688.

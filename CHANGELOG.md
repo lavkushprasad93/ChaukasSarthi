@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- M3: Sigma-subset evaluator, rule loader, detection engine, the first five rules and `make detect`.
 - M2: pinned dataset manifest, full dataset download (`make data`), labels CSV and evaluation
   protocol.
 - Readers for rendered event XML (Splunk attack_data) and the nested Winlogbeat JSON layout.
@@ -11,6 +12,7 @@
 - M0: repository scaffold, Makefile, CI workflow, documentation skeleton and smoke tests.
 
 ### Changed
+- EVTX files are parsed with `evtx` instead of `python-evtx`.
 - `raw_ref` can carry the path relative to the dataset folder, because datasets reuse file names.
 
 ### Fixed

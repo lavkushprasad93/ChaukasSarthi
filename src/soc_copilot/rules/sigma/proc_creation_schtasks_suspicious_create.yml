@@ -1,0 +1,45 @@
+title: Scheduled Task Created With a Suspicious Action
+id: 895c4c37-b081-46cb-a373-6b771fc7b57a
+status: experimental
+description: >-
+  Detects schtasks.exe creating a task that mentions a script interpreter, a proxy binary or a
+  folder any user can write to. Attackers use such tasks to persist or to run code as another user.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+date: 2026-12-18
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_create:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains:
+      - '/create'
+      - '-create'
+  selection_action:
+    CommandLine|contains:
+      - powershell
+      - pwsh
+      - cmd.exe
+      - 'cmd /'
+      - wscript
+      - cscript
+      - mshta
+      - rundll32
+      - regsvr32
+      - '\AppData\'
+      - '%AppData%'
+      - '\Temp\'
+      - '%Temp%'
+      - '\Users\Public\'
+      - '\ProgramData\'
+  condition: all of selection_*
+falsepositives:
+  - Installers and updaters that run from AppData or ProgramData.
+  - Administrators scheduling scripts by hand.
+level: medium
