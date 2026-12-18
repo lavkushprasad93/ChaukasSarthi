@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from build_labels import label_rows
+from build_labels import assign_splits, label_rows
 from download_datasets import Entry, fetch, is_valid, load_manifest, unpack
 
 ENTRIES = load_manifest()
@@ -102,3 +102,23 @@ def test_labels_cover_every_log_and_require_all_entries(tmp_path: Path) -> None:
     assert {r["techniques"] for r in rows} == {"T1003"}
     with pytest.raises(FileNotFoundError, match="missing"):
         label_rows([replace(plain, path="gone.json")], tmp_path)
+
+
+def test_splits_share_out_every_technique() -> None:
+    splits = assign_splits(ENTRIES)
+    assert splits.keys() == {e.group for e in ENTRIES}
+    assert splits == assign_splits(list(reversed(ENTRIES)))
+    strata: dict[tuple[str, str], dict[str, set[str]]] = {}
+    for entry in ENTRIES:
+        sides = strata.setdefault((entry.label, entry.techniques), {"dev": set(), "test": set()})
+        sides[splits[entry.group]].add(entry.group)
+    for stratum, sides in strata.items():
+        assert abs(len(sides["dev"]) - len(sides["test"])) <= 1, stratum
+
+
+def test_a_group_with_two_labels_cannot_be_split() -> None:
+    entry = make_entry("a.json")
+    # Enough strata that the shared group must land on both sides.
+    entries = [replace(entry, techniques=f"T{1000 + i}") for i in range(20)]
+    with pytest.raises(ValueError, match="more than one label"):
+        assign_splits(entries)

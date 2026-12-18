@@ -1,18 +1,43 @@
 """Write data/processed/labels.csv: one row per downloaded log file with its ground truth."""
 
 import csv
+import hashlib
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from download_datasets import LOG_SUFFIXES, RAW, ROOT, Entry, load_manifest
 
 OUTPUT = ROOT / "data" / "processed" / "labels.csv"
-COLUMNS = ("file", "source", "group", "label", "techniques", "label_basis")
+COLUMNS = ("file", "source", "group", "label", "techniques", "label_basis", "split")
+
+
+def _digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def assign_splits(entries: list[Entry]) -> dict[str, str]:
+    """Put each group in "dev" or "test", so that both hold about half of every technique.
+
+    Groups with the same label and techniques are put in hash order and dealt out alternately. The
+    hash also decides which split gets the first one.
+    """
+    strata: dict[str, set[str]] = defaultdict(set)
+    for entry in entries:
+        strata[f"{entry.label}|{entry.techniques}"].add(entry.group)
+    splits: dict[str, str] = {}
+    for stratum, groups in strata.items():
+        first = int(_digest(stratum), 16) % 2
+        for index, group in enumerate(sorted(groups, key=_digest)):
+            split = ("dev", "test")[(first + index) % 2]
+            if splits.setdefault(group, split) != split:
+                raise ValueError(f"group {group} has more than one label")
+    return splits
 
 
 def label_rows(entries: list[Entry], raw: Path = RAW) -> list[dict[str, str]]:
     """Expand manifest entries to the log files on disk. Raises if any are missing."""
+    splits = assign_splits(entries)
     rows = []
     for entry in entries:
         path = entry.log_path(raw)
@@ -29,6 +54,7 @@ def label_rows(entries: list[Entry], raw: Path = RAW) -> list[dict[str, str]]:
                 "label": entry.label,
                 "techniques": entry.techniques,
                 "label_basis": entry.label_basis,
+                "split": splits[entry.group],
             }
             for file in files
         ]
@@ -47,10 +73,9 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
     print(f"{len(rows)} log files labelled in {OUTPUT}")
-    for (source, label, basis), count in sorted(
-        Counter((r["source"], r["label"], r["label_basis"]) for r in rows).items()
-    ):
-        print(f"  {source:22} {label:7} {basis:22} {count:5}")
+    counts = Counter((r["source"], r["label"], r["label_basis"], r["split"]) for r in rows)
+    for (source, label, basis, split), count in sorted(counts.items()):
+        print(f"  {source:22} {label:7} {basis:22} {split:5} {count:5}")
     return 0
 
 

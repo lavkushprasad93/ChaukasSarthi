@@ -17,24 +17,38 @@ covered by a planned rule are used.
 
 ## Labelling rule
 
-An alert is a true positive if its rule's technique matches a technique of the file it fired on.
-Any other alert is a false positive, including every alert on a benign file.
+An alert is a true positive if its rule's technique matches a technique of the file it fired on. A
+technique also matches its own parent or sub-technique, so T1110 matches T1110.003, but T1218.005
+does not match T1218.011. Any other alert is a false positive, including every alert on a benign
+file.
 
-Alerts on attack files with no known technique (`label_basis` is `none`) are left out of the
-metrics, because neither answer can be justified.
+Two kinds of alert on attack files are not judged, because neither answer can be justified:
 
-How a parent technique matches its sub-techniques (T1218 and T1218.011) is decided in M5.
+- Alerts on files with no known technique (`label_basis` is `none`).
+- "Log cleared" alerts on files that are not labelled with log clearing. The log really was cleared,
+  but by the person preparing the recording. M5 also reports results with these counted as false
+  positives. On benign files they always count as false positives.
+
+`src/soc_copilot/eval/labels.py` implements this rule.
 
 ## Split rule
 
 Train and test are split by `group`, never by event or alert. EVTX-ATTACK-SAMPLES files of the same
 technique share a group, because they come from one author's lab and are often near-duplicates.
 
+`labels.csv` assigns each group to `dev` or `test`. Groups with the same label and techniques are put
+in hash order and dealt out alternately, so both splits hold about half of every technique. A
+technique with a single group is in one split only.
+
 ## Rule changes
 
-Rules are written from knowledge of the technique, not adjusted to score well here. After a rule has
-run on these datasets, change it only to fix a defect, and record the change in the changelog. Its
-known gaps and false positives belong in the rules catalog.
+Rules are written from knowledge of the technique and may be improved by looking at the `dev` split.
+Never change a rule because of a result on the `test` split. `make detect` prints `dev` counts only
+for that reason. Known gaps and false positives belong in the rules catalog.
+
+The split was introduced in M4. Before that, the five M3 rules had been run on all files, and their
+counts and missed files had been looked at. The `test` split is therefore not completely unseen for
+them.
 
 ## Known limits
 
@@ -43,6 +57,10 @@ known gaps and false positives belong in the rules catalog.
 - **Inferred labels.** EVTX-ATTACK-SAMPLES publishes tactic folders, not techniques. The mapping was
   made for this project from file names and has not been independently reviewed. Report its results
   separately from the sources with their own metadata.
+- **Mixed attacks.** Attack files often contain steps of other techniques, such as the encoded
+  PowerShell that started the attack. A rule that finds such a step counts as a false positive
+  because the file is labelled with another technique. False positives on attack files are therefore
+  overstated; the ones on benign files are not.
 - **Selection bias.** Splunk files were chosen for techniques the rules target, so they say nothing
   about techniques the rules miss. OTRF and EVTX-ATTACK-SAMPLES were not filtered that way.
 - **Missing files.** Microsoft Defender blocks some logs because they contain malicious script text.
