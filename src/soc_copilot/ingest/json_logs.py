@@ -4,6 +4,7 @@ Most files are flat. Older ones use the nested Winlogbeat 6 layout, which is fla
 """
 
 import json
+from collections import Counter
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -11,7 +12,6 @@ from typing import Any, Literal
 
 from soc_copilot.ingest.records import IngestError, RawRecord
 
-_UTC_KEYS = ("UtcTime", "@timestamp")
 _LOCAL_KEYS = ("TimeCreated", "EventTime")
 _HOST_KEYS = ("Hostname", "Computer")
 _PROVIDER_KEYS = ("SourceName", "ProviderName")
@@ -28,33 +28,31 @@ _WINLOGBEAT_KEYS = {
 
 _OFFSET_STEP = timedelta(minutes=15)
 _OFFSET_TOLERANCE = timedelta(minutes=2)
+_OFFSET_AGREEMENT = 0.9
 
 
 def read_json(path: Path, name: str) -> Iterator[RawRecord | IngestError]:
-    """Yield one item per non-blank line: the record, or the reason it could not be read."""
-    parsed: list[tuple[str, dict[str, Any] | IngestError]] = []
+    """Yield one item per non-blank line: the record, or the reason it could not be read.
+
+    Reads the file twice instead of keeping it in memory, because some logs are over 1 GB.
+    """
+    offset = _utc_offset(path)
     with path.open("rb") as lines:
         for number, line in enumerate(lines, start=1):
             if not line.strip():
                 continue
             raw_ref = f"{name}#{number}"
             try:
-                record = json.loads(line.decode("utf-8-sig"))
-                if not isinstance(record, dict):
-                    raise ValueError("line is not a JSON object")
-                parsed.append((raw_ref, _flatten(record)))
-            except ValueError as exc:
-                parsed.append((raw_ref, IngestError(raw_ref, str(exc))))
+                yield _to_raw(_parse(line), raw_ref, offset)
+            except (KeyError, TypeError, ValueError) as exc:
+                yield IngestError(raw_ref, f"{type(exc).__name__}: {exc}")
 
-    offset = _utc_offset([record for _, record in parsed if isinstance(record, dict)])
-    for raw_ref, record in parsed:
-        if isinstance(record, IngestError):
-            yield record
-            continue
-        try:
-            yield _to_raw(record, raw_ref, offset)
-        except (KeyError, TypeError, ValueError) as exc:
-            yield IngestError(raw_ref, f"{type(exc).__name__}: {exc}")
+
+def _parse(line: bytes) -> dict[str, Any]:
+    record = json.loads(line.decode("utf-8-sig"))
+    if not isinstance(record, dict):
+        raise ValueError("line is not a JSON object")
+    return _flatten(record)
 
 
 def _flatten(record: dict[str, Any]) -> dict[str, Any]:
@@ -81,42 +79,52 @@ def _to_raw(record: dict[str, Any], raw_ref: str, offset: timedelta | None) -> R
 def _timestamp(
     record: dict[str, Any], offset: timedelta | None
 ) -> tuple[datetime, Literal["recorded", "inferred", "assumed_utc"]]:
-    if utc := _first(record, _UTC_KEYS):
+    if utc := _first(record, ("UtcTime",)):
         return _parse_utc(utc), "recorded"
     local = _first(record, _LOCAL_KEYS)
+    if local and offset is not None:
+        return _parse_utc(local) + offset, "inferred"
+    if local and datetime.fromisoformat(local).tzinfo:
+        return _parse_utc(local), "recorded"
+    if collected := _first(record, ("@timestamp",)):
+        # The event's own time in the Winlogbeat layout, which has no local time.
+        return _parse_utc(collected), "assumed_utc" if local else "recorded"
     if local is None:
         raise ValueError("record has no timestamp")
-    parsed = datetime.fromisoformat(local)
-    if parsed.tzinfo:
-        return parsed.astimezone(UTC), "recorded"
-    if offset is None:
-        return parsed.replace(tzinfo=UTC), "assumed_utc"
-    return parsed.replace(tzinfo=UTC) + offset, "inferred"
+    return _parse_utc(local), "assumed_utc"
 
 
-def _utc_offset(records: list[dict[str, Any]]) -> timedelta | None:
+def _utc_offset(path: Path) -> timedelta | None:
     """Find the file's local-to-UTC offset from records that carry both times.
 
     OTRF exports write local time without a zone, and on a 12-hour clock without AM/PM, so the
-    local value alone is ambiguous. Returns None unless every usable record agrees.
+    local value alone is ambiguous. Many files even mark it as UTC, which Sysmon's own UtcTime
+    shows to be wrong. `@timestamp` does not help either: it is the same local time, or when a
+    collector got the event. Returns None unless nearly all usable records agree. A few may not,
+    because they were written late while logging was stopped.
     """
-    offsets: set[timedelta] = set()
-    for record in records:
-        utc, local = _first(record, _UTC_KEYS), _first(record, _LOCAL_KEYS)
-        if utc is None or local is None:
-            continue
-        try:
-            naive = datetime.fromisoformat(local)
-            if naive.tzinfo:
+    offsets: Counter[timedelta] = Counter()
+    usable = 0
+    with path.open("rb") as lines:
+        for line in lines:
+            if b'"UtcTime"' not in line:
                 continue
-            exact = _parse_utc(utc) - naive.replace(tzinfo=UTC)
-        except ValueError:
-            continue
-        rounded = round(exact / _OFFSET_STEP) * _OFFSET_STEP
-        if abs(exact - rounded) > _OFFSET_TOLERANCE:
-            return None
-        offsets.add(rounded)
-    return offsets.pop() if len(offsets) == 1 else None
+            try:
+                record = _parse(line)
+                utc, local = _first(record, ("UtcTime",)), _first(record, _LOCAL_KEYS)
+                if utc is None or local is None:
+                    continue
+                exact = _parse_utc(utc) - _parse_utc(local)
+            except ValueError:
+                continue
+            usable += 1
+            rounded = round(exact / _OFFSET_STEP) * _OFFSET_STEP
+            if abs(exact - rounded) <= _OFFSET_TOLERANCE:
+                offsets[rounded] += 1
+    if not offsets:
+        return None
+    offset, count = offsets.most_common(1)[0]
+    return offset if count >= _OFFSET_AGREEMENT * usable else None
 
 
 def _parse_utc(value: str) -> datetime:

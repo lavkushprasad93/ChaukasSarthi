@@ -49,6 +49,30 @@ def test_utc_is_flagged_when_it_cannot_be_inferred(
     assert event.timestamp_source == "assumed_utc"
 
 
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"TimeCreated": "2024-01-02T07:50:06.010Z"},
+        {"@timestamp": "2024-01-02T07:50:06.010Z"},
+        {"@timestamp": "2024-01-03T00:20:00.000Z"},
+    ],
+    ids=["local time marked as UTC", "the same in @timestamp", "collected half an hour later"],
+)
+def test_sysmon_overrules_other_claims_of_utc(tmp_path: Path, extra: dict[str, str]) -> None:
+    event = ingest_file(write(tmp_path, {**SYSMON, **extra}, {**SECURITY, **extra})).events[1]
+    assert event.timestamp == datetime(2024, 1, 2, 23, 50, 6, 10000, tzinfo=UTC)
+    assert event.timestamp_source == "inferred"
+
+
+@pytest.mark.parametrize(("normal", "source"), [(9, "inferred"), (8, "assumed_utc")])
+def test_a_few_late_records_do_not_hide_the_offset(
+    tmp_path: Path, normal: int, source: str
+) -> None:
+    late = {**SYSMON, "TimeCreated": "2024-01-04 11:13:00"}
+    events = ingest_file(write(tmp_path, *[SYSMON] * normal, late, SECURITY)).events
+    assert events[-1].timestamp_source == source
+
+
 def test_bad_lines_are_reported_not_dropped(tmp_path: Path) -> None:
     no_host = {k: v for k, v in SYSMON.items() if k != "Hostname"}
     no_id = {k: v for k, v in SYSMON.items() if k != "EventID"}

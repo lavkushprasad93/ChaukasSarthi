@@ -33,7 +33,7 @@ RAW = ROOT / "data" / "raw"
 LABELS = ROOT / "data" / "processed" / "labels.csv"
 OUTPUT = ROOT / "data" / "processed"
 WORKERS = 4
-PROCESS_STARTS = {(1, "Microsoft-Windows-Sysmon/Operational"), (4688, "Security")}
+PROCESS_STARTS = {(1, "microsoft-windows-sysmon/operational"), (4688, "security")}
 COLUMNS = ("true pos.", "FP attack", "FP benign", "not judged", "files found")
 
 
@@ -65,7 +65,8 @@ def detect_file(name: str) -> FileResult:
                 result.errors += 1
             else:
                 result.events += 1
-                if (item.event_id, item.channel) in PROCESS_STARTS and item.process_image:
+                source = (item.event_id, (item.channel or "").lower())
+                if source in PROCESS_STARTS and item.process_image:
                     parent, child = (
                         program_name(item.parent_image),
                         program_name(item.process_image),

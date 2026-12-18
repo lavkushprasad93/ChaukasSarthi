@@ -42,29 +42,29 @@ The logs contain the text of real attack commands, so antivirus software may fla
 
 ## Results
 
-Measured on the held-out test split: 613 alerts, of which 122 are true positives. Each threshold is
+Measured on the held-out test split: 594 alerts, of which 121 are true positives. Each threshold is
 set on the development split to keep 95% of the true positives.
 
 | Ranking | PR-AUC | Recall | Alerts hidden |
 |---|---|---|---|
 | No ranking | 0.20 | 100% | 0% |
 | Severity | 0.35 | 100% | 0% |
-| Heuristic | 0.21 | 84% | 8% |
-| Rule history | 0.42 | 99% | 44% |
-| Model | 0.62 | 96% | 55% |
+| Heuristic | 0.21 | 83% | 8% |
+| Rule history | 0.42 | 99% | 43% |
+| Model | 0.62 | 97% | 53% |
 
-The model ranks alerts better than severity: the PR-AUC gain is 0.27, with a 95% interval from 0.11
-to 0.42. It hides 332 of 491 false positives and 5 of 122 true positives.
+The model ranks alerts better than severity: the PR-AUC gain is 0.27, with a 95% interval from 0.10
+to 0.42. It hides 313 of 473 false positives and 4 of 121 true positives.
 
-Read the 55% with care:
+Read the 53% with care:
 
 - **A lookup table gets most of the way.** "Rule history" only uses how often each rule was right on
-  the development split, and it hides 44%. The model's advantage is mostly in ordering the alerts. This
+  the development split, and it hides 43%. The model's advantage is mostly in ordering the alerts. This
   baseline was added after the model's test result was known.
 - **Much of it is easy noise.** Ten broad, low-severity rules were added on purpose to create a
-  realistic queue. Without them the model hides 31% and keeps 88% of the true positives, which misses
+  realistic queue. Without them the model hides 35% and keeps 86% of the true positives, which misses
   the 95% target.
-- **The intervals are wide.** The 55% has an interval from 27% to 72%, and the test split has benign
+- **The intervals are wide.** The 53% has an interval from 19% to 74%, and the test split has benign
   logs from only two machines.
 
 [reports/evaluation.md](reports/evaluation.md) has all intervals, other views and breakdowns.

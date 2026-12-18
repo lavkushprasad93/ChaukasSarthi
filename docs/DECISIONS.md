@@ -63,9 +63,10 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 
 ## Data quirks
 
-- OTRF JSON writes local time on a 12-hour clock without AM/PM or a zone. UTC comes from Sysmon's
-  `UtcTime`; other events use the file's offset when every Sysmon event agrees on it, and are
-  marked `assumed_utc` otherwise.
+- OTRF JSON writes local time without a zone or wrongly marked as UTC, sometimes on a 12-hour clock
+  without AM/PM. `@timestamp` repeats it or holds the time of collection. UTC comes from Sysmon's
+  `UtcTime`; other events use the file's offset if at least 90% of the Sysmon events agree on it. In
+  one log that crosses 12 o'clock, a few events are therefore 12 hours off.
 - In event 4688 `ProcessId` is the parent process; in other events it is the process itself.
 - EVTX files copied from a running system are marked dirty and their header undercounts the chunks.
   The parser must read to the end of the file; a test covers this.

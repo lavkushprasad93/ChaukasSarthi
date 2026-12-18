@@ -116,7 +116,12 @@ all judged alerts of the `test` split, lies above zero. This was written down be
 measured there. The baselines had been measured on the `test` split in M5, so that part was known.
 
 The rule history baseline and the view with attack logs only were added after the model had been
-measured on the `test` split. The model was not changed after that measurement.
+measured on the `test` split. The model's design was not changed after that measurement.
+
+In M7 a time-zone error was fixed in the JSON reader. It had put Security events of many OTRF logs
+hours away from the Sysmon events of the same attack, which changed how repeats were merged and which
+alerts counted as nearby. The model was trained again with the same method and all results were
+replaced. The conclusions stayed the same.
 
 ## Known limits
 

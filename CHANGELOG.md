@@ -27,4 +27,7 @@
 - `raw_ref` can carry the path relative to the dataset folder, because datasets reuse file names.
 
 ### Fixed
+- Times of JSON logs whose local time is marked as UTC, or only has the time of collection. All
+  results were measured again.
+- JSON logs are no longer read into memory as a whole.
 - EVTX logs copied from a running system lost events, because their header undercounts the chunks.
