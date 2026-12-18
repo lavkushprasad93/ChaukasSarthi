@@ -192,3 +192,16 @@ def test_command_writes_the_same_reports_every_time(
     assert {path.name: path.read_bytes() for path in reports.iterdir()} == first
     (processed / "alerts.jsonl").unlink()
     assert run_eval.main() == 1
+
+
+def test_readme_shows_the_committed_results() -> None:
+    root = run_eval.ROOT
+    report = json.loads((root / "reports" / "metrics.json").read_text(encoding="utf-8"))
+    main = report["views"]["main"]
+    readme = " ".join((root / "README.md").read_text(encoding="utf-8").split())
+    assert f"{main['alerts']} alerts, of which {main['true_positives']} are true" in readme
+    for name, result in main["rankings"].items():
+        row = f"| {name} | {result['pr_auc']:.2f} | {result['recall']:.0%} |"
+        assert f"{row} {result['volume_reduction']:.0%} |" in readme
+    rendered = (root / "reports" / "evaluation.md").read_text(encoding="utf-8")
+    assert rendered == run_eval.render(report)

@@ -1,0 +1,1154 @@
+{
+  "target_recall": 0.95,
+  "measured_on": "test",
+  "data": {
+    "dev": {
+      "alerts": 440,
+      "groups_with_alerts": 100,
+      "false positive on attack logs": 174,
+      "false positive on benign logs": 147,
+      "not judged": 28,
+      "true positive": 91
+    },
+    "test": {
+      "alerts": 684,
+      "groups_with_alerts": 103,
+      "false positive on attack logs": 235,
+      "false positive on benign logs": 256,
+      "not judged": 71,
+      "true positive": 122
+    }
+  },
+  "views": {
+    "main": {
+      "title": "All judged alerts",
+      "alerts": 613,
+      "true_positives": 122,
+      "rankings": {
+        "No ranking": {
+          "pr_auc": 0.199021,
+          "pr_auc_95ci": [
+            0.089783,
+            0.405
+          ],
+          "threshold": 0.0,
+          "precision": 0.199021,
+          "recall": 1.0,
+          "f1": 0.331973,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 122,
+            "fp": 491,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 50,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.199021,
+            "25": 0.199021,
+            "50": 0.199021
+          }
+        },
+        "Severity": {
+          "pr_auc": 0.345924,
+          "pr_auc_95ci": [
+            0.226687,
+            0.512799
+          ],
+          "threshold": 1.0,
+          "precision": 0.199021,
+          "recall": 1.0,
+          "f1": 0.331973,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 122,
+            "fp": 491,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 50,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.404494,
+            "25": 0.404494,
+            "50": 0.404494
+          }
+        },
+        "Heuristic": {
+          "pr_auc": 0.207714,
+          "pr_auc_95ci": [
+            0.1055,
+            0.409015
+          ],
+          "threshold": 1.740394,
+          "precision": 0.181172,
+          "recall": 0.836066,
+          "f1": 0.29781,
+          "false_positive_rate": 0.9389,
+          "volume_reduction": 0.081566,
+          "confusion": {
+            "tp": 102,
+            "fp": 461,
+            "fn": 20,
+            "tn": 30
+          },
+          "recall_95ci": [
+            0.705556,
+            0.957447
+          ],
+          "volume_reduction_95ci": [
+            0.045208,
+            0.159091
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 47,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 0.647541,
+              "volume_reduction": 0.179445
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 0.778689,
+              "volume_reduction": 0.109299
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 0.836066,
+              "volume_reduction": 0.081566
+            }
+          ],
+          "precision_at": {
+            "10": 0.2,
+            "25": 0.16,
+            "50": 0.16
+          }
+        }
+      }
+    },
+    "benign_only": {
+      "title": "False positives from benign logs only",
+      "alerts": 378,
+      "true_positives": 122,
+      "rankings": {
+        "No ranking": {
+          "pr_auc": 0.322751,
+          "pr_auc_95ci": [
+            0.132616,
+            1.0
+          ],
+          "threshold": 0.0,
+          "precision": 0.322751,
+          "recall": 1.0,
+          "f1": 0.488,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 122,
+            "fp": 256,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 50,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.322751,
+            "25": 0.322751,
+            "50": 0.322751
+          }
+        },
+        "Severity": {
+          "pr_auc": 0.643214,
+          "pr_auc_95ci": [
+            0.381169,
+            1.0
+          ],
+          "threshold": 1.0,
+          "precision": 0.322751,
+          "recall": 1.0,
+          "f1": 0.488,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 122,
+            "fp": 256,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 50,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.8,
+            "25": 0.8,
+            "50": 0.793529
+          }
+        },
+        "Heuristic": {
+          "pr_auc": 0.366006,
+          "pr_auc_95ci": [
+            0.157509,
+            1.0
+          ],
+          "threshold": 1.740394,
+          "precision": 0.293948,
+          "recall": 0.836066,
+          "f1": 0.434968,
+          "false_positive_rate": 0.957031,
+          "volume_reduction": 0.082011,
+          "confusion": {
+            "tp": 102,
+            "fp": 245,
+            "fn": 20,
+            "tn": 11
+          },
+          "recall_95ci": [
+            0.694444,
+            0.947368
+          ],
+          "volume_reduction_95ci": [
+            0.036728,
+            0.255639
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 47,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 0.647541,
+              "volume_reduction": 0.15873
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 0.778689,
+              "volume_reduction": 0.103175
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 0.836066,
+              "volume_reduction": 0.082011
+            }
+          ],
+          "precision_at": {
+            "10": 0.3,
+            "25": 0.32,
+            "50": 0.48
+          }
+        }
+      }
+    },
+    "without_low_rules": {
+      "title": "Without the low-severity rules",
+      "alerts": 210,
+      "true_positives": 86,
+      "rankings": {
+        "No ranking": {
+          "pr_auc": 0.409524,
+          "pr_auc_95ci": [
+            0.280142,
+            0.557692
+          ],
+          "threshold": 0.0,
+          "precision": 0.409524,
+          "recall": 1.0,
+          "f1": 0.581081,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 86,
+            "fp": 124,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 45,
+          "attack_groups_kept": 45,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.409524,
+            "25": 0.409524,
+            "50": 0.409524
+          }
+        },
+        "Severity": {
+          "pr_auc": 0.407418,
+          "pr_auc_95ci": [
+            0.272299,
+            0.564527
+          ],
+          "threshold": 2.0,
+          "precision": 0.409524,
+          "recall": 1.0,
+          "f1": 0.581081,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 86,
+            "fp": 124,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 45,
+          "attack_groups_kept": 45,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.404494,
+            "25": 0.404494,
+            "50": 0.404494
+          }
+        },
+        "Heuristic": {
+          "pr_auc": 0.342077,
+          "pr_auc_95ci": [
+            0.211718,
+            0.541679
+          ],
+          "threshold": 2.0,
+          "precision": 0.409524,
+          "recall": 1.0,
+          "f1": 0.581081,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 86,
+            "fp": 124,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 45,
+          "attack_groups_kept": 45,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 0.697674,
+              "volume_reduction": 0.290476
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 0.790698,
+              "volume_reduction": 0.2
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.2,
+            "25": 0.16,
+            "50": 0.16
+          }
+        }
+      }
+    },
+    "log_cleared_counted": {
+      "title": "Log-cleared alerts counted as false positives",
+      "alerts": 644,
+      "true_positives": 122,
+      "rankings": {
+        "No ranking": {
+          "pr_auc": 0.189441,
+          "pr_auc_95ci": [
+            0.093913,
+            0.371359
+          ],
+          "threshold": 0.0,
+          "precision": 0.189441,
+          "recall": 1.0,
+          "f1": 0.318538,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 122,
+            "fp": 522,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 50,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.189441,
+            "25": 0.189441,
+            "50": 0.189441
+          }
+        },
+        "Severity": {
+          "pr_auc": 0.290674,
+          "pr_auc_95ci": [
+            0.1901,
+            0.428744
+          ],
+          "threshold": 1.0,
+          "precision": 0.189441,
+          "recall": 1.0,
+          "f1": 0.318538,
+          "false_positive_rate": 1.0,
+          "volume_reduction": 0.0,
+          "confusion": {
+            "tp": 122,
+            "fp": 522,
+            "fn": 0,
+            "tn": 0
+          },
+          "recall_95ci": [
+            1.0,
+            1.0
+          ],
+          "volume_reduction_95ci": [
+            0.0,
+            0.0
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 50,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 1.0,
+              "volume_reduction": 0.0
+            }
+          ],
+          "precision_at": {
+            "10": 0.3,
+            "25": 0.3,
+            "50": 0.3
+          }
+        },
+        "Heuristic": {
+          "pr_auc": 0.197863,
+          "pr_auc_95ci": [
+            0.103383,
+            0.39053
+          ],
+          "threshold": 1.740394,
+          "precision": 0.171717,
+          "recall": 0.836066,
+          "f1": 0.284916,
+          "false_positive_rate": 0.942529,
+          "volume_reduction": 0.07764,
+          "confusion": {
+            "tp": 102,
+            "fp": 492,
+            "fn": 20,
+            "tn": 30
+          },
+          "recall_95ci": [
+            0.708861,
+            0.951807
+          ],
+          "volume_reduction_95ci": [
+            0.042998,
+            0.144628
+          ],
+          "attack_groups": 50,
+          "attack_groups_kept": 47,
+          "operating_points": [
+            {
+              "dev_recall": 0.8,
+              "recall": 0.647541,
+              "volume_reduction": 0.170807
+            },
+            {
+              "dev_recall": 0.9,
+              "recall": 0.778689,
+              "volume_reduction": 0.104037
+            },
+            {
+              "dev_recall": 0.95,
+              "recall": 0.836066,
+              "volume_reduction": 0.07764
+            }
+          ],
+          "precision_at": {
+            "10": 0.2,
+            "25": 0.148571,
+            "50": 0.16
+          }
+        }
+      }
+    }
+  },
+  "by_technique": {
+    "T1003.001": {
+      "alerts": 17,
+      "true_positives": 3,
+      "kept": {
+        "No ranking": {
+          "alerts": 17,
+          "true_positives": 3
+        },
+        "Severity": {
+          "alerts": 17,
+          "true_positives": 3
+        },
+        "Heuristic": {
+          "alerts": 17,
+          "true_positives": 3
+        }
+      }
+    },
+    "T1021.002": {
+      "alerts": 8,
+      "true_positives": 5,
+      "kept": {
+        "No ranking": {
+          "alerts": 8,
+          "true_positives": 5
+        },
+        "Severity": {
+          "alerts": 8,
+          "true_positives": 5
+        },
+        "Heuristic": {
+          "alerts": 8,
+          "true_positives": 5
+        }
+      }
+    },
+    "T1047": {
+      "alerts": 19,
+      "true_positives": 4,
+      "kept": {
+        "No ranking": {
+          "alerts": 19,
+          "true_positives": 4
+        },
+        "Severity": {
+          "alerts": 19,
+          "true_positives": 4
+        },
+        "Heuristic": {
+          "alerts": 16,
+          "true_positives": 4
+        }
+      }
+    },
+    "T1053.005": {
+      "alerts": 29,
+      "true_positives": 23,
+      "kept": {
+        "No ranking": {
+          "alerts": 29,
+          "true_positives": 23
+        },
+        "Severity": {
+          "alerts": 29,
+          "true_positives": 23
+        },
+        "Heuristic": {
+          "alerts": 13,
+          "true_positives": 9
+        }
+      }
+    },
+    "T1055": {
+      "alerts": 38,
+      "true_positives": 18,
+      "kept": {
+        "No ranking": {
+          "alerts": 38,
+          "true_positives": 18
+        },
+        "Severity": {
+          "alerts": 38,
+          "true_positives": 18
+        },
+        "Heuristic": {
+          "alerts": 36,
+          "true_positives": 16
+        }
+      }
+    },
+    "T1059": {
+      "alerts": 18,
+      "true_positives": 0,
+      "kept": {
+        "No ranking": {
+          "alerts": 18,
+          "true_positives": 0
+        },
+        "Severity": {
+          "alerts": 18,
+          "true_positives": 0
+        },
+        "Heuristic": {
+          "alerts": 18,
+          "true_positives": 0
+        }
+      }
+    },
+    "T1059.001": {
+      "alerts": 66,
+      "true_positives": 13,
+      "kept": {
+        "No ranking": {
+          "alerts": 66,
+          "true_positives": 13
+        },
+        "Severity": {
+          "alerts": 66,
+          "true_positives": 13
+        },
+        "Heuristic": {
+          "alerts": 60,
+          "true_positives": 11
+        }
+      }
+    },
+    "T1070.001": {
+      "alerts": 1,
+      "true_positives": 0,
+      "kept": {
+        "No ranking": {
+          "alerts": 1,
+          "true_positives": 0
+        },
+        "Severity": {
+          "alerts": 1,
+          "true_positives": 0
+        },
+        "Heuristic": {
+          "alerts": 1,
+          "true_positives": 0
+        }
+      }
+    },
+    "T1098": {
+      "alerts": 4,
+      "true_positives": 1,
+      "kept": {
+        "No ranking": {
+          "alerts": 4,
+          "true_positives": 1
+        },
+        "Severity": {
+          "alerts": 4,
+          "true_positives": 1
+        },
+        "Heuristic": {
+          "alerts": 4,
+          "true_positives": 1
+        }
+      }
+    },
+    "T1105": {
+      "alerts": 91,
+      "true_positives": 6,
+      "kept": {
+        "No ranking": {
+          "alerts": 91,
+          "true_positives": 6
+        },
+        "Severity": {
+          "alerts": 91,
+          "true_positives": 6
+        },
+        "Heuristic": {
+          "alerts": 91,
+          "true_positives": 6
+        }
+      }
+    },
+    "T1110": {
+      "alerts": 6,
+      "true_positives": 6,
+      "kept": {
+        "No ranking": {
+          "alerts": 6,
+          "true_positives": 6
+        },
+        "Severity": {
+          "alerts": 6,
+          "true_positives": 6
+        },
+        "Heuristic": {
+          "alerts": 6,
+          "true_positives": 6
+        }
+      }
+    },
+    "T1136.001": {
+      "alerts": 4,
+      "true_positives": 2,
+      "kept": {
+        "No ranking": {
+          "alerts": 4,
+          "true_positives": 2
+        },
+        "Severity": {
+          "alerts": 4,
+          "true_positives": 2
+        },
+        "Heuristic": {
+          "alerts": 0,
+          "true_positives": 0
+        }
+      }
+    },
+    "T1204.002": {
+      "alerts": 166,
+      "true_positives": 0,
+      "kept": {
+        "No ranking": {
+          "alerts": 166,
+          "true_positives": 0
+        },
+        "Severity": {
+          "alerts": 166,
+          "true_positives": 0
+        },
+        "Heuristic": {
+          "alerts": 166,
+          "true_positives": 0
+        }
+      }
+    },
+    "T1218.005": {
+      "alerts": 9,
+      "true_positives": 6,
+      "kept": {
+        "No ranking": {
+          "alerts": 9,
+          "true_positives": 6
+        },
+        "Severity": {
+          "alerts": 9,
+          "true_positives": 6
+        },
+        "Heuristic": {
+          "alerts": 9,
+          "true_positives": 6
+        }
+      }
+    },
+    "T1218.010": {
+      "alerts": 1,
+      "true_positives": 1,
+      "kept": {
+        "No ranking": {
+          "alerts": 1,
+          "true_positives": 1
+        },
+        "Severity": {
+          "alerts": 1,
+          "true_positives": 1
+        },
+        "Heuristic": {
+          "alerts": 1,
+          "true_positives": 1
+        }
+      }
+    },
+    "T1218.011": {
+      "alerts": 15,
+      "true_positives": 11,
+      "kept": {
+        "No ranking": {
+          "alerts": 15,
+          "true_positives": 11
+        },
+        "Severity": {
+          "alerts": 15,
+          "true_positives": 11
+        },
+        "Heuristic": {
+          "alerts": 15,
+          "true_positives": 11
+        }
+      }
+    },
+    "T1490": {
+      "alerts": 10,
+      "true_positives": 10,
+      "kept": {
+        "No ranking": {
+          "alerts": 10,
+          "true_positives": 10
+        },
+        "Severity": {
+          "alerts": 10,
+          "true_positives": 10
+        },
+        "Heuristic": {
+          "alerts": 10,
+          "true_positives": 10
+        }
+      }
+    },
+    "T1543.003": {
+      "alerts": 21,
+      "true_positives": 0,
+      "kept": {
+        "No ranking": {
+          "alerts": 21,
+          "true_positives": 0
+        },
+        "Severity": {
+          "alerts": 21,
+          "true_positives": 0
+        },
+        "Heuristic": {
+          "alerts": 5,
+          "true_positives": 0
+        }
+      }
+    },
+    "T1546.015": {
+      "alerts": 5,
+      "true_positives": 0,
+      "kept": {
+        "No ranking": {
+          "alerts": 5,
+          "true_positives": 0
+        },
+        "Severity": {
+          "alerts": 5,
+          "true_positives": 0
+        },
+        "Heuristic": {
+          "alerts": 5,
+          "true_positives": 0
+        }
+      }
+    },
+    "T1547.001": {
+      "alerts": 21,
+      "true_positives": 4,
+      "kept": {
+        "No ranking": {
+          "alerts": 21,
+          "true_positives": 4
+        },
+        "Severity": {
+          "alerts": 21,
+          "true_positives": 4
+        },
+        "Heuristic": {
+          "alerts": 21,
+          "true_positives": 4
+        }
+      }
+    },
+    "T1562.001": {
+      "alerts": 8,
+      "true_positives": 4,
+      "kept": {
+        "No ranking": {
+          "alerts": 8,
+          "true_positives": 4
+        },
+        "Severity": {
+          "alerts": 8,
+          "true_positives": 4
+        },
+        "Heuristic": {
+          "alerts": 5,
+          "true_positives": 4
+        }
+      }
+    },
+    "T1569.002": {
+      "alerts": 8,
+      "true_positives": 4,
+      "kept": {
+        "No ranking": {
+          "alerts": 8,
+          "true_positives": 4
+        },
+        "Severity": {
+          "alerts": 8,
+          "true_positives": 4
+        },
+        "Heuristic": {
+          "alerts": 8,
+          "true_positives": 4
+        }
+      }
+    },
+    "T1574.001": {
+      "alerts": 48,
+      "true_positives": 1,
+      "kept": {
+        "No ranking": {
+          "alerts": 48,
+          "true_positives": 1
+        },
+        "Severity": {
+          "alerts": 48,
+          "true_positives": 1
+        },
+        "Heuristic": {
+          "alerts": 48,
+          "true_positives": 1
+        }
+      }
+    }
+  },
+  "by_source": {
+    "evtx_attack_samples": {
+      "alerts": 97,
+      "true_positives": 37,
+      "kept": {
+        "No ranking": {
+          "alerts": 97,
+          "true_positives": 37
+        },
+        "Severity": {
+          "alerts": 97,
+          "true_positives": 37
+        },
+        "Heuristic": {
+          "alerts": 91,
+          "true_positives": 35
+        }
+      }
+    },
+    "evtx_baseline": {
+      "alerts": 256,
+      "true_positives": 0,
+      "kept": {
+        "No ranking": {
+          "alerts": 256,
+          "true_positives": 0
+        },
+        "Severity": {
+          "alerts": 256,
+          "true_positives": 0
+        },
+        "Heuristic": {
+          "alerts": 245,
+          "true_positives": 0
+        }
+      }
+    },
+    "otrf": {
+      "alerts": 143,
+      "true_positives": 13,
+      "kept": {
+        "No ranking": {
+          "alerts": 143,
+          "true_positives": 13
+        },
+        "Severity": {
+          "alerts": 143,
+          "true_positives": 13
+        },
+        "Heuristic": {
+          "alerts": 136,
+          "true_positives": 13
+        }
+      }
+    },
+    "splunk_attack_data": {
+      "alerts": 117,
+      "true_positives": 72,
+      "kept": {
+        "No ranking": {
+          "alerts": 117,
+          "true_positives": 72
+        },
+        "Severity": {
+          "alerts": 117,
+          "true_positives": 72
+        },
+        "Heuristic": {
+          "alerts": 91,
+          "true_positives": 54
+        }
+      }
+    }
+  }
+}
