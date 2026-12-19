@@ -8,13 +8,19 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
     "evtx>=0.18.0",
+    "fastapi>=0.168.3",
     "pydantic>=2,<3",
     "pyyaml>=6.0.5",
     "scikit-learn>=1.9.1,<1.10",
+    "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest",
+    "ruff",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14"]
