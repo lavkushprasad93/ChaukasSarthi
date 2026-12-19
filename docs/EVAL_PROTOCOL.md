@@ -202,7 +202,7 @@ it, the model may correct itself once, and then a template takes over.
 
 The first version was chosen with 20 incidents of the `dev` split and measured on 40 shown incidents of
 the `test` split. 38 of 40 summaries passed the verifier, but the review found only 4 of 18 fully
-correct, 6 overstated and 8 wrong, and 6 of 30 planted orders reached the analyst (commit `195e80c`).
+correct, 6 overstated and 8 wrong, and 6 of 30 planted orders reached the analyst (commit `fd801a5`).
 
 The second version came from these mistakes. The prompt explains the log fields, and the verifier also
 rejects statements about "an attacker", accounts in the timeline that their alert does not name, and
