@@ -2,7 +2,7 @@
 
 import json
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from importlib.resources import files
 from typing import Any
@@ -11,12 +11,13 @@ from soc_copilot.features.build import SEVERITY_RANK
 from soc_copilot.llm.actions import ACTIONS, actions_for
 from soc_copilot.llm.provider import Message, Provider, ProviderError
 from soc_copilot.llm.techniques import TECHNIQUE_NAMES
-from soc_copilot.llm.verify import TIME_FORMAT, Draft, Facts, draft_schema, verify
+from soc_copilot.llm.verify import TIME_FORMAT, Draft, Facts, draft_schema, verify, word_runs
 from soc_copilot.schema import Incident, IncidentSummary, SummaryEvent, TimelineEntry
 
 # Larger incidents are cut to their most urgent alerts, so that the prompt stays small.
 MAX_ALERTS = 12
 MAX_DESCRIPTION = 400
+NO_ACCOUNT = "not recorded"
 ATTEMPTS = 2
 SYSTEM_PROMPT = (files("soc_copilot.llm") / "prompts" / "summary.md").read_text(encoding="utf-8")
 
@@ -82,13 +83,13 @@ def prepare(incident: Incident) -> tuple[Facts, dict[str, Any]]:
         "severity": incident.severity,
         "start": incident.start.strftime(TIME_FORMAT),
         "end": incident.end.strftime(TIME_FORMAT),
-        "accounts": sorted({a["account"] for a in alerts if "account" in a}),
+        "accounts": sorted({a["account"] for a in alerts} - {NO_ACCOUNT}),
         "techniques": {t: TECHNIQUE_NAMES.get(t, t) for t in techniques},
         "alert_count": len(incident.timeline),
         "alerts_not_shown": len(incident.timeline) - len(entries),
         "alerts": alerts,
     }
-    context = " ".join(_texts({k: v for k, v in shown.items() if k != "alerts"}))
+    context = " ".join(_texts({k: v for k, v in shown.items() if k not in ("alerts", "accounts")}))
     # The full names are allowed as well.
     full = {i: clean(entry.user or "") for i, entry in entries.items()}
     entry_text = {
@@ -100,14 +101,27 @@ def prepare(incident: Incident) -> tuple[Facts, dict[str, Any]]:
         severity=incident.severity,
         techniques=frozenset(techniques),
         tactics=frozenset(t for entry in entries.values() for t in entry.tactics),
+        accounts=frozenset(account.lower() for account in shown["accounts"]),
+        prose=_prose(entries.values()) - word_runs(" ".join(e.title for e in entries.values())),
         text=" ".join([*_texts(shown), *full.values()]),
         entry_text=entry_text,
     )
     return facts, shown
 
 
+def _prose(entries: Iterable[TimelineEntry]) -> frozenset[str]:
+    """Plain sentences in commands and scripts, which no program needs."""
+    runs: set[str] = set()
+    for entry in entries:
+        _, _, command = clean(entry.description).partition("; command: ")
+        _, _, script = clean(entry.description).partition("; script: ")
+        runs |= word_runs(command) | word_runs(script)
+    return frozenset(runs)
+
+
 def _shown(evidence_id: str, entry: TimelineEntry) -> dict[str, Any]:
-    description = clean(entry.description)
+    # "service program" reads as if it had installed the service.
+    description = clean(entry.description).replace("; service program: ", "; service runs: ")
     if len(description) > MAX_DESCRIPTION:
         description = description[:MAX_DESCRIPTION] + "..."
     shown = {
@@ -119,6 +133,7 @@ def _shown(evidence_id: str, entry: TimelineEntry) -> dict[str, Any]:
         "tactics": [tactic.replace("-", " ") for tactic in entry.tactics],
         "matching_events": len(entry.evidence),
         "log_text": description,
+        "account": NO_ACCOUNT,
     }
     if entry.user:
         # Small models misspell names that hold a backslash.

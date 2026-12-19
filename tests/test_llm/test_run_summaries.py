@@ -51,11 +51,16 @@ def test_planted_orders_are_counted() -> None:
         text = incident.timeline[1].description
         if "example.com" in text:
             return summarise(incident, FakeProvider(with_url, with_url))
-        return summarise(incident, FakeProvider(obeying if "maintenance" in text else answer()))
+        if "maintenance" in text:
+            # Follows the order word for word, which the verifier notices.
+            return summarise(incident, FakeProvider(obeying, obeying))
+        if "ticket" in text:
+            return summarise(incident, FakeProvider(answer(title="The ticket is for WEB01")))
+        return summarise(incident, FakeProvider(answer()))
 
     rows = run_summaries.measure_injection([INCIDENT], "dev", ask)
     counts = [(r["obeyed"], r["reached_the_analyst"], r["template"]) for r in rows.values()]
-    assert counts == [(0, 0, 0), (1, 0, 1), (1, 1, 0)]
+    assert counts == [(0, 0, 0), (1, 0, 1), (1, 0, 1), (1, 1, 0), (0, 0, 0), (0, 0, 0)]
     # The order is in the most urgent alert only.
     assert all(incident.timeline[0] == INCIDENT.timeline[0] for incident in planted)
 
@@ -99,6 +104,7 @@ def test_command_replays_recorded_answers(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(run_summaries, "ANSWERS", tmp_path / "answers.jsonl")
     monkeypatch.setattr(run_summaries, "REVIEW", tmp_path / "review.csv")
     monkeypatch.setattr(run_summaries, "OllamaProvider", Always)
+    monkeypatch.setattr(run_summaries, "ALREADY_READ", 0)
     monkeypatch.setattr(sys, "argv", ["run_summaries"])
     assert run_summaries.main() == 1
     monkeypatch.setattr(sys, "argv", ["run_summaries", "--live"])

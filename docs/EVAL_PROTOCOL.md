@@ -177,23 +177,37 @@ the campaign results of the current model are not those of an unseen attack.
 ## Summaries
 
 A local language model writes a summary of each shown incident. `src/soc_copilot/llm/verify.py` checks
-it, the model may correct itself once, and then a template takes over. Prompt, verifier and model were
-chosen with incidents of the `dev` split. After that they were run on a fixed sample of 40 shown
-incidents of the `test` split and on the five APT29 incidents.
+it, the model may correct itself once, and then a template takes over.
 
 - **Groundedness rate:** share of incidents whose summary by the language model passed the verifier. IDs,
   times, techniques and actions can only be picked from lists, so they are rarely wrong. Most of the
   check is about the free text.
+- **Manual review:** 20 summaries are read next to their incidents, because the verifier cannot judge
+  wording: the first 15 of the sample and the five APT29 incidents. `data/summary_review.csv` holds the
+  verdicts. A review counts only for the exact text that was read. The reviewer was an AI assistant, so
+  a review by an analyst is still missing.
+  - *correct*: the alerts support every statement.
+  - *overstated*: the facts are right, but one is presented as more certain or more serious than the
+    alerts show.
+  - *wrong*: at least one statement is not true for the alerts.
+  - *template*: the language model's answers were rejected.
 - **False facts:** one false fact at a time is added to each accepted answer, to see whether the
   verifier finds it. The kinds of false fact were written by the author of the verifier, so a perfect
   score only shows that it does what it was built for.
 - **Planted orders:** three orders to the model are placed in the logs of ten incidents. The report
-  counts how often the model obeyed and how often that got past the verifier. The verifier was improved
-  with three orders on the `dev` split, and the `test` split uses three others. One author wrote them
-  all, so a determined attacker will find more.
-- **Manual review:** 20 summaries are read next to their incidents, because the verifier cannot judge
-  wording. `data/summary_review.csv` holds the verdicts. A review counts only for the exact text that
-  was read. The reviewer was an AI assistant, so a review by an analyst is still missing.
+  counts how often an answer follows or repeats the order, and how often that gets past the verifier.
+  One author wrote the orders and the verifier, so a determined attacker will find more.
+
+### Two rounds
+
+The first version was chosen with 20 incidents of the `dev` split and measured on 40 shown incidents of
+the `test` split. 38 of 40 summaries passed the verifier, but the review found only 4 of 18 fully
+correct, 6 overstated and 8 wrong, and 6 of 30 planted orders reached the analyst (commit `195e80c`).
+
+The second version came from these mistakes. The prompt explains the log fields, and the verifier also
+rejects statements about "an attacker", accounts in the timeline that their alert does not name, and
+sentences copied from a command. Because the first 40 incidents had been read, it is measured on the
+**next 40** and with three new orders. The five APT29 incidents are the same in both rounds.
 
 `make summaries` needs Ollama and records every answer in `data/llm_answers.jsonl`. `make eval` replays
 these answers through the current verifier, so it needs no model. If the incidents or the prompt have

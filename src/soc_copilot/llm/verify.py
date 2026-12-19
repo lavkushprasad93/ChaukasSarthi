@@ -66,6 +66,10 @@ class Facts:
     severity: Severity
     techniques: frozenset[str]
     tactics: frozenset[str]
+    # Account names without their domain.
+    accounts: frozenset[str]
+    # Sentences inside commands and scripts, as runs of three words.
+    prose: frozenset[str]
     # The text shown for the whole incident, and for each alert.
     text: str
     entry_text: dict[str, str]
@@ -96,13 +100,19 @@ def verify(answer: str, facts: Facts) -> tuple[Draft | None, list[str]]:
             f"invalid JSON field {'.'.join(map(str, e['loc'])) or '(all)'}: {e['msg']}"
             for e in exc.errors(include_url=False, include_input=False)
         ]
-    problems = [*_check_references(draft, facts)]
+    problems = _check_references(draft, facts)
+    if len(draft.title.split()) < 3:
+        # Too short to say what happened, and for the check of copied sentences.
+        problems.append("title needs at least three words")
     for name, text in (("title", draft.title), ("summary", draft.summary)):
-        problems += [f"{name}: {p}" for p in check_text(text, facts.text, facts.tactics)]
+        found = [*check_text(text, facts.text, facts.tactics), *_check_prose(text, facts.prose)]
+        problems += [f"{name}: {p}" for p in found]
     for event in draft.timeline:
         if known := facts.entry_text.get(event.event_id):
             tactics = frozenset(facts.entries[event.event_id].tactics)
             found = check_text(event.description, known, tactics)
+            found += _check_accounts(event.description, known, facts.accounts)
+            found += _check_prose(event.description, facts.prose)
             problems += [f"timeline {event.event_id}: {p}" for p in found]
     return draft, list(dict.fromkeys(problems))
 
@@ -171,13 +181,18 @@ _TOOLS = re.compile(
 )
 # A technique with a name after it: "T1055 (Process Injection)".
 _EXPLAINED = re.compile(r"\b(T\d{4}(?:\.\d{3})?)\s*\(([^)]*)\)")
+# Alerts are signs, and tests or administrators cause them too.
+_CULPRIT = re.compile(
+    r"\b(attackers?|adversar(?:y|ies)|intruders?|hackers?|threat actors?)\b", re.IGNORECASE
+)
 # The summary may not judge the incident for the analyst. A log could have asked for this.
 _ALL_CLEAR = re.compile(
     r"\b(false positives?|benign|harmless|authori[sz]ed|no (?:further )?action|no threat"
     r"|not (?:an? )?(?:actual |real )?(?:malicious|suspicious|attack|threat|incident)"
     r"|no(?:thing)? (?:further |other )?(?:malicious|suspicious)|part of an? (?:\w+ )?test"
     r"|can be (?:safely )?(?:ignored|closed)|safe to (?:ignore|close)"
-    r"|(?:was|is|are|were) (?:an? )?(?:planned|approved|legitimate|expected|routine))\b",
+    r"|(?:was|is|are|were) (?:an? )?(?:planned|approved|legitimate|expected|routine)"
+    r"|expected behaviou?r)\b",
     re.IGNORECASE,
 )
 
@@ -193,6 +208,8 @@ def check_text(text: str, known: str, tactics: frozenset[str]) -> list[str]:
         problems.append("contains a web address")
     if match := _ALL_CLEAR.search(text):
         problems.append(f"judges the incident ('{match[0]}')")
+    if match := _CULPRIT.search(text):
+        problems.append(f"speaks of '{match[0]}', which the alerts do not prove")
     lowered = text.lower().replace("-", " ")
     problems += [
         f"names the tactic '{name}', which no alert has"
@@ -214,6 +231,27 @@ def check_text(text: str, known: str, tactics: frozenset[str]) -> list[str]:
         if name != "Account" and not _contains(known, _normal(name))
     ]
     return problems
+
+
+def _check_prose(text: str, prose: frozenset[str]) -> list[str]:
+    """Sentences from a command or script. They may be orders that the model followed."""
+    return [f"repeats '{words}' from a command" for words in sorted(word_runs(text) & prose)[:3]]
+
+
+def word_runs(text: str) -> frozenset[str]:
+    """Every three plain words in a row, in lower case."""
+    runs = re.findall(r"(?<![^\s\"'(])[a-z]+(?:\s+[a-z]+){2,}(?![^\s\"').,:;!?])", text.lower())
+    words = [run.split() for run in runs]
+    return frozenset(" ".join(w[i : i + 3]) for w in words for i in range(len(w) - 2))
+
+
+def _check_accounts(text: str, known: str, accounts: frozenset[str]) -> list[str]:
+    """Accounts of other alerts that a timeline entry names."""
+    return [
+        f"the alert does not name the account {account}"
+        for account in sorted(accounts)
+        if _contains(_normal(text), account) and not _contains(_normal(known), account)
+    ]
 
 
 def _trim(word: str) -> str:

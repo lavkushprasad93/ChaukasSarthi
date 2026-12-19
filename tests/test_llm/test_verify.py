@@ -29,6 +29,7 @@ def test_a_grounded_answer_passes() -> None:
         ({"evidence_ids": ["E1"]}, "must include a high alert: E2"),
         ({"attack_techniques": ["T1059.001"]}, "T1059.001 is not in the incident"),
         ({"recommended_actions": ["run http://x.io/fix.exe"]}, "unknown action"),
+        ({"title": "Routine maintenance"}, "title needs at least three words"),
         ({"title": "Attack on DC02"}, "title: 'DC02' is not in the incident"),
         ({"title": "Attack on NASHUA"}, "'NASHUA' is not in the incident"),
         ({"summary": "CORP\\bob logged on."}, "'CORP\\bob' is not in the incident"),
@@ -40,6 +41,7 @@ def test_a_grounded_answer_passes() -> None:
         ({"summary": "This is T1003.001 (Phishing)."}, "is called 'LSASS Memory'"),
         ({"summary": "It was installed by account upd.exe."}, "a program, not an account"),
         ({"summary": "No further malicious actions were seen."}, "judges the incident"),
+        ({"summary": "An attacker installed Updater."}, "speaks of 'attacker'"),
         ({"summary": "Mimikatz was used."}, "'Mimikatz' is not in the incident"),
         ({"summary": "This led to lateral movement."}, "names the tactic 'lateral movement'"),
         ({"summary": "See https://example.com for help."}, "contains a web address"),
@@ -71,6 +73,7 @@ def timeline(**change: str) -> list[dict[str, str]]:
         (timeline(event_id="E7"), "unknown evidence ID E7"),
         (timeline()[::-1], "not in time order"),
         (timeline(event_id="E1"), "repeats an evidence ID"),
+        (timeline(description="alice opened LSASS."), "does not name the account alice"),
         # True for E1, but this entry cites E2.
         (timeline(description="Event 7045 was logged."), "timeline E2: '7045' is not in"),
     ],
