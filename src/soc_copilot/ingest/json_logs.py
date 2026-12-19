@@ -1,9 +1,11 @@
-"""Reader for the JSON-lines Windows logs in OTRF Security-Datasets.
+"""Reader for Windows logs in JSON lines, from OTRF Security-Datasets and from Wazuh.
 
-Most files are flat. Older ones use the nested Winlogbeat 6 layout, which is flattened first.
+Most OTRF files are flat. Older ones use the nested Winlogbeat 6 layout, and a Wazuh manager nests
+events in its archives.json and alerts.json. Both are flattened first.
 """
 
 import json
+import re
 from collections import Counter
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
@@ -24,6 +26,15 @@ _WINLOGBEAT_KEYS = {
     "source_name": "SourceName",
     "computer_name": "Hostname",
     "@timestamp": "@timestamp",
+}
+
+# Name in "data.win.system" of a Wazuh record -> flat name. systemTime is UTC.
+_WAZUH_KEYS = {
+    "eventID": "EventID",
+    "channel": "Channel",
+    "providerName": "ProviderName",
+    "computer": "Hostname",
+    "systemTime": "@timestamp",
 }
 
 _OFFSET_STEP = timedelta(minutes=15)
@@ -56,10 +67,25 @@ def _parse(line: bytes) -> dict[str, Any]:
 
 
 def _flatten(record: dict[str, Any]) -> dict[str, Any]:
+    if "agent" in record and "data" in record and "win" in record["data"]:
+        return _flatten_wazuh(record["data"]["win"])
     if "event_id" not in record:
         return record
     system = {flat: record[key] for key, flat in _WINLOGBEAT_KEYS.items() if key in record}
     return {**(record.get("event_data") or {}), **(record.get("user_data") or {}), **system}
+
+
+def _flatten_wazuh(win: dict[str, Any]) -> dict[str, Any]:
+    system = {flat: win["system"][key] for key, flat in _WAZUH_KEYS.items() if key in win["system"]}
+    # "eventdata", or a section named after the event, such as "logFileCleared".
+    sections = [section for name, section in win.items() if name != "system"]
+    data = {_windows_name(key): value for section in sections for key, value in section.items()}
+    return {**data, **system}
+
+
+def _windows_name(name: str) -> str:
+    """Undo Wazuh's lower-case first letter. Only param1, param2 and so on really start with one."""
+    return name if re.fullmatch(r"param\d+", name) else name[:1].upper() + name[1:]
 
 
 def _to_raw(record: dict[str, Any], raw_ref: str, offset: timedelta | None) -> RawRecord:
