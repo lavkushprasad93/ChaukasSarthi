@@ -1,6 +1,6 @@
 {
   "measured_on": "test",
-  "threshold": 0.097725,
+  "threshold": 1.094559,
   "recordings": {
     "alerts": 608,
     "incidents": 147,
@@ -22,11 +22,11 @@
           "tn": 0
         }
       },
-      "Rule history": {
-        "pr_auc": 0.559319,
+      "Severity, then rule history": {
+        "pr_auc": 0.5341,
         "pr_auc_95ci": [
-          0.453547,
-          0.678955
+          0.431093,
+          0.648725
         ],
         "shown": 131,
         "precision": 0.549618,
@@ -38,11 +38,11 @@
           "tn": 15
         }
       },
-      "Model": {
-        "pr_auc": 0.673709,
+      "Severity, then model": {
+        "pr_auc": 0.54332,
         "pr_auc_95ci": [
-          0.553514,
-          0.790558
+          0.445692,
+          0.677125
         ],
         "shown": 137,
         "precision": 0.525547,
@@ -81,9 +81,9 @@
           "alerts": 11,
           "alerts_matching_a_step": 4,
           "incidents": 1,
-          "incidents_shown": 0,
-          "highest_score": 0.095190694,
-          "false_positives_below": 9,
+          "incidents_shown": 1,
+          "highest_score": 3.328835794,
+          "false_positives_below": 47,
           "tactics": 7
         },
         "NEWYORK": {
@@ -102,8 +102,8 @@
           "alerts_matching_a_step": 15,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 0.179613655,
-          "false_positives_below": 22,
+          "highest_score": 3.751536153,
+          "false_positives_below": 72,
           "tactics": 6
         },
         "UTICA": {
@@ -345,8 +345,8 @@
           "alerts_matching_a_step": 1,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 0.325599569,
-          "false_positives_below": 38,
+          "highest_score": 3.342915429,
+          "false_positives_below": 49,
           "tactics": 3
         },
         "SCRANTON": {
@@ -355,8 +355,8 @@
           "alerts_matching_a_step": 1,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 0.33044889,
-          "false_positives_below": 40,
+          "highest_score": 1.268885257,
+          "false_positives_below": 21,
           "tactics": 2
         },
         "UTICA": {
@@ -365,8 +365,8 @@
           "alerts_matching_a_step": 30,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 0.141563783,
-          "false_positives_below": 13,
+          "highest_score": 3.453934275,
+          "false_positives_below": 58,
           "tactics": 6
         }
       },

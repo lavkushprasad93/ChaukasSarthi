@@ -21,6 +21,9 @@
 - M0: repository scaffold, Makefile, CI workflow, documentation skeleton and smoke tests.
 
 ### Changed
+- Alerts are ranked by severity first, and the model no longer sees how busy a computer is. The earlier
+  model had learned that from recordings of single techniques, and it misjudged the APT29 campaign.
+- `make train` runs its repeats in parallel.
 - Repeated matches of a rule by the same program on one computer are merged for an hour.
 - `make detect` prints counts for the development split only.
 - The LSASS access rule excludes the Malicious Software Removal Tool and Sysmon.

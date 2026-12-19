@@ -52,23 +52,24 @@ set on the development split to keep 95% of the true positives.
 | Severity | 0.35 | 100% | 0% |
 | Heuristic | 0.21 | 83% | 8% |
 | Rule history | 0.42 | 99% | 43% |
-| Model | 0.62 | 97% | 53% |
+| Severity, then rule history | 0.43 | 99% | 43% |
+| Severity, then model | 0.44 | 99% | 40% |
 
-The model ranks alerts better than severity: the PR-AUC gain is 0.27, with a 95% interval from 0.10
-to 0.42. It hides 313 of 473 false positives and 4 of 121 true positives.
+The pipeline uses the last one: alerts are ordered by severity, and the model orders alerts of the same
+severity. It ranks better than severity alone, with a PR-AUC gain of 0.09 and a 95% interval from 0.03
+to 0.16. It hides 235 of 473 false positives and 1 of 121 true positives.
 
-Read the 53% with care:
+Read these numbers with care:
 
-- **A lookup table gets most of the way.** "Rule history" only uses how often each rule was right on
-  the development split, and it hides 43%. The model's advantage is mostly in ordering the alerts. This
-  baseline was added after the model's test result was known.
+- **A lookup table does as well.** "Rule history" only knows how often each rule was right on the
+  development split. Used in place of the model, it gives the same result within the margin of error
+  (gain of the model: 0.01, interval from -0.04 to 0.06).
 - **Much of it is easy noise.** Ten broad, low-severity rules were added on purpose to create a
-  realistic queue. Without them the model hides 35% and keeps 86% of the true positives, which misses
-  the 95% target.
-- **The model leans on how busy a recording is.** Without its four features about nearby alerts, PR-AUC
-  on the development split falls from 0.71 to 0.57, below severity alone (0.62). The next section shows
-  why that matters.
-- **The intervals are wide.** The 53% has an interval from 19% to 74%, and the test split has benign
+  realistic queue. Without them almost nothing can be hidden (1%).
+- **An earlier model scored 0.62, for the wrong reason.** It had learned that many alerts close together
+  mean noise, which is true for recordings of a single technique and false for a real attack. The
+  APT29 recordings below exposed this, so the model no longer sees how busy a computer is.
+- **The intervals are wide.** The 40% has an interval from 14% to 55%, and the test split has benign
   logs from only two machines.
 
 [reports/evaluation.md](reports/evaluation.md) has all intervals, other views and breakdowns.
@@ -77,23 +78,25 @@ Read the 53% with care:
 
 ### Incidents on an attack with many steps
 
-OTRF's recording of the APT29 emulation plan was used once, after rules, model and grouping were
-fixed. Each attacked computer became one incident, and no incident appeared on a computer that was not
-attacked. The [timelines](reports/campaign_timelines.json) show steps such as credential dumping from
-LSASS, the move to a second computer with PsExec and the planted Run key in the right order.
+OTRF recorded the APT29 emulation plan, an attack with about 25 steps on each of two days. Each attacked
+computer became one incident, and no incident appeared on a computer that was not attacked. The
+[timelines](reports/campaign_timelines.json) show steps such as credential dumping from LSASS, the
+move to a second computer with PsExec and the planted Run key in the right order.
 
-| Day | Computer | Alerts | Incidents | Model score | At the alert threshold |
+| Day | Computer | Alerts | Incidents | Score | At the alert threshold |
 |---|---|---|---|---|---|
-| 1 | NASHUA | 11 | 1 | 0.10 | **hidden** |
-| 1 | SCRANTON | 23 | 1 | 0.18 | shown |
-| 2 | NEWYORK | 2 | 1 | 0.33 | shown |
-| 2 | SCRANTON | 2 | 1 | 0.33 | shown |
-| 2 | UTICA | 35 | 1 | 0.14 | shown |
+| 1 | NASHUA | 11 | 1 | 3.33 | shown |
+| 1 | SCRANTON | 23 | 1 | 3.75 | shown |
+| 2 | NEWYORK | 2 | 1 | 3.34 | shown |
+| 2 | SCRANTON | 2 | 1 | 1.27 | shown |
+| 2 | UTICA | 35 | 1 | 3.45 | shown |
 
-**The grouping works, but the model ranks this attack badly.** The five incidents score above only
-between 9 and 40 of the 74 false-positive incidents in the test split, and one of them would be
-hidden. Most training recordings show a single technique, so the model learned that many alerts close
-together mean false positives. In a real attack they mean the opposite.
+The score is the severity of the worst alert (0 to 4) plus the model's probability. The five incidents
+score above between 21 and 72 of the 74 false-positive incidents in the test split.
+
+**This is no longer an unseen test.** These recordings were first used on the earlier model, which
+ranked the same incidents above only 9 to 40 of the 74 and hid NASHUA. The model was then changed
+because of that result.
 
 Alerts match 12 of 25 steps on day 1 and 9 of 24 steps on day 2. The plan has no times,
 so this is an upper bound. [reports/incidents.md](reports/incidents.md) lists every step.

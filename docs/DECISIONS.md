@@ -34,9 +34,11 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Ten broad, low-severity rules | The other rules raised only 3 alerts on the benign `dev` logs, so there was nothing to prioritise. Real alert queues contain such rules |
 | Repeated matches are merged for an hour | One program caused 981 identical alerts. Hiding such floods would inflate the volume reduction |
 | A rule history baseline next to the model | The model relies most on the rule, so the fair question is what it adds to a lookup table |
+| The model does not see how busy a computer is | Single-technique recordings teach it that many alerts mean noise, which is wrong for attacks with many steps |
+| Severity comes first, the model orders alerts of one severity | Without the features above, no model beat severity alone on the `dev` split. This also means that a high alert is never hidden behind a low one |
 | Incidents are split by host and time, not by user | An attacker who gains higher rights continues as another user |
 | An incident's score is its highest alert score | On the `dev` split, combining several techniques ranked incidents slightly worse |
-| The APT29 campaigns have their own split | They are used once, as a check on an attack with many steps. Nothing is trained or tuned on them |
+| The APT29 campaigns have their own split | Nothing is trained on them. They led to the model change in M8, so they are no longer an unseen check |
 | The heuristic baseline is never tuned | The model is compared with a fixed rule of thumb |
 | Metrics use the standard library | They are short and easy to check by hand |
 | Explanations replace one feature at a time instead of using SHAP | Needs no further dependency and works for any model |
@@ -46,9 +48,6 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 
 ## Open
 
-- The model's features about nearby alerts. They carry its advantage on single recordings and mislead
-  it on the APT29 campaigns. Removing them or labelling alerts by attack step would change the model, so
-  it needs a decision. The campaigns can then no longer serve as an unseen check.
 - LLM provider, local Ollama or cloud API. Decide before M8.
 
 ## Corrections to the spec

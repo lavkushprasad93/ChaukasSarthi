@@ -9,8 +9,8 @@ Written by `make eval`. Do not edit. The method is in [EVAL_PROTOCOL.md](../docs
 | Ranking | PR-AUC | Incidents shown | Precision | Recall | Attack, hidden | False positive, shown |
 |---|---|---|---|---|---|---|
 | Severity | 0.496 [0.398, 0.601] | 147 | 50% | 100% | 0 | 74 |
-| Rule history | 0.559 [0.454, 0.679] | 131 | 55% | 99% | 1 | 59 |
-| Model | 0.674 [0.554, 0.791] | 137 | 53% | 99% | 1 | 65 |
+| Severity, then rule history | 0.534 [0.431, 0.649] | 131 | 55% | 99% | 1 | 59 |
+| Severity, then model | 0.543 [0.446, 0.677] | 137 | 53% | 99% | 1 | 65 |
 
 ## Campaign otrf:apt29-day1
 
@@ -18,9 +18,9 @@ Full timelines: [campaign_timelines.json](campaign_timelines.json).
 
 | Host | Attacked | Alerts | Matching a step | Incidents | Shown | Highest score | False-positive incidents below it | Most tactics in one |
 |---|---|---|---|---|---|---|---|---|
-| NASHUA | yes | 11 | 4 | 1 | 0 | 0.10 | 9 of 74 | 7 |
+| NASHUA | yes | 11 | 4 | 1 | 1 | 3.33 | 47 of 74 | 7 |
 | NEWYORK | no | 0 | 0 | 0 | 0 | n/a | n/a | 0 |
-| SCRANTON | yes | 23 | 15 | 1 | 1 | 0.18 | 22 of 74 | 6 |
+| SCRANTON | yes | 23 | 15 | 1 | 1 | 3.75 | 72 of 74 | 6 |
 | UTICA | no | 0 | 0 | 0 | 0 | n/a | n/a | 0 |
 
 12 of 25 steps have a matching alert: one on the step's host for one of its techniques. 14 steps use a technique that a rule covers.
@@ -60,9 +60,9 @@ Full timelines: [campaign_timelines.json](campaign_timelines.json).
 | Host | Attacked | Alerts | Matching a step | Incidents | Shown | Highest score | False-positive incidents below it | Most tactics in one |
 |---|---|---|---|---|---|---|---|---|
 | NASHUA | no | 0 | 0 | 0 | 0 | n/a | n/a | 0 |
-| NEWYORK | yes | 2 | 1 | 1 | 1 | 0.33 | 38 of 74 | 3 |
-| SCRANTON | yes | 2 | 1 | 1 | 1 | 0.33 | 40 of 74 | 2 |
-| UTICA | yes | 35 | 30 | 1 | 1 | 0.14 | 13 of 74 | 6 |
+| NEWYORK | yes | 2 | 1 | 1 | 1 | 3.34 | 49 of 74 | 3 |
+| SCRANTON | yes | 2 | 1 | 1 | 1 | 1.27 | 21 of 74 | 2 |
+| UTICA | yes | 35 | 30 | 1 | 1 | 3.45 | 58 of 74 | 6 |
 
 9 of 24 steps have a matching alert: one on the step's host for one of its techniques. 9 steps use a technique that a rule covers.
 
@@ -93,9 +93,9 @@ Full timelines: [campaign_timelines.json](campaign_timelines.json).
 | 20.A | UTICA | After a reboot both persistence methods start | yes | Encoded PowerShell Command Line; PowerShell Download or Hidden Command Line; PowerShell Started Without Profile or Policy; Suspicious PowerShell Script Block; Suspicious Rundll32 Execution |
 | 20.B | UTICA, SCRANTON | Golden ticket, remote session to another computer and a new account | yes | User Account Created |
 
-## Why campaign alerts score low
+## Why the model ignores how busy a computer is
 
-Judged alerts of the development split, which the model learned from, by the number of other alerts on the same computer within ten minutes. Training recordings mostly show one technique each, so the model learned that a busy computer means false positives.
+Judged alerts of the development split, which the model learned from, by the number of other alerts on the same computer within ten minutes. Training recordings mostly show one technique each, so a busy computer looks like false positives. In an attack with many steps it means the opposite, so the model is not given this number.
 
 | Other alerts nearby | Alerts | True positives |
 |---|---|---|
