@@ -11,6 +11,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | 2026-12-18 | `evtx` parses EVTX, replacing `python-evtx` | `python-evtx` read about 137 events/s, stopped early on dirty logs and returned damaged records as valid |
 | 2026-12-18 | `PyYAML` loads Sigma rules | Sigma rules are YAML, which the standard library cannot read |
 | 2026-12-18 | `scikit-learn` trains the ranking model | Gradient boosting, calibration and group-based folds. One minor version is pinned, so that Python 3.11 and 3.12 give the same results |
+| 2026-12-19 | Summaries use a local model through Ollama, not a cloud API | Free, offline, and log data stays on the computer |
 | 2026-12-18 | Benign data comes from public datasets, not the developer's own machine | Personal logs must not be used |
 
 ## Defaults, open to change
@@ -44,11 +45,17 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | Explanations replace one feature at a time instead of using SHAP | Needs no further dependency and works for any model |
 | The model file is not committed | It is rebuilt by `make train`, and loading a model file from someone else can run code |
 | Brute force uses Sigma correlation rules | The Sigma standard replaced the older `timeframe` syntax with them |
+| `qwen3.5:4b-q4_K_M` writes the summaries | Fits into 4 GB of video memory and is Apache-2.0. On 20 `dev` incidents it passed the verifier more often than `ministral-3:3b` (20 against 17) |
+| Only a model server on this computer is accepted | Incidents hold host names, accounts and commands |
+| Ollama is called with the standard library | One HTTP request does not need a client package |
+| The language model picks actions from a fixed list | Advice written freely could repeat an order planted in a log |
+| The language model sees short evidence IDs | Real IDs hold file names, which give away the attack in the public datasets |
+| Model answers are committed and replayed by `make eval` | The results can be checked without a GPU or Ollama |
 | CI actions pinned to commit SHAs | Tags can be moved |
 
 ## Open
 
-- LLM provider, local Ollama or cloud API. Decide before M8.
+- Who reviews the summaries. So far an AI assistant has; an analyst's review would count for more.
 
 ## Corrections to the spec
 

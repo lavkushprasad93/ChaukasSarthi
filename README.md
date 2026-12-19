@@ -5,10 +5,11 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M7 (incidents). Labelled attack and benign logs are downloaded by script, parsed into one
+**Status:** M8 (summaries). Labelled attack and benign logs are downloaded by script, parsed into one
 event schema and checked against 42 Sigma rules for 23 ATT&CK techniques. A trained model ranks the
-alerts, and alerts on one computer are joined into incidents with a timeline. Summaries and the API do
-not exist yet.
+alerts, and alerts on one computer are joined into incidents with a timeline. A language model on the
+same computer summarises each incident, and a verifier checks the summary. The API and dashboard do not
+exist yet.
 
 ![ATT&CK coverage matrix](docs/coverage_matrix.svg)
 
@@ -28,6 +29,9 @@ every rule over them and writes `data/processed/alerts.jsonl`. `make train` fits
 alerts. `make coverage` redraws the matrix above.
 
 On Windows: `winget install astral-sh.uv ezwinports.make`, then open a new terminal.
+
+Summaries need [Ollama](https://ollama.com) and its model `qwen3.5:4b-q4_K_M`
+(`ollama pull qwen3.5:4b-q4_K_M`, about 3.3 GB). `make summaries` then writes new ones. Everything else works without it, and incidents get a template summary instead.
 
 ## Data sources
 
@@ -117,6 +121,7 @@ so this is an upper bound. [reports/incidents.md](reports/incidents.md) lists ev
 - [Architecture](docs/ARCHITECTURE.md)
 - [Rules catalog](docs/RULES_CATALOG.md)
 - [Evaluation protocol](docs/EVAL_PROTOCOL.md)
+- [Threat model](docs/THREAT_MODEL.md)
 
 ## License
 

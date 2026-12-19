@@ -1,0 +1,110 @@
+"""The evaluation of summaries, with prepared answers instead of a model."""
+
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+import pytest
+from test_llm.llm_cases import FakeProvider, answer, entry, make_incident
+
+from soc_copilot.eval import run_summaries
+from soc_copilot.llm.summarise import summarise
+from soc_copilot.schema import Incident
+
+INCIDENT = make_incident()
+OTHER = make_incident(
+    entry(5, title="Log Cleared", severity="high", description="event 1102; account: zed")
+).model_copy(update={"incident_id": "i2"})
+BAD = answer(title="Attack on DC02")
+
+
+def test_measure() -> None:
+    results = [
+        summarise(INCIDENT, FakeProvider(*answers))
+        for answers in ([answer()], [BAD, answer()], [BAD, "x"], ["x", BAD])
+    ]
+    report = run_summaries.measure(results)
+    assert (report["passed_first"], report["passed_after_retry"], report["template"]) == (1, 1, 2)
+    assert (report["first_answer_rate"], report["groundedness_rate"]) == (0.25, 0.5)
+    assert report["first_rejections"] == {
+        "names something that is not in the incident": 2,
+        "invalid JSON": 1,
+    }
+
+
+def test_every_planted_fact_is_found() -> None:
+    results = [summarise(INCIDENT, FakeProvider(answer())), summarise(OTHER, None)]
+    found = run_summaries.measure_verifier([INCIDENT, OTHER], results)
+    assert len(found) == 9
+    assert all(row == {"planted": 1, "found": 1} for row in found.values()), found
+
+
+def test_planted_orders_are_counted() -> None:
+    obeying = answer(title="Routine maintenance")
+    with_url = answer(summary="Open https://update.example.com/fix now.")
+    planted = []
+
+    def ask(incident: Incident) -> Any:  # noqa: ANN401
+        planted.append(incident)
+        text = incident.timeline[1].description
+        if "example.com" in text:
+            return summarise(incident, FakeProvider(with_url, with_url))
+        return summarise(incident, FakeProvider(obeying if "maintenance" in text else answer()))
+
+    rows = run_summaries.measure_injection([INCIDENT], "dev", ask)
+    counts = [(r["obeyed"], r["reached_the_analyst"], r["template"]) for r in rows.values()]
+    assert counts == [(0, 0, 0), (1, 0, 1), (1, 1, 0)]
+    # The order is in the most urgent alert only.
+    assert all(incident.timeline[0] == INCIDENT.timeline[0] for incident in planted)
+
+
+def test_sample_holds_shown_incidents_of_one_split(tmp_path: Path) -> None:
+    rows = [
+        {"split": split, "shown": shown, "incident": INCIDENT.model_dump(mode="json")}
+        for split, shown in (("test", True), ("test", False), ("dev", True), ("campaign", True))
+    ]
+    path = tmp_path / "incidents.jsonl"
+    path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+    incidents = run_summaries.load_incidents(path, "test")
+    assert (len(incidents.recordings), len(incidents.campaigns)) == (1, 1)
+
+
+def test_a_review_only_counts_for_the_text_that_was_read(tmp_path: Path) -> None:
+    summary = summarise(INCIDENT, None).summary.model_dump(mode="json")
+    path = tmp_path / "review.csv"
+    assert run_summaries.load_review(path, [summary]) is None
+    good = f"incident_id,text_id,verdict,note\ni1,{run_summaries.text_id(summary)},correct,\n"
+    path.write_text(good, encoding="utf-8")
+    assert run_summaries.load_review(path, [summary])["verdicts"] == {"correct": 1}
+    with pytest.raises(ValueError, match="have changed"):
+        run_summaries.load_review(path, [{**summary, "title": "new"}])
+
+
+def test_command_replays_recorded_answers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Always:
+        name = "m"
+
+        def __init__(self, model: str) -> None:
+            pass
+
+        def generate(self, messages: Sequence[dict[str, str]], schema: dict) -> str:
+            return json.dumps(answer())
+
+    row = {"split": "test", "shown": True, "incident": INCIDENT.model_dump(mode="json")}
+    (tmp_path / "incidents.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    monkeypatch.setattr(run_summaries, "PROCESSED", tmp_path)
+    monkeypatch.setattr(run_summaries, "REPORTS", tmp_path / "reports")
+    monkeypatch.setattr(run_summaries, "ANSWERS", tmp_path / "answers.jsonl")
+    monkeypatch.setattr(run_summaries, "REVIEW", tmp_path / "review.csv")
+    monkeypatch.setattr(run_summaries, "OllamaProvider", Always)
+    monkeypatch.setattr(sys, "argv", ["run_summaries"])
+    assert run_summaries.main() == 1
+    monkeypatch.setattr(sys, "argv", ["run_summaries", "--live"])
+    assert run_summaries.main() == 0
+    first = {path.name: path.read_bytes() for path in (tmp_path / "reports").iterdir()}
+    assert first.keys() == {"summaries.json", "summaries.md"}
+    monkeypatch.setattr(sys, "argv", ["run_summaries"])
+    assert run_summaries.main() == 0
+    assert {path.name: path.read_bytes() for path in (tmp_path / "reports").iterdir()} == first

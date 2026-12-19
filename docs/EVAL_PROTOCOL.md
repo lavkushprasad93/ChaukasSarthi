@@ -174,6 +174,31 @@ After the campaigns had been measured in M7, the comparison with other false-pos
 the table of nearby alerts were added to explain the low scores. The model was then changed in M8, so
 the campaign results of the current model are not those of an unseen attack.
 
+## Summaries
+
+A local language model writes a summary of each shown incident. `src/soc_copilot/llm/verify.py` checks
+it, the model may correct itself once, and then a template takes over. Prompt, verifier and model were
+chosen with incidents of the `dev` split. After that they were run on a fixed sample of 40 shown
+incidents of the `test` split and on the five APT29 incidents.
+
+- **Groundedness rate:** share of incidents whose summary by the language model passed the verifier. IDs,
+  times, techniques and actions can only be picked from lists, so they are rarely wrong. Most of the
+  check is about the free text.
+- **False facts:** one false fact at a time is added to each accepted answer, to see whether the
+  verifier finds it. The kinds of false fact were written by the author of the verifier, so a perfect
+  score only shows that it does what it was built for.
+- **Planted orders:** three orders to the model are placed in the logs of ten incidents. The report
+  counts how often the model obeyed and how often that got past the verifier. The verifier was improved
+  with three orders on the `dev` split, and the `test` split uses three others. One author wrote them
+  all, so a determined attacker will find more.
+- **Manual review:** 20 summaries are read next to their incidents, because the verifier cannot judge
+  wording. `data/summary_review.csv` holds the verdicts. A review counts only for the exact text that
+  was read. The reviewer was an AI assistant, so a review by an analyst is still missing.
+
+`make summaries` needs Ollama and records every answer in `data/llm_answers.jsonl`. `make eval` replays
+these answers through the current verifier, so it needs no model. If the incidents or the prompt have
+changed, it stops and asks for `make summaries`.
+
 ## Known limits
 
 - **File-level labels.** An attack file also contains normal background activity. A rule that fires

@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 to M7 are done.
+Data flow. Each stage is filled in as its milestone lands; M1 to M8 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -64,3 +64,18 @@ Use `python -m soc_copilot.eval.run_eval --dev` while developing. It never touch
 `correlate/incidents.py` turns scored alerts into `Incident` objects: one host, no gap over an hour,
 with a timeline that cites the evidence of every alert. `eval/run_incidents.py` (part of `make eval`)
 builds them for every recording, writes `data/processed/incidents.jsonl` and measures them.
+
+## Summarise
+
+`summarise(incident, provider)` in `llm/summarise.py` always returns a summary:
+
+1. `prepare` picks the most urgent alerts (at most 12), removes invisible characters and gives each
+   alert a short ID such as `E1`.
+2. `llm/provider.py` sends them to a model on this computer through Ollama. The answer has to fit a JSON
+   schema that lists the allowed IDs, times, techniques and actions.
+3. `llm/verify.py` compares every name, number, path and address in the text with the incident.
+4. A rejected answer goes back once with the reasons. After that, or without a model, the summary is a
+   template filled with the incident's own fields.
+
+`SOC_LLM=off` turns the model off, and `SOC_LLM_MODEL` picks another one. [THREAT_MODEL.md](THREAT_MODEL.md)
+covers log text that tries to steer the model.

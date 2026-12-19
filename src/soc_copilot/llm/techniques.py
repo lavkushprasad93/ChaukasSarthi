@@ -1,0 +1,27 @@
+"""Official names of the ATT&CK techniques that the rules detect (v18)."""
+
+TECHNIQUE_NAMES = {
+    "T1003.001": "LSASS Memory",
+    "T1021.002": "SMB/Windows Admin Shares",
+    "T1047": "Windows Management Instrumentation",
+    "T1053.005": "Scheduled Task",
+    "T1055": "Process Injection",
+    "T1059": "Command and Scripting Interpreter",
+    "T1059.001": "PowerShell",
+    "T1070.001": "Clear Windows Event Logs",
+    "T1098": "Account Manipulation",
+    "T1105": "Ingress Tool Transfer",
+    "T1110": "Brute Force",
+    "T1136.001": "Local Account",
+    "T1204.002": "Malicious File",
+    "T1218.005": "Mshta",
+    "T1218.010": "Regsvr32",
+    "T1218.011": "Rundll32",
+    "T1490": "Inhibit System Recovery",
+    "T1543.003": "Windows Service",
+    "T1546.015": "Component Object Model Hijacking",
+    "T1547.001": "Registry Run Keys / Startup Folder",
+    "T1562.001": "Disable or Modify Tools",
+    "T1569.002": "Service Execution",
+    "T1574.001": "DLL",
+}

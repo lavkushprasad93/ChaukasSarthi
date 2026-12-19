@@ -115,3 +115,28 @@ class Incident(_Model):
     techniques: tuple[TechniqueId, ...] = ()
     tactics: tuple[str, ...] = Field((), description="In ATT&CK order.")
     timeline: tuple[TimelineEntry, ...] = Field(min_length=1, description="In time order.")
+
+
+class SummaryEvent(_Model):
+    """One step of a summary, tied to one alert of the incident."""
+
+    time: AwareDatetime
+    evidence: str = Field(min_length=1, description="raw_ref of the event.")
+    description: str
+
+
+class IncidentSummary(_Model):
+    """A summary for an analyst. Every fact in it was checked against the incident."""
+
+    incident_id: str = Field(min_length=1)
+    source: Literal["llm", "template"]
+    title: str
+    severity: Severity
+    summary: str
+    timeline: tuple[SummaryEvent, ...] = Field(min_length=1)
+    attack_techniques: tuple[TechniqueId, ...] = ()
+    recommended_actions: tuple[str, ...] = Field(min_length=1)
+    confidence: Literal["low", "medium", "high"] | None = Field(
+        None, description="The language model's own estimate, which cannot be checked."
+    )
+    evidence: tuple[str, ...] = Field(min_length=1, description="raw_ref of each cited event.")

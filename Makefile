@@ -1,4 +1,4 @@
-.PHONY: setup samples data test lint detect coverage train eval api ui
+.PHONY: setup samples data test lint detect coverage train eval summaries api ui
 
 setup:
 	uv sync --locked
@@ -30,6 +30,11 @@ train: detect
 eval: train
 	uv run --locked python -m soc_copilot.eval.run_eval
 	uv run --locked python -m soc_copilot.eval.run_incidents
+	uv run --locked python -m soc_copilot.eval.run_summaries
+
+# Needs Ollama with the model of src/soc_copilot/llm/provider.py. `make eval` replays the answers.
+summaries:
+	uv run --locked python -m soc_copilot.eval.run_summaries --live
 
 api:
 	@uv run --locked python scripts/not_implemented.py api M9

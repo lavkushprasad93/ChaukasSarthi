@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- M8: incident summaries by a local language model, a verifier that checks them against the incident, a
+  template as fallback, `make summaries` and `reports/summaries.md`.
+- The threat model, mainly about log text that tries to steer the language model.
 - M7: incidents with a timeline, the APT29 campaign recordings, and `reports/incidents.md`.
 - M6: gradient boosting model (`make train`), explanations for single alerts, and the comparison with
   the baselines in `make eval`, including one that only knows how often each rule was right.
