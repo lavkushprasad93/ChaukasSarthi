@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 // tests/test_api/test_types.py compares the field names.
 
 export type Severity = 'informational' | 'low' | 'medium' | 'high' | 'critical'
-export type Split = 'dev' | 'test' | 'campaign'
+export type Split = 'dev' | 'test' | 'campaign' | 'lab'
 
 export interface Status {
   data: 'full' | 'campaign'

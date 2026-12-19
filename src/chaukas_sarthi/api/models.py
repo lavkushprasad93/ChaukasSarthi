@@ -6,7 +6,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 from chaukas_sarthi.schema import Incident, IncidentSummary, Severity, TechniqueId
 
-Split = Literal["dev", "test", "campaign"]
+Split = Literal["dev", "test", "campaign", "lab"]
 
 
 class _Model(BaseModel):

@@ -30,16 +30,8 @@ class Example:
 
 def load_examples(folder: Path) -> list[Example]:
     """Read data/processed. Rarity is fitted on the development split only."""
-    with (folder / "labels.csv").open(encoding="utf-8", newline="") as file:
-        labels = {row["file"]: row for row in csv.DictReader(file)}
+    labels = _labels(folder)
     events = {e.raw_ref: e for e in map(Event.model_validate_json, _lines(folder, "evidence"))}
-
-    started = []
-    for line in _lines(folder, "processes"):
-        log = json.loads(line)
-        row = labels[log["file"]]
-        if row["split"] == "dev":
-            started.append((row["group"], [(parent, name) for parent, name in log["started"]]))
 
     rows, records = [], []
     for line in _lines(folder, "alerts"):
@@ -47,7 +39,7 @@ def load_examples(folder: Path) -> list[Example]:
         row = labels[alert.evidence[0].rsplit("#", 1)[0]]
         rows.append(row)
         records.append(AlertRecord(alert, events[alert.evidence[0]], row["group"]))
-    features = build_features(records, Rarity(started))
+    features = build_features(records, load_rarity(folder))
 
     return [
         Example(
@@ -66,6 +58,23 @@ def load_examples(folder: Path) -> list[Example]:
         )
         for row, record, values in zip(rows, records, features, strict=True)
     ]
+
+
+def load_rarity(folder: Path) -> Rarity:
+    """How common programs are in the development split."""
+    labels = _labels(folder)
+    started = []
+    for line in _lines(folder, "processes"):
+        log = json.loads(line)
+        row = labels[log["file"]]
+        if row["split"] == "dev":
+            started.append((row["group"], [(parent, name) for parent, name in log["started"]]))
+    return Rarity(started)
+
+
+def _labels(folder: Path) -> dict[str, dict[str, str]]:
+    with (folder / "labels.csv").open(encoding="utf-8", newline="") as file:
+        return {row["file"]: row for row in csv.DictReader(file)}
 
 
 def _lines(folder: Path, name: str) -> list[str]:

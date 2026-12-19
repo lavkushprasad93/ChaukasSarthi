@@ -87,6 +87,11 @@ class Store:
             IncidentSummary.model_validate({k: v for k, v in row.items() if k in fields})
             for row in summaries
         ]
+        lab = reports / "lab.json"
+        from_lab = [
+            ("lab:atomic-red-team", "lab", Incident.model_validate(row))
+            for row in (_read(lab)["incidents"] if lab.exists() else ())
+        ]
         path = processed / "incidents.jsonl"
         if path.exists():
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -94,13 +99,15 @@ class Store:
                 (row["group"], row["split"], Incident.model_validate(row["incident"]))
                 for row in map(json.loads, lines)
             ]
-            return cls(found, report["threshold"], drafts, processed / "evidence.jsonl")
+            return cls(
+                [*found, *from_lab], report["threshold"], drafts, processed / "evidence.jsonl"
+            )
         campaign = [
             (group, "campaign", Incident.model_validate(row))
             for group, rows in _read(reports / "campaign_timelines.json").items()
             for row in rows
         ]
-        return cls(campaign, report["threshold"], drafts, data="campaign")
+        return cls([*campaign, *from_lab], report["threshold"], drafts, data="campaign")
 
     def is_shown(self, score: float) -> bool:
         # The threshold is the score of one alert, rounded to six places by the report.

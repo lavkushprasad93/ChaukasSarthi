@@ -78,6 +78,7 @@ const LEVELS: Severity[] = ['high', 'medium', 'low']
 const SPLITS: [Split | '', string][] = [
   ['', 'All recordings'],
   ['campaign', 'APT29 campaign'],
+  ['lab', 'Own lab'],
   ['test', 'Test recordings'],
   ['dev', 'Training recordings'],
 ]
