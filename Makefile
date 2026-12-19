@@ -24,20 +24,20 @@ coverage:
 	uv run --locked python scripts/coverage_matrix.py
 
 train: detect
-	uv run --locked python -m soc_copilot.triage.train
+	uv run --locked python -m chaukas_sarthi.triage.train
 
 eval: train
-	uv run --locked python -m soc_copilot.eval.run_eval
-	uv run --locked python -m soc_copilot.eval.run_incidents
-	uv run --locked python -m soc_copilot.eval.run_summaries
+	uv run --locked python -m chaukas_sarthi.eval.run_eval
+	uv run --locked python -m chaukas_sarthi.eval.run_incidents
+	uv run --locked python -m chaukas_sarthi.eval.run_summaries
 
-# Needs Ollama with the model of src/soc_copilot/llm/provider.py. `make eval` replays the answers.
+# Needs Ollama with the model of src/chaukas_sarthi/llm/provider.py. `make eval` replays the answers.
 summaries:
-	uv run --locked python -m soc_copilot.eval.run_summaries --live
+	uv run --locked python -m chaukas_sarthi.eval.run_summaries --live
 
 # Serves the API and the dashboard, if it is built, on http://127.0.0.1:8000.
 api:
-	uv run --locked uvicorn --factory soc_copilot.api.main:create_app --host 127.0.0.1 --port 8000
+	uv run --locked uvicorn --factory chaukas_sarthi.api.main:create_app --host 127.0.0.1 --port 8000
 
 # Installs, tests and builds the dashboard.
 ui:

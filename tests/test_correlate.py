@@ -6,11 +6,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from soc_copilot.correlate.incidents import MAX_VALUE, ScoredAlert, correlate, describe
-from soc_copilot.eval import run_incidents
-from soc_copilot.eval.dataset import Example
-from soc_copilot.eval.labels import Verdict
-from soc_copilot.schema import Alert, Event, Incident, Severity
+from chaukas_sarthi.correlate.incidents import MAX_VALUE, ScoredAlert, correlate, describe
+from chaukas_sarthi.eval import run_incidents
+from chaukas_sarthi.eval.dataset import Example
+from chaukas_sarthi.eval.labels import Verdict
+from chaukas_sarthi.schema import Alert, Event, Incident, Severity
 
 START = datetime(2024, 1, 1, tzinfo=UTC)
 

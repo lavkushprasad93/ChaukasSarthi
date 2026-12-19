@@ -1,5 +1,5 @@
 [project]
-name = "soc-copilot"
+name = "chaukas-sarthi"
 version = "0.1.0"
 description = "Offline-first SOC alert triage: Sigma-style detection, ATT&CK mapping, ML prioritisation and grounded incident summaries."
 readme = "README.md"

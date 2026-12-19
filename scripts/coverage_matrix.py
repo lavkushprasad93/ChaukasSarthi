@@ -4,7 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from soc_copilot.detect.sigma_loader import RULES_DIR, TACTICS, load_rule_file
+from chaukas_sarthi.detect.sigma_loader import RULES_DIR, TACTICS, load_rule_file
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "coverage_matrix.svg"
 

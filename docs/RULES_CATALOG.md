@@ -1,7 +1,7 @@
 # Rules catalog
 
 42 rules in 40 files cover the 15 behaviours in [SPEC.md](SPEC.md) section 7.3 and
-23 ATT&CK techniques. They live in `src/soc_copilot/rules/sigma/`. Each has tests for events it
+23 ATT&CK techniques. They live in `src/chaukas_sarthi/rules/sigma/`. Each has tests for events it
 must and must not match in `tests/test_rules/`.
 
 Ten rules are marked *broad*. They are low-severity rules that also fire on normal software, as in a

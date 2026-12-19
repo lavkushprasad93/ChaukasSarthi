@@ -7,8 +7,8 @@ from typing import Any
 import pytest
 from test_llm.llm_cases import answer, make_incident
 
-from soc_copilot.llm.summarise import prepare
-from soc_copilot.llm.verify import check_text, draft_schema, verify
+from chaukas_sarthi.llm.summarise import prepare
+from chaukas_sarthi.llm.verify import check_text, draft_schema, verify
 
 FACTS, _ = prepare(make_incident())
 

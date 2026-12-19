@@ -30,7 +30,7 @@ Two kinds of alert on attack files are not judged, because neither answer can be
   but by the person preparing the recording. M5 also reports results with these counted as false
   positives. On benign files they always count as false positives.
 
-`src/soc_copilot/eval/labels.py` implements this rule.
+`src/chaukas_sarthi/eval/labels.py` implements this rule.
 
 ## Split rule
 
@@ -81,7 +81,7 @@ The same metrics are reported for five sets of alerts:
 
 ## Features
 
-`src/soc_copilot/features/build.py` builds them. Host and user names, dates, time of day, data source
+`src/chaukas_sarthi/features/build.py` builds them. Host and user names, dates, time of day, data source
 and file names are left out, because a model could use them to recognise the recording. The spec lists
 time of day, but here it only shows when a lab was used. Program rarity is fitted on the `dev` split,
 and an alert's own group does not count towards it.
@@ -147,7 +147,7 @@ change. Neither is an unseen check of the M8 model any more.
 
 ## Incidents
 
-`src/soc_copilot/correlate/incidents.py` puts alerts of one host into the same incident while no two
+`src/chaukas_sarthi/correlate/incidents.py` puts alerts of one host into the same incident while no two
 neighbours are more than an hour apart. The incident's score is its highest alert score, and it is
 shown if that reaches the alert threshold. On the `dev` split, gaps from 10 minutes to 4 hours gave
 similar incidents (136 to 157), and combining the scores of several techniques ranked them
@@ -176,7 +176,7 @@ the campaign results of the current model are not those of an unseen attack.
 
 ## Summaries
 
-A local language model writes a summary of each shown incident. `src/soc_copilot/llm/verify.py` checks
+A local language model writes a summary of each shown incident. `src/chaukas_sarthi/llm/verify.py` checks
 it, the model may correct itself once, and then a template takes over.
 
 - **Groundedness rate:** share of incidents whose summary by the language model passed the verifier. IDs,

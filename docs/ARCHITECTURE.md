@@ -4,14 +4,14 @@ Data flow. Each stage is filled in as its milestone lands; M1 to M9 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
-| Ingest and normalise | `soc_copilot.ingest` | M1 |
-| Detection engine | `soc_copilot.detect`, `soc_copilot/rules/sigma` | M3-M4 |
-| Features | `soc_copilot.features` | M5 |
-| Evaluation harness | `soc_copilot.eval` | M5 |
-| Baselines and ML triage | `soc_copilot.triage` | M5-M6 |
-| Correlation | `soc_copilot.correlate` | M7 |
-| LLM summary and verifier | `soc_copilot.llm` | M8 |
-| API and dashboard | `soc_copilot.api`, `ui/` | M9 |
+| Ingest and normalise | `chaukas_sarthi.ingest` | M1 |
+| Detection engine | `chaukas_sarthi.detect`, `chaukas_sarthi/rules/sigma` | M3-M4 |
+| Features | `chaukas_sarthi.features` | M5 |
+| Evaluation harness | `chaukas_sarthi.eval` | M5 |
+| Baselines and ML triage | `chaukas_sarthi.triage` | M5-M6 |
+| Correlation | `chaukas_sarthi.correlate` | M7 |
+| LLM summary and verifier | `chaukas_sarthi.llm` | M8 |
+| API and dashboard | `chaukas_sarthi.api`, `ui/` | M9 |
 
 ## Ingest
 
@@ -55,7 +55,7 @@ process rule covers both Sysmon 1 and Security 4688.
 4. `eval/run_eval.py` picks thresholds on the `dev` split, measures on the `test` split and writes
    `reports/metrics.json` and `reports/evaluation.md`.
 
-Use `python -m soc_copilot.eval.run_eval --dev` while developing. It never touches the `test` split.
+Use `python -m chaukas_sarthi.eval.run_eval --dev` while developing. It never touches the `test` split.
 
 `triage/explain.py` lists the features that moved one alert's score the most.
 
@@ -77,7 +77,7 @@ builds them for every recording, writes `data/processed/incidents.jsonl` and mea
 4. A rejected answer goes back once with the reasons. After that, or without a model, the summary is a
    template filled with the incident's own fields.
 
-`SOC_LLM=off` turns the model off, and `SOC_LLM_MODEL` picks another one. [THREAT_MODEL.md](THREAT_MODEL.md)
+`CHAUKAS_LLM=off` turns the model off, and `CHAUKAS_LLM_MODEL` picks another one. [THREAT_MODEL.md](THREAT_MODEL.md)
 covers log text that tries to steer the model.
 
 ## Serve

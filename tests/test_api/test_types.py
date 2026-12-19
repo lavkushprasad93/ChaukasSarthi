@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from soc_copilot import schema
-from soc_copilot.api import models
+from chaukas_sarthi import schema
+from chaukas_sarthi.api import models
 
 TYPES = (Path(__file__).resolve().parents[2] / "ui" / "src" / "api.ts").read_text(encoding="utf-8")
 

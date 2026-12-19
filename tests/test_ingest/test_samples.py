@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from soc_copilot.ingest import ingest_file
+from chaukas_sarthi.ingest import ingest_file
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = json.loads((ROOT / "data/samples/expected_counts.json").read_text(encoding="utf-8"))

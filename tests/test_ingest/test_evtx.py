@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from soc_copilot.ingest.evtx import parse_event_xml, read_evtx
+from chaukas_sarthi.ingest.evtx import parse_event_xml, read_evtx
 
 NS = "http://schemas.microsoft.com/win/2004/08/events/event"
 

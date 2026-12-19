@@ -1,4 +1,4 @@
-# SOC Copilot
+# Chaukas Sarthi (चौकस सारथी)
 An offline-first SOC alert triage pipeline: log ingestion -> Sigma-style detection ->
 MITRE ATT&CK tagging -> ML alert prioritisation -> incident correlation -> grounded
 LLM incident summaries -> FastAPI + dashboard. Built as a portfolio project by a student

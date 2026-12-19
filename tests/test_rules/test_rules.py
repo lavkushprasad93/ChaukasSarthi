@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from test_rules.rule_cases import CASES, Case
 
-from soc_copilot.detect.engine import Detector
-from soc_copilot.detect.sigma_eval import SigmaError
-from soc_copilot.detect.sigma_loader import RULES_DIR, Rule, load_rule_file, load_rules
-from soc_copilot.ingest.normalise import normalise
-from soc_copilot.ingest.records import RawRecord
+from chaukas_sarthi.detect.engine import Detector
+from chaukas_sarthi.detect.sigma_eval import SigmaError
+from chaukas_sarthi.detect.sigma_loader import RULES_DIR, Rule, load_rule_file, load_rules
+from chaukas_sarthi.ingest.normalise import normalise
+from chaukas_sarthi.ingest.records import RawRecord
 
 # Correlation rules have their own tests in test_correlation.py.
 CORRELATIONS = {"win_security_logon_brute_force"}

@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from soc_copilot.detect.engine import Detector
-from soc_copilot.detect.sigma_loader import load_rules
-from soc_copilot.ingest import ingest_file
+from chaukas_sarthi.detect.engine import Detector
+from chaukas_sarthi.detect.sigma_loader import load_rules
+from chaukas_sarthi.ingest import ingest_file
 
 
 def wazuh(event_id: int, channel: str, **data: str) -> dict[str, Any]:

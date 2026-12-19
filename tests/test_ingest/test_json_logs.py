@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from soc_copilot.ingest import ingest_file
+from chaukas_sarthi.ingest import ingest_file
 
 SYSMON = {
     "EventID": 1,

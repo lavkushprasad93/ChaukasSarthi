@@ -2,7 +2,7 @@
 
 import pytest
 
-from soc_copilot.eval.labels import Verdict, judge
+from chaukas_sarthi.eval.labels import Verdict, judge
 
 
 @pytest.mark.parametrize(

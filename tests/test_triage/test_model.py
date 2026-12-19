@@ -9,14 +9,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from soc_copilot.eval import run_eval
-from soc_copilot.eval.dataset import Example
-from soc_copilot.eval.labels import Verdict
-from soc_copilot.features.build import AlertFeatures
-from soc_copilot.schema import Alert
-from soc_copilot.triage import train as training
-from soc_copilot.triage.explain import explain
-from soc_copilot.triage.predict import COLUMNS, TriageModel, load_model, save_model, to_matrix
+from chaukas_sarthi.eval import run_eval
+from chaukas_sarthi.eval.dataset import Example
+from chaukas_sarthi.eval.labels import Verdict
+from chaukas_sarthi.features.build import AlertFeatures
+from chaukas_sarthi.schema import Alert
+from chaukas_sarthi.triage import train as training
+from chaukas_sarthi.triage.explain import explain
+from chaukas_sarthi.triage.predict import COLUMNS, TriageModel, load_model, save_model, to_matrix
 
 
 def make_examples(split: str, seed: int) -> list[Example]:

@@ -6,9 +6,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from soc_copilot.features.build import AlertFeatures, AlertRecord, Rarity, build_features
-from soc_copilot.schema import Alert, Event, Severity
-from soc_copilot.triage.baseline import RuleHistory, heuristic_score, severity_score
+from chaukas_sarthi.features.build import AlertFeatures, AlertRecord, Rarity, build_features
+from chaukas_sarthi.schema import Alert, Event, Severity
+from chaukas_sarthi.triage.baseline import RuleHistory, heuristic_score, severity_score
 
 START = datetime(2024, 1, 1, tzinfo=UTC)
 TOOL = "C:\\Users\\a\\AppData\\Local\\Tool.exe"

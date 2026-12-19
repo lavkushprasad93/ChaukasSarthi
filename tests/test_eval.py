@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from soc_copilot.eval import run_eval
-from soc_copilot.eval.dataset import load_examples
-from soc_copilot.eval.labels import Verdict
-from soc_copilot.eval.metrics import (
+from chaukas_sarthi.eval import run_eval
+from chaukas_sarthi.eval.dataset import load_examples
+from chaukas_sarthi.eval.labels import Verdict
+from chaukas_sarthi.eval.metrics import (
     Confusion,
     average_precision,
     bootstrap_interval,
@@ -19,7 +19,7 @@ from soc_copilot.eval.metrics import (
     precision_at,
     threshold_for_recall,
 )
-from soc_copilot.schema import Alert, Event
+from chaukas_sarthi.schema import Alert, Event
 
 LABELS = [True, False, True, False]
 SCORES = [0.9, 0.8, 0.7, 0.1]

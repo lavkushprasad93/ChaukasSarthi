@@ -21,12 +21,12 @@ from functools import cache
 from pathlib import Path
 from typing import TextIO
 
-from soc_copilot.detect.engine import Detector
-from soc_copilot.detect.sigma_loader import load_rules
-from soc_copilot.eval.labels import Verdict, judge, same_technique
-from soc_copilot.features.build import program_name
-from soc_copilot.ingest import IngestError, read_events
-from soc_copilot.schema import Event
+from chaukas_sarthi.detect.engine import Detector
+from chaukas_sarthi.detect.sigma_loader import load_rules
+from chaukas_sarthi.eval.labels import Verdict, judge, same_technique
+from chaukas_sarthi.features.build import program_name
+from chaukas_sarthi.ingest import IngestError, read_events
+from chaukas_sarthi.schema import Event
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"

@@ -9,9 +9,9 @@ from typing import Any
 import pytest
 from test_llm.llm_cases import FakeProvider, answer, entry, make_incident
 
-from soc_copilot.eval import run_summaries
-from soc_copilot.llm.summarise import summarise
-from soc_copilot.schema import Incident
+from chaukas_sarthi.eval import run_summaries
+from chaukas_sarthi.llm.summarise import summarise
+from chaukas_sarthi.schema import Incident
 
 INCIDENT = make_incident()
 OTHER = make_incident(

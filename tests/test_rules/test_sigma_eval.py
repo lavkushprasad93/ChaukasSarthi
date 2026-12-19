@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from soc_copilot.detect.sigma_eval import SigmaError, compile_detection, compile_logsource
-from soc_copilot.schema import Event
+from chaukas_sarthi.detect.sigma_eval import SigmaError, compile_detection, compile_logsource
+from chaukas_sarthi.schema import Event
 
 SYSMON = "Microsoft-Windows-Sysmon/Operational"
 

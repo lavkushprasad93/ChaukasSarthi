@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from soc_copilot.ingest import ingest_file
+from chaukas_sarthi.ingest import ingest_file
 
 EVENT = (
     "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System>"

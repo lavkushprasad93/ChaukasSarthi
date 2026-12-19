@@ -1,4 +1,7 @@
-# SOC Copilot
+# Chaukas Sarthi (चौकस सारथी)
+
+*Chaukas* (चौकस) is Hindi for watchful, and a *sarthi* (सारथी) is the charioteer who guides the way: an
+alert companion for the analyst.
 
 An offline-first pipeline that triages Windows security alerts. It detects attack behaviour in
 recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts with a trained

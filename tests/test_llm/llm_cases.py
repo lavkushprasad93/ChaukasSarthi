@@ -5,8 +5,8 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from soc_copilot.llm.provider import ProviderError
-from soc_copilot.schema import Incident, TimelineEntry
+from chaukas_sarthi.llm.provider import ProviderError
+from chaukas_sarthi.schema import Incident, TimelineEntry
 
 START = datetime(2024, 5, 1, 10, 0, 0, tzinfo=UTC)
 

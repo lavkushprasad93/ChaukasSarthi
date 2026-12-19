@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from soc_copilot.ingest.normalise import normalise
-from soc_copilot.ingest.records import RawRecord
+from chaukas_sarthi.ingest.normalise import normalise
+from chaukas_sarthi.ingest.records import RawRecord
 
 CASES: dict[str, tuple[int, dict[str, str], dict[str, Any]]] = {
     "sysmon process access": (

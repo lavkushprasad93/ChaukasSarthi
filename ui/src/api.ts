@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// The same shapes as src/soc_copilot/api/models.py and schema.py.
+// The same shapes as src/chaukas_sarthi/api/models.py and schema.py.
 // tests/test_api/test_types.py compares the field names.
 
 export type Severity = 'informational' | 'low' | 'medium' | 'high' | 'critical'

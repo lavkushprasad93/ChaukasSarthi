@@ -4,11 +4,11 @@ import json
 
 from test_llm.llm_cases import FakeProvider, answer, entry, make_incident
 
-from soc_copilot.detect.sigma_loader import load_rules
-from soc_copilot.llm.actions import ACTIONS
-from soc_copilot.llm.summarise import MAX_ALERTS, clean, first_messages, prepare, summarise
-from soc_copilot.llm.techniques import TECHNIQUE_NAMES
-from soc_copilot.llm.verify import check_text
+from chaukas_sarthi.detect.sigma_loader import load_rules
+from chaukas_sarthi.llm.actions import ACTIONS
+from chaukas_sarthi.llm.summarise import MAX_ALERTS, clean, first_messages, prepare, summarise
+from chaukas_sarthi.llm.techniques import TECHNIQUE_NAMES
+from chaukas_sarthi.llm.verify import check_text
 
 INCIDENT = make_incident()
 BAD = answer(title="Attack on DC02")

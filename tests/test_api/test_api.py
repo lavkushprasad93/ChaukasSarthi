@@ -7,11 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 from test_llm.llm_cases import answer, entry, make_incident
 
-from soc_copilot.api.main import create_app
-from soc_copilot.api.store import DataMissing, Store
-from soc_copilot.llm.provider import Message, ProviderError
-from soc_copilot.llm.summarise import summarise
-from soc_copilot.schema import Incident, IncidentSummary
+from chaukas_sarthi.api.main import create_app
+from chaukas_sarthi.api.store import DataMissing, Store
+from chaukas_sarthi.llm.provider import Message, ProviderError
+from chaukas_sarthi.llm.summarise import summarise
+from chaukas_sarthi.schema import Incident, IncidentSummary
 
 ROOT = Path(__file__).resolve().parents[2]
 EVENT = {
@@ -195,7 +195,7 @@ def test_a_draft_is_written_and_kept() -> None:
 @pytest.mark.parametrize(
     ("model", "status", "text"),
     [
-        (None, 503, "SOC_LLM=off"),
+        (None, 503, "CHAUKAS_LLM=off"),
         (FakeModel(None), 503, "connection refused"),
         (FakeModel(answer(title="Mallory stole the keys of EVIL99")), 422, "did not match"),
     ],

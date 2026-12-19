@@ -2,11 +2,11 @@
 
 from datetime import UTC, datetime, timedelta
 
-from soc_copilot.detect.engine import Detector
-from soc_copilot.detect.sigma_loader import RULES_DIR, load_rule_file
-from soc_copilot.ingest.normalise import normalise
-from soc_copilot.ingest.records import RawRecord
-from soc_copilot.schema import Event
+from chaukas_sarthi.detect.engine import Detector
+from chaukas_sarthi.detect.sigma_loader import RULES_DIR, load_rule_file
+from chaukas_sarthi.ingest.normalise import normalise
+from chaukas_sarthi.ingest.records import RawRecord
+from chaukas_sarthi.schema import Event
 
 START = datetime(2024, 1, 1, tzinfo=UTC)
 DETECTOR = Detector(load_rule_file(RULES_DIR / "proc_creation_user_folder.yml"))

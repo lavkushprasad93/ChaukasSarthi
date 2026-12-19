@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from soc_copilot.detect.engine import Detector
-from soc_copilot.detect.sigma_eval import SigmaError
-from soc_copilot.detect.sigma_loader import RULES_DIR, load_rule_file
-from soc_copilot.ingest.normalise import normalise
-from soc_copilot.ingest.records import RawRecord
-from soc_copilot.schema import Alert, Event
+from chaukas_sarthi.detect.engine import Detector
+from chaukas_sarthi.detect.sigma_eval import SigmaError
+from chaukas_sarthi.detect.sigma_loader import RULES_DIR, load_rule_file
+from chaukas_sarthi.ingest.normalise import normalise
+from chaukas_sarthi.ingest.records import RawRecord
+from chaukas_sarthi.schema import Alert, Event
 
 RULE_FILE = RULES_DIR / "win_security_logon_brute_force.yml"
 BURST = "Burst of Failed Logons"

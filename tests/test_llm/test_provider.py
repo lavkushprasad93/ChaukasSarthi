@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from test_llm.llm_cases import FakeProvider
 
-from soc_copilot.llm.provider import (
+from chaukas_sarthi.llm.provider import (
     OllamaProvider,
     ProviderError,
     RecordedProvider,
@@ -77,10 +77,10 @@ def test_log_data_may_not_leave_the_computer(url: str) -> None:
 
 
 def test_settings() -> None:
-    assert provider_from_environment({"SOC_LLM": "off"}) is None
-    assert provider_from_environment({"SOC_LLM_MODEL": "m"}).name == "m"
-    with pytest.raises(ValueError, match="SOC_LLM must be"):
-        provider_from_environment({"SOC_LLM": "cloud"})
+    assert provider_from_environment({"CHAUKAS_LLM": "off"}) is None
+    assert provider_from_environment({"CHAUKAS_LLM_MODEL": "m"}).name == "m"
+    with pytest.raises(ValueError, match="CHAUKAS_LLM must be"):
+        provider_from_environment({"CHAUKAS_LLM": "cloud"})
 
 
 def test_recorded_answers(tmp_path: Path) -> None:

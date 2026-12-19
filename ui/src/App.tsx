@@ -26,7 +26,12 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex flex-wrap items-baseline gap-x-8 gap-y-1 bg-band px-4 py-3 text-white lg:px-6">
-        <p className="font-sign text-xl font-semibold">SOC Copilot</p>
+        <p className="text-xl font-semibold">
+          <span className="font-sign">Chaukas Sarthi</span>{' '}
+          <span lang="hi" className="ml-1 text-base font-normal text-white/75">
+            चौकस सारथी
+          </span>
+        </p>
         <nav className="flex gap-5">
           {PAGES.map(([page, name]) => (
             <a

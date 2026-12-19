@@ -4,9 +4,9 @@ import json
 
 from test_ingest.test_samples import OTRF_JSON, ROOT, sample
 
-from soc_copilot.detect.engine import Detector
-from soc_copilot.detect.sigma_loader import load_rules
-from soc_copilot.ingest import ingest_file
+from chaukas_sarthi.detect.engine import Detector
+from chaukas_sarthi.detect.sigma_loader import load_rules
+from chaukas_sarthi.ingest import ingest_file
 
 GOLDEN = ROOT / "tests" / "golden" / "otrf_lsass_comsvcs_alerts.json"
 

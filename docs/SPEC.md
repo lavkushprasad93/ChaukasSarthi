@@ -1,4 +1,4 @@
-# SOC Copilot: Project Spec and Claude Code Handoff
+# Chaukas Sarthi: Project Spec and Claude Code Handoff
 
 > Put this file in the repo root. Copy section 0 into `CLAUDE.md`. Then give Claude Code the kickoff prompt from section 13.
 
@@ -7,7 +7,7 @@
 ## 0. CLAUDE.md block (copy this into the repo as CLAUDE.md)
 
 ```
-# SOC Copilot
+# Chaukas Sarthi
 An offline-first SOC alert triage pipeline: log ingestion -> Sigma-style detection ->
 MITRE ATT&CK tagging -> ML alert prioritisation -> incident correlation -> grounded
 LLM incident summaries -> FastAPI + dashboard. Built as a portfolio project by a student
@@ -93,12 +93,12 @@ Claude Code must check current package versions and that tools actually install 
 ## 5. Repository layout
 
 ```
-soc-copilot/
+chaukas-sarthi/
   CLAUDE.md  README.md  CHANGELOG.md  Makefile  pyproject.toml  .gitignore
   docs/ SPEC.md  DECISIONS.md  ARCHITECTURE.md  RULES_CATALOG.md  EVAL_PROTOCOL.md  THREAT_MODEL.md
   data/ raw/ (gitignored)  processed/ (gitignored)  samples/ (tiny, committed)
   scripts/ download_datasets.py  build_labels.py
-  src/soc_copilot/
+  src/chaukas_sarthi/
     schema.py            # Event, Alert, Incident pydantic models
     ingest/ evtx.py json_logs.py normalise.py
     detect/ sigma_loader.py sigma_eval.py engine.py
@@ -223,7 +223,7 @@ Document every rule in `docs/RULES_CATALOG.md` with logic, ATT&CK link, expected
 ## 13. Kickoff prompt for Claude Code (paste this first)
 
 ```
-Read CLAUDE.md and docs/SPEC.md fully. We are building SOC Copilot milestone by milestone.
+Read CLAUDE.md and docs/SPEC.md fully. We are building Chaukas Sarthi milestone by milestone.
 Start with M0 only: scaffold the repo exactly as in section 5, create pyproject.toml (Python 3.11+,
 pydantic v2, pytest, ruff), a Makefile with the targets listed in CLAUDE.md, a GitHub Actions workflow
 for lint+tests, and placeholder docs. Do not implement features yet. When done, show me the tree,
