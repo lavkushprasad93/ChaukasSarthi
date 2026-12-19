@@ -97,10 +97,16 @@ each other than a short one.
   was seen and stay fixed.
 - **Rule history:** how often the rule was right on the `dev` split. For `dev` alerts, their own group
   is left out. It shows how much of the model's result needs nothing but the rule's name.
+- **Severity, then rule history:** severity, with alerts of one severity in the order of the rule's
+  history. Added together with the M8 model, which is built the same way.
 
 ## Model
 
-`make train` fits a gradient boosting classifier on the judged alerts of the `dev` split.
+`make train` fits a gradient boosting classifier on the judged alerts of the `dev` split. An alert's
+score is its severity (0 to 4) plus the model's probability. Severity therefore always comes first, and
+the model orders the alerts of one severity.
+
+The model does not get the features about nearby alerts. See "Change in M8" below.
 
 - **Settings:** nine combinations of tree size and leaf size are compared by PR-AUC on held-out
   groups: five folds, repeated five times. A group is never divided between fitting and checking.
@@ -116,13 +122,28 @@ The model beats the severity baseline only if the 95% interval of its PR-AUC gai
 all judged alerts of the `test` split, lies above zero. This was written down before the model was
 measured there. The baselines had been measured on the `test` split in M5, so that part was known.
 
-The rule history baseline and the view with attack logs only were added after the model had been
-measured on the `test` split. The model's design was not changed after that measurement.
+The rule history baseline and the view with attack logs only were added after the M6 model had been
+measured on the `test` split.
 
 In M7 a time-zone error was fixed in the JSON reader. It had put Security events of many OTRF logs
 hours away from the Sysmon events of the same attack, which changed how repeats were merged and which
 alerts counted as nearby. The model was trained again with the same method and all results were
 replaced. The conclusions stayed the same.
+
+### Change in M8
+
+The APT29 campaigns showed that the M6 model ranked a busy computer low, which is wrong for an attack
+with many steps. The design was changed using the `dev` split only:
+
+- The features about nearby alerts were removed. Forcing them to raise the score instead gave no
+  better result.
+- Without them, no boosting model beat severity alone, so severity now comes first. About 25 variants
+  were compared. The rule for adopting one was set before the second half of them was run: a better
+  average PR-AUC than severity on held-out groups, and a better one in at least four of five repeats.
+- `reports/training.json` holds the numbers of the old and the new design.
+
+The `test` split had already been used for the M6 model, and the campaigns are the reason for the
+change. Neither is an unseen check of the M8 model any more.
 
 ## Incidents
 
@@ -149,9 +170,9 @@ times, so an alert can match a step it did not come from, and the count is an up
 Each campaign recording lasts about 40 minutes. They show whether an incident tells the story of an
 attack, but not whether a one-hour gap separates attacks that are days apart.
 
-After the campaigns had been measured, the comparison with other false-positive incidents, the table of
-nearby alerts and the model without nearby-alert features (`reports/training.json`) were added to
-explain the low scores. Rules, model and grouping were not changed.
+After the campaigns had been measured in M7, the comparison with other false-positive incidents and
+the table of nearby alerts were added to explain the low scores. The model was then changed in M8, so
+the campaign results of the current model are not those of an unseen attack.
 
 ## Known limits
 
@@ -170,7 +191,7 @@ explain the low scores. Rules, model and grouping were not changed.
   They are listed in `data/manifest_excluded.csv`. All but four are Empire datasets, so
   encoded-PowerShell attacks are under-represented.
 - **One technique per recording.** Judging an alert by the file's technique makes most alerts of a busy
-  recording false positives. The model's features about nearby alerts learn this, and it is wrong for
-  attacks with many steps. The APT29 campaigns show the effect.
+  recording false positives. A model that sees how busy a computer is learns this, and it is wrong for
+  attacks with many steps. The APT29 campaigns showed the effect.
 - **Simulated data.** All attacks ran in labs, and the benign logs are clean machines with light use.
   False-positive rates in a real network will be higher.

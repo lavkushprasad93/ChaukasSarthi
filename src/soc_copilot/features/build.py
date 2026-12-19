@@ -47,7 +47,6 @@ class AlertFeatures:
     repeats: int
     # Other alerts on the same computer within NEARBY.
     alerts_nearby: int
-    rules_nearby: int
     tactics_nearby: int
     # Other alerts of the same rule on the same computer within SAME_RULE.
     same_rule_nearby: int
@@ -117,7 +116,6 @@ def _features(
         command_entropy=_entropy(command) if command else None,
         repeats=len(alert.evidence),
         alerts_nearby=len(nearby),
-        rules_nearby=len({other.rule_id for other in nearby} - {alert.rule_id}),
         tactics_nearby=len({t for other in nearby for t in other.tactics} - set(alert.tactics)),
         same_rule_nearby=sum(
             gap <= SAME_RULE and other.rule_id == alert.rule_id for gap, other in others

@@ -20,14 +20,14 @@ from soc_copilot.triage.predict import COLUMNS, TriageModel, load_model, save_mo
 
 
 def make_examples(split: str, seed: int) -> list[Example]:
-    """Rule r1 near other alerts is an attack. Everything else is noise."""
+    """Rule r1 with a long command is an attack. Everything else is noise."""
     generator = random.Random(seed)  # noqa: S311 - test data
     examples = []
     for group in range(20):
         for number in range(8):
             rule = generator.choice(["r1", "r2", "r3"])
-            nearby = generator.randrange(6)
-            attack = rule == "r1" and nearby >= 2
+            length = generator.randrange(6)
+            attack = rule == "r1" and length >= 2
             name = f"{split}-{group}-{number}"
             alert = Alert(
                 alert_id=name,
@@ -47,11 +47,10 @@ def make_examples(split: str, seed: int) -> list[Example]:
                 parent_child_share=generator.choice([None, generator.random()]),
                 program_folder="windows",
                 user_type="person",
-                command_length=generator.randrange(200),
+                command_length=length,
                 command_entropy=generator.choice([None, generator.random()]),
                 repeats=1,
-                alerts_nearby=nearby,
-                rules_nearby=0,
+                alerts_nearby=0,
                 tactics_nearby=0,
                 same_rule_nearby=0,
             )
@@ -85,18 +84,32 @@ def test_matrix_keeps_categories_and_marks_missing_numbers() -> None:
 def test_model_learns_the_pattern(trained: tuple[TriageModel, dict]) -> None:
     model, report = trained
     scores = model.score([e.features for e in TEST])
-    assert all(0 <= score <= 1 for score in scores)
+    # Severity 2, plus a probability.
+    assert all(2 <= score <= 3 for score in scores)
     attacks = [s for s, e in zip(scores, TEST, strict=True) if run_eval.is_positive(e)]
     noise = [s for s, e in zip(scores, TEST, strict=True) if not run_eval.is_positive(e)]
-    assert np.mean(attacks) > 0.7
-    assert np.mean(noise) < 0.2
-    assert set(list(report["importance"])[:2]) == {"rule", "alerts_nearby"}
+    assert np.mean(attacks) > 2.7
+    assert np.mean(noise) < 2.2
+    assert set(list(report["importance"])[:2]) == {"rule", "command_length"}
     assert model.score([]) == []
 
 
 def test_a_rule_never_seen_in_training_can_be_scored(trained: tuple[TriageModel, dict]) -> None:
     (score,) = trained[0].score([replace(DEV[0].features, rule="new", tactic="new")])
-    assert 0 <= score <= 1
+    assert 2 <= score <= 3
+
+
+def test_severity_comes_first(trained: tuple[TriageModel, dict]) -> None:
+    model = trained[0]
+    features = [e.features for e in TEST]
+    lower = model.score([replace(f, severity=1) for f in features])
+    higher = model.score([replace(f, severity=3) for f in features])
+    assert max(lower) < min(higher)
+
+
+def test_a_busy_computer_does_not_change_the_score(trained: tuple[TriageModel, dict]) -> None:
+    busy = replace(DEV[0].features, alerts_nearby=50, tactics_nearby=9, same_rule_nearby=40)
+    assert trained[0].score([busy]) == trained[0].score([DEV[0].features])
 
 
 def test_only_judged_dev_alerts_are_used(trained: tuple[TriageModel, dict]) -> None:
@@ -168,7 +181,7 @@ def test_evaluation_uses_held_out_scores_for_training_alerts(
     trained: tuple[TriageModel, dict],
 ) -> None:
     model = trained[0]
-    scores = run_eval.build_rankings([*DEV, *TEST], model)["Model"]
+    scores = run_eval.build_rankings([*DEV, *TEST], model)[run_eval.MODEL]
     assert {i: scores[i] for i in model.held_out_scores} == model.held_out_scores
     assert [scores[e.alert.alert_id] for e in TEST] == model.score([e.features for e in TEST])
 
@@ -186,8 +199,8 @@ def test_evaluation_refuses_a_model_that_saw_test_groups(
 def test_report_with_a_model(trained: tuple[TriageModel, dict]) -> None:
     report = run_eval.build_report([*DEV, *TEST], final=True, model=trained[0])
     main = report["views"]["main"]["rankings"]
-    assert main["Model"]["pr_auc"] > main["Severity"]["pr_auc"]
-    assert main["Model"]["pr_auc_gain_over_severity_95ci"][0] > 0
+    assert main[run_eval.MODEL]["pr_auc"] > main["Severity"]["pr_auc"]
+    assert main[run_eval.MODEL]["pr_auc_gain_over_severity_95ci"][0] > 0
     assert main["Severity"]["pr_auc_gain_over_severity"] == 0
     calibration = report["calibration"]
     assert sum(b["alerts"] for b in calibration["bins"]) == len(TEST)

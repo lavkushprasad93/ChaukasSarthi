@@ -9,7 +9,7 @@ from soc_copilot.triage.predict import COLUMNS, TriageModel, to_matrix
 
 
 class Reason(NamedTuple):
-    """One feature, its value, and how much it moved the probability."""
+    """One feature, its value, and how much it moved the score."""
 
     feature: str
     value: str | float | None
@@ -19,7 +19,7 @@ class Reason(NamedTuple):
 def explain(model: TriageModel, features: AlertFeatures, top: int = 3) -> list[Reason]:
     """The features with the largest effect on one alert, largest first.
 
-    The effect of a feature is how much the probability falls when a typical value replaces its own.
+    The effect of a feature is how much the score falls when a typical value replaces its own.
     Effects are measured one at a time, so they do not add up to the score.
     """
     row = to_matrix([features])

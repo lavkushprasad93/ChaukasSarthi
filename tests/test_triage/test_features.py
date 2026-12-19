@@ -100,7 +100,7 @@ def test_context_counts_only_the_same_computer_and_time() -> None:
         record("h", 1, host="OTHER", rule="r4"),
         record("i", 1, group="other", rule="r4"),
     )
-    assert (result.alerts_nearby, result.rules_nearby, result.tactics_nearby) == (3, 1, 2)
+    assert (result.alerts_nearby, result.tactics_nearby) == (3, 2)
     assert result.same_rule_nearby == 2
 
 
@@ -122,6 +122,16 @@ def test_features_do_not_reveal_the_recording() -> None:
 
 
 BASE = features(record("a"))
+
+
+def test_rule_history_orders_alerts_of_one_severity() -> None:
+    history = RuleHistory([("good", "g1", True), ("bad", "g1", False)])
+
+    def score(**change: object) -> float:
+        return history.severity_first(replace(BASE, **change), "g2")
+
+    assert score(rule="good") > score(rule="bad")
+    assert score(rule="bad", severity=4) > score(rule="good", severity=3)
 
 
 def test_severity_baseline_uses_nothing_else() -> None:

@@ -24,6 +24,8 @@ from soc_copilot.eval.metrics import (
     threshold_for_recall,
 )
 from soc_copilot.eval.run_eval import (
+    LOOKUP,
+    MODEL,
     PROCESSED,
     REPORTS,
     ROOT,
@@ -40,7 +42,7 @@ from soc_copilot.schema import Incident
 from soc_copilot.triage.predict import load_model
 
 STEPS = ROOT / "data" / "campaign_steps.csv"
-RANKINGS = ("Severity", "Rule history", "Model")
+RANKINGS = ("Severity", LOOKUP, MODEL)
 
 
 class Case(NamedTuple):
@@ -302,11 +304,12 @@ def render(report: dict[str, Any]) -> str:
     if neighbours := report.get("development_alerts_by_neighbours"):
         lines += [
             "",
-            "## Why campaign alerts score low",
+            "## Why the model ignores how busy a computer is",
             "",
             "Judged alerts of the development split, which the model learned from, by the number of"
             " other alerts on the same computer within ten minutes. Training recordings mostly show"
-            " one technique each, so the model learned that a busy computer means false positives.",
+            " one technique each, so a busy computer looks like false positives. In an attack with"
+            " many steps it means the opposite, so the model is not given this number.",
             "",
         ]
         lines += _table(
@@ -332,11 +335,11 @@ def main() -> int:
         examples = [e for e in examples if e.split == "dev"]
     rankings = build_rankings(examples, model)
     thresholds = thresholds_from_dev(examples, rankings)
-    cases = build_cases(examples, rankings["Model"])
+    cases = build_cases(examples, rankings[MODEL])
     split = "dev" if dev_only else "test"
     report: dict[str, Any] = {
         "measured_on": split,
-        "threshold": _round(thresholds["Model"]),
+        "threshold": _round(thresholds[MODEL]),
         "recordings": measure([c for c in cases if c.split == split], rankings, thresholds),
     }
     if dev_only:
@@ -356,7 +359,7 @@ def main() -> int:
     campaigns = {group: [case for case in cases if case.group == group] for group in sorted(steps)}
     report["campaigns"] = {
         group: measure_campaign(
-            found, steps[group], thresholds["Model"], covered, computers, false_positives
+            found, steps[group], thresholds[MODEL], covered, computers, false_positives
         )
         for group, found in campaigns.items()
     }
@@ -369,7 +372,7 @@ def main() -> int:
             {
                 "group": case.group,
                 "split": case.split,
-                "shown": case.incident.score >= thresholds["Model"],
+                "shown": case.incident.score >= thresholds[MODEL],
                 "incident": case.incident.model_dump(mode="json"),
             }
         )

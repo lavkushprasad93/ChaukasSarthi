@@ -35,6 +35,8 @@ REPORTS = ROOT / "reports"
 TARGET_RECALL = 0.95
 OPERATING_POINTS = (0.8, 0.9, 0.95)
 TOP_K = (10, 25, 50)
+LOOKUP = "Severity, then rule history"
+MODEL = "Severity, then model"
 
 # Ranking name -> score of every alert, by alert ID.
 Rankings = dict[str, dict[str, float]]
@@ -91,10 +93,13 @@ def build_rankings(examples: Sequence[Example], model: TriageModel | None) -> Ra
     rankings["Rule history"] = {
         e.alert.alert_id: history.score(e.features.rule, e.group) for e in examples
     }
+    rankings[LOOKUP] = {
+        e.alert.alert_id: history.severity_first(e.features, e.group) for e in examples
+    }
     if model:
         _check_model(examples, model)
-        rankings["Model"] = dict(zip(ids, model.score(features), strict=True))
-        rankings["Model"] |= model.held_out_scores
+        rankings[MODEL] = dict(zip(ids, model.score(features), strict=True))
+        rankings[MODEL] |= model.held_out_scores
     return rankings
 
 
@@ -136,7 +141,7 @@ def evaluate(
         return _round(gain(list(range(len(test))))), [_round(low), _round(high)]
 
     over_severity = gain_over("Severity")
-    over_history = gain_over("Rule history")
+    over_lookup = gain_over(LOOKUP)
 
     attacks = {e.group for e in test if is_positive(e)}
     kept = {e.group for e, s in zip(test, scores, strict=True) if is_positive(e) and s >= threshold}
@@ -145,8 +150,8 @@ def evaluate(
         "pr_auc_95ci": interval(average_precision),
         "pr_auc_gain_over_severity": over_severity[0],
         "pr_auc_gain_over_severity_95ci": over_severity[1],
-        "pr_auc_gain_over_rule_history": over_history[0],
-        "pr_auc_gain_over_rule_history_95ci": over_history[1],
+        "pr_auc_gain_over_lookup": over_lookup[0],
+        "pr_auc_gain_over_lookup_95ci": over_lookup[1],
         "threshold": _round(threshold),
         **_at_threshold(confusion(labels, scores, threshold)),
         "recall_95ci": interval(lambda y, s: confusion(y, s, threshold).recall),
@@ -213,9 +218,12 @@ def _breakdown(
 
 
 def _calibration(examples: Sequence[Example], scores: dict[str, float]) -> dict[str, Any]:
-    """Whether the model's probabilities match how often it is right."""
+    """Whether the model's probabilities match how often it is right.
+
+    `scores` hold severity plus probability.
+    """
     labels = [is_positive(e) for e in examples]
-    values = [scores[e.alert.alert_id] for e in examples]
+    values = [scores[e.alert.alert_id] - severity_score(e.features) for e in examples]
     share = sum(labels) / len(labels)
     bins = []
     for low in (0.0, 0.2, 0.4, 0.6, 0.8):
@@ -276,7 +284,7 @@ def build_report(
             )
             report["by_source"] = _breakdown(measured, rankings, thresholds, lambda e: e.source)
             if model:
-                report["calibration"] = _calibration(measured, rankings["Model"])
+                report["calibration"] = _calibration(measured, rankings[MODEL])
     return report
 
 
@@ -313,7 +321,8 @@ def render(report: dict[str, Any]) -> str:
         "",
         f"The threshold of each ranking keeps {report['target_recall']:.0%} of the true positives"
         f" on the development split. All numbers below are measured on the **{split}** split."
-        " Brackets hold 95% intervals from drawing whole log groups again.",
+        " Brackets hold 95% intervals from drawing whole log groups again. The lookup table is"
+        f' the ranking "{LOOKUP}".',
         "",
         "## Alerts",
         "",
@@ -333,7 +342,7 @@ def render(report: dict[str, Any]) -> str:
         ]
         lines += _table(
             [
-                *("Ranking", "PR-AUC", "Gain over severity", "Gain over rule history"),
+                *("Ranking", "PR-AUC", "Gain over severity", "Gain over lookup table"),
                 *("Recall", "Volume reduction", "Precision", "F1", "FP rate"),
                 *("Attack groups kept", *(f"Precision at {k}" for k in TOP_K)),
             ],
@@ -342,7 +351,7 @@ def render(report: dict[str, Any]) -> str:
                     name,
                     _with_interval(r, "pr_auc", "{:.3f}"),
                     _with_interval(r, "pr_auc_gain_over_severity", "{:+.3f}"),
-                    _with_interval(r, "pr_auc_gain_over_rule_history", "{:+.3f}"),
+                    _with_interval(r, "pr_auc_gain_over_lookup", "{:+.3f}"),
                     _with_interval(r, "recall", "{:.0%}"),
                     _with_interval(r, "volume_reduction", "{:.0%}"),
                     _format(r["precision"], "{:.0%}"),
@@ -396,7 +405,7 @@ def render(report: dict[str, Any]) -> str:
             "",
         ]
         lines += _table(
-            ["Model score", "Alerts", "Mean score", "Actual true positives"],
+            ["Probability", "Alerts", "Mean probability", "Actual true positives"],
             [
                 [
                     f"{b['from']:.0%} to {b['to']:.0%}",

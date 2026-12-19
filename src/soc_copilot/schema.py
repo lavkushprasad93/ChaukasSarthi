@@ -94,7 +94,9 @@ class TimelineEntry(_Model):
     severity: Severity
     techniques: tuple[TechniqueId, ...] = ()
     tactics: tuple[str, ...] = ()
-    score: float = Field(description="Estimated probability that the alert shows an attack.")
+    score: float = Field(
+        description="Severity (0 to 4) plus the model's estimated probability of an attack."
+    )
     user: str | None = None
     description: str = Field(description="What the first evidence event recorded.")
     evidence: tuple[str, ...] = Field(min_length=1, description="raw_ref of each matching event.")

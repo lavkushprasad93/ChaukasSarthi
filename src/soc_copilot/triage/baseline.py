@@ -46,3 +46,7 @@ class RuleHistory:
         """
         hits = [hit for r, g, hit in self._history if r == rule and g != group]
         return (sum(hits) + self._average) / (len(hits) + 1)
+
+    def severity_first(self, features: AlertFeatures, group: str) -> float:
+        """Baseline D: severity, with alerts of one severity in the order of the rule's history."""
+        return severity_score(features) + self.score(features.rule, group)
