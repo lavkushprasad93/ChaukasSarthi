@@ -13,7 +13,6 @@ lint:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 
-# Replaced by real commands as each milestone lands.
 data:
 	uv run --locked python scripts/download_datasets.py
 	uv run --locked python scripts/build_labels.py
@@ -36,8 +35,12 @@ eval: train
 summaries:
 	uv run --locked python -m soc_copilot.eval.run_summaries --live
 
+# Serves the API and the dashboard, if it is built, on http://127.0.0.1:8000.
 api:
-	@uv run --locked python scripts/not_implemented.py api M9
+	uv run --locked uvicorn --factory soc_copilot.api.main:create_app --host 127.0.0.1 --port 8000
 
+# Installs, tests and builds the dashboard.
 ui:
-	@uv run --locked python scripts/not_implemented.py ui M9
+	npm --prefix ui ci
+	npm --prefix ui test
+	npm --prefix ui run build

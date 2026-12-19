@@ -5,11 +5,12 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M8 (summaries). Labelled attack and benign logs are downloaded by script, parsed into one
+**Status:** M9 (dashboard). Labelled attack and benign logs are downloaded by script, parsed into one
 event schema and checked against 42 Sigma rules for 23 ATT&CK techniques. A trained model ranks the
 alerts, and alerts on one computer are joined into incidents with a timeline. A language model on the
-same computer summarises each incident, and a verifier checks the summary. The API and dashboard do not
-exist yet.
+same computer summarises each incident, and a verifier checks the summary. A dashboard shows the result.
+
+![Dashboard with an incident of the APT29 recordings](docs/dashboard.png)
 
 ![ATT&CK coverage matrix](docs/coverage_matrix.svg)
 
@@ -28,10 +29,30 @@ make test
 every rule over them and writes `data/processed/alerts.jsonl`. `make train` fits the model on those
 alerts. `make coverage` redraws the matrix above.
 
-On Windows: `winget install astral-sh.uv ezwinports.make`, then open a new terminal.
+On Windows: `winget install astral-sh.uv ezwinports.make OpenJS.NodeJS.LTS`, then open a new terminal.
 
 Summaries need [Ollama](https://ollama.com) and its model `qwen3.5:4b-q4_K_M`
 (`ollama pull qwen3.5:4b-q4_K_M`, about 3.3 GB). `make summaries` then writes new ones. Everything else works without it, and incidents get a template summary instead.
+
+## Dashboard
+
+```
+make ui    # builds the dashboard, needs Node.js 22.18 or newer
+make api   # then open http://127.0.0.1:8000
+```
+
+This works right after `make setup`: without the datasets it shows the five APT29 incidents that are
+part of this repository. After `make data` and `make eval` it shows every recording and the log records
+behind each alert.
+
+- **Incidents:** the queue, most urgent first. Each incident has a chart of its alerts by ATT&CK tactic
+  and time, a summary and a timeline. If it has several alerts, the language model's text is only shown
+  as a draft below a summary made from the alerts, because such texts are
+  [often wrong](#summaries). With Ollama running, new drafts can be written from the page.
+- **Alerts:** every alert, with search and filters. Low-ranked alerts are hidden until asked for.
+- **ATT&CK coverage:** a heatmap of the rules and alerts for each technique.
+
+The server only answers this computer and has no login, so do not put it on a network.
 
 ## Data sources
 

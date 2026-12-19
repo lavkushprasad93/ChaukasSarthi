@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- M9: an API (`make api`) and a dashboard (`make ui`) with the incident queue, a chart of each incident by
+  tactic and time, the alert list and an ATT&CK heatmap.
 - M8: incident summaries by a local language model, a verifier that checks them against the incident, a
   template as fallback, `make summaries` and `reports/summaries.md`.
 - The threat model, mainly about log text that tries to steer the language model.

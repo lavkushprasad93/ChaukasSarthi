@@ -23,7 +23,7 @@ targeting SOC Analyst / security+AI internships. Every claim must be measurable.
 ## Commands (keep these working)
 make setup | make samples | make data | make test | make lint | make detect | make train | make eval | make summaries | make api | make ui
 
-Targets for milestones that are not built yet exit with an error naming the milestone.
+`make ui` builds the dashboard, and `make api` serves it with the API.
 
 ## Project decisions
 docs/DECISIONS.md overrides docs/SPEC.md where they differ. Read it before starting a milestone.

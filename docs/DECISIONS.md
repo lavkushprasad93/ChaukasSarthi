@@ -12,6 +12,8 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | 2026-12-18 | `PyYAML` loads Sigma rules | Sigma rules are YAML, which the standard library cannot read |
 | 2026-12-18 | `scikit-learn` trains the ranking model | Gradient boosting, calibration and group-based folds. One minor version is pinned, so that Python 3.11 and 3.12 give the same results |
 | 2026-12-19 | Summaries use a local model through Ollama, not a cloud API | Free, offline, and log data stays on the computer |
+| 2026-12-19 | With several alerts, an incident shows a summary made from a template, and the language model's text below it as a draft | 8 of 13 reviewed texts of such incidents held a wrong statement, and 0 of 7 with a single alert |
+| 2026-12-19 | `fastapi` and `uvicorn` serve the API, `httpx` tests it | Named in the spec; `httpx` is what FastAPI's test client uses |
 | 2026-12-18 | Benign data comes from public datasets, not the developer's own machine | Personal logs must not be used |
 
 ## Defaults, open to change
@@ -52,12 +54,15 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | The language model picks actions from a fixed list | Advice written freely could repeat an order planted in a log |
 | The language model sees short evidence IDs | Real IDs hold file names, which give away the attack in the public datasets |
 | Model answers are committed and replayed by `make eval` | The results can be checked without a GPU or Ollama |
+| The server only listens on this computer and has no login | It serves one analyst and shows raw log data. Other host names and origins are refused |
+| A clone without the datasets shows the APT29 incidents | Anyone can try the dashboard without a 375 MB download |
+| The API reads files into memory instead of a database | 321 incidents load in under a second |
+| The dashboard is written in TypeScript and has no chart, routing or state library | Three pages and one chart do not need them |
+| No font is downloaded | The dashboard has to work offline |
 | CI actions pinned to commit SHAs | Tags can be moved |
 
 ## Open
 
-- Incidents with several alerts: keep the language model's summary as a marked draft, or use the template
-  for them. Decide with the dashboard in M9.
 - An account that is really called "attacker" cannot be named in a summary, because the verifier rejects
   that word. Seen once in the test sample and not changed afterwards.
 - Who reviews the summaries. So far an AI assistant has; an analyst's review would count for more.

@@ -33,6 +33,8 @@ themselves are covered in [RULES_CATALOG.md](RULES_CATALOG.md).
 | A huge incident floods the model | At most 12 alerts and 400 characters each are sent, and the summary input says how many are missing | Details outside the cut are only in the timeline |
 | A damaged or hostile log file breaks the reader | Records that cannot be read are reported and skipped. Files are only read, never run | Bugs in the EVTX parser |
 | A dataset is changed at its source | Downloads are pinned and checked by SHA-256 | None known |
+| Log text runs as a script in the dashboard | React shows it as text, and the server's content security policy forbids foreign and inline scripts | None known |
+| A website opened in the same browser reads the log data or starts the language model | The server listens on 127.0.0.1 only, answers no other host name, sends no CORS headers and refuses drafts asked for by other origins | Programs on this computer can use the API, as it has no login |
 
 There are no secrets: the local model needs no API key. If a cloud provider is ever added, its key
 belongs in `.env`, which git ignores.

@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 to M8 are done.
+Data flow. Each stage is filled in as its milestone lands; M1 to M9 are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -79,3 +79,18 @@ builds them for every recording, writes `data/processed/incidents.jsonl` and mea
 
 `SOC_LLM=off` turns the model off, and `SOC_LLM_MODEL` picks another one. [THREAT_MODEL.md](THREAT_MODEL.md)
 covers log text that tries to steer the model.
+
+## Serve
+
+`api/main.py` builds one FastAPI application that serves the API under `/api` and the built dashboard
+from `ui/dist`. It only reads files that `make eval` wrote.
+
+1. `api/store.py` loads `data/processed/incidents.jsonl` into memory. If it is missing, it loads the
+   campaign incidents in `reports/` instead.
+2. `api/routes.py` answers with the models in `api/models.py`. `/openapi.json` describes every route.
+3. `POST /api/incidents/{id}/draft` runs `summarise` for one incident. The result is kept until the
+   server stops and never written to disk.
+
+The dashboard (`ui/src`) is React with Tailwind. `api.ts` repeats the models in TypeScript, and a test
+compares the field names. Logic without a browser is in `logic.ts`, tested by Node's own test runner. For
+work on the dashboard, run `make api` and, in `ui/`, `npm run dev`.

@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+/* Colours by role. The severity and heat ramps are one hue each and get stronger with the value. */
+:root {
+  --page: #eef2f3;
+  --panel: #ffffff;
+  --ink: #15242b;
+  --muted: #52646c;
+  --line: #d3dcdf;
+  --link: #0d5874;
+  --select: #dcebf0;
+  --band: #103a4b;
+  --low: #e9a15c;
+  --medium: #c4521b;
+  --high: #962410;
+  --critical: #540f0a;
+  --on-low: #15242b;
+  --on-medium: #ffffff;
+  --on-high: #ffffff;
+  --on-critical: #ffffff;
+  --heat-1: #86b9c9;
+  --heat-2: #4f95ad;
+  --heat-3: #20708b;
+  --heat-4: #0b4a60;
+  --on-heat-1: #0c1a20;
+  --on-heat-2: #0c1a20;
+  --on-heat-3: #ffffff;
+  --on-heat-4: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10181d;
+    --panel: #18222a;
+    --ink: #e4ecef;
+    --muted: #9db0b8;
+    --line: #2d3b44;
+    --link: #7cc4dc;
+    --select: #21343f;
+    --band: #0b2a37;
+    --low: #80491f;
+    --medium: #bd6a26;
+    --high: #f29a52;
+    --critical: #ffd9b0;
+    --on-low: #ffffff;
+    --on-medium: #0c1a20;
+    --on-high: #0c1a20;
+    --on-critical: #0c1a20;
+    --heat-1: #23617a;
+    --heat-2: #3485a1;
+    --heat-3: #5cabc5;
+    --heat-4: #a3dcee;
+    --on-heat-1: #ffffff;
+    --on-heat-2: #0c1a20;
+    --on-heat-3: #0c1a20;
+    --on-heat-4: #0c1a20;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-link: var(--link);
+  --color-select: var(--select);
+  --color-band: var(--band);
+  /* DIN faces that come with Windows and macOS, so nothing is downloaded. */
+  --font-sign: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', system-ui, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sign);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  button,
+  select,
+  [type='checkbox'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Marks the alert that was just opened from the chart, the draft or the alert list. */
+@keyframes found {
+  from {
+    background: var(--select);
+  }
+}
+.found {
+  animation: found 2.5s ease-out;
+  box-shadow: inset 3px 0 var(--link);
+}
