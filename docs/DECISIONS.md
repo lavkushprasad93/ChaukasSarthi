@@ -48,6 +48,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | `qwen3.5:4b-q4_K_M` writes the summaries | Fits into 4 GB of video memory and is Apache-2.0. On 20 `dev` incidents it passed the verifier more often than `ministral-3:3b` (20 against 17) |
 | Only a model server on this computer is accepted | Incidents hold host names, accounts and commands |
 | Ollama is called with the standard library | One HTTP request does not need a client package |
+| A summary is a draft next to the timeline, never a replacement for it | Summaries that pass the verifier still hold wrong statements, mostly in incidents with several alerts |
 | The language model picks actions from a fixed list | Advice written freely could repeat an order planted in a log |
 | The language model sees short evidence IDs | Real IDs hold file names, which give away the attack in the public datasets |
 | Model answers are committed and replayed by `make eval` | The results can be checked without a GPU or Ollama |
@@ -55,6 +56,10 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 
 ## Open
 
+- Incidents with several alerts: keep the language model's summary as a marked draft, or use the template
+  for them. Decide with the dashboard in M9.
+- An account that is really called "attacker" cannot be named in a summary, because the verifier rejects
+  that word. Seen once in the test sample and not changed afterwards.
 - Who reviews the summaries. So far an AI assistant has; an analyst's review would count for more.
 
 ## Corrections to the spec

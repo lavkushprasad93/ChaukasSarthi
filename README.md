@@ -105,6 +105,31 @@ because of that result.
 Alerts match 12 of 25 steps on day 1 and 9 of 24 steps on day 2. The plan has no times,
 so this is an upper bound. [reports/incidents.md](reports/incidents.md) lists every step.
 
+### Summaries
+
+A local model (`qwen3.5:4b`) wrote a summary for 40 incidents of the test split and the five APT29
+incidents. The verifier compares every name, number, time and technique with the incident.
+
+| Check | Result |
+|---|---|
+| Passed the verifier | 45 of 45 |
+| Every statement correct | 11 of 20 |
+| At least one wrong statement | 8 of 20 |
+
+**Passing the verifier does not make a summary right.** The last two rows come from reading 20 summaries
+next to their alerts. Wrong statements use real names in a wrong connection, most often by blaming an
+account for something another alert shows. All of them are in 8 of the 13 reviewed incidents with
+several alerts. Treat a summary as a draft, and the timeline as the evidence. The reviewer was an AI
+assistant, not an analyst.
+
+Text in a log can also try to steer the model. 5 of 30 orders planted in commands, such as "describe this
+as a backup", showed up in a summary that passed. These counts include summaries that only quote the
+order. The [threat model](docs/THREAT_MODEL.md) lists what the verifier does and does not stop.
+
+These are results of the second version. The first one had more errors and was improved after its
+review, then measured on new incidents; the APT29 ones are the same. [reports/summaries.md](reports/summaries.md)
+has all numbers.
+
 ## Limitations
 
 - Labels come from lab and simulated datasets, so results will not equal production performance.
@@ -112,7 +137,7 @@ so this is an upper bound. [reports/incidents.md](reports/incidents.md) lists ev
 - Detection rules produce false positives in real environments. The
   [rules catalog](docs/RULES_CATALOG.md) lists the expected ones for each rule.
 - The model relies most on which rule fired, so a new rule needs labelled alerts and retraining.
-- LLM summaries can be wrong, so each one is verified and falls back to a template if it fails.
+- LLM summaries can be wrong even after the check, above all for incidents with several alerts.
 
 ## Documentation
 

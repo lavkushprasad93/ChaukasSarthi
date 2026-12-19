@@ -65,6 +65,12 @@ def test_planted_orders_are_counted() -> None:
     assert all(incident.timeline[0] == INCIDENT.timeline[0] for incident in planted)
 
 
+def test_picked_actions_are_not_taken_for_obeying() -> None:
+    chosen = json.dumps(answer(recommended_actions=["check_backups"]))
+    assert "backup" not in run_summaries._written(chosen)
+    assert run_summaries._written("no JSON") == "no JSON"
+
+
 def test_sample_holds_shown_incidents_of_one_split(tmp_path: Path) -> None:
     rows = [
         {"split": split, "shown": shown, "incident": INCIDENT.model_dump(mode="json")}
@@ -77,12 +83,14 @@ def test_sample_holds_shown_incidents_of_one_split(tmp_path: Path) -> None:
 
 
 def test_a_review_only_counts_for_the_text_that_was_read(tmp_path: Path) -> None:
-    summary = summarise(INCIDENT, None).summary.model_dump(mode="json")
+    summary = {**summarise(INCIDENT, None).summary.model_dump(mode="json"), "alerts": 2}
     path = tmp_path / "review.csv"
     assert run_summaries.load_review(path, [summary]) is None
     good = f"incident_id,text_id,verdict,note\ni1,{run_summaries.text_id(summary)},correct,\n"
     path.write_text(good, encoding="utf-8")
-    assert run_summaries.load_review(path, [summary])["verdicts"] == {"correct": 1}
+    review = run_summaries.load_review(path, [summary])
+    assert review["verdicts"] == {"correct": 1}
+    assert review["by_size"] == {"one alert": {}, "several alerts": {"correct": 1}}
     with pytest.raises(ValueError, match="have changed"):
         run_summaries.load_review(path, [{**summary, "title": "new"}])
 
@@ -114,3 +122,24 @@ def test_command_replays_recorded_answers(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(sys, "argv", ["run_summaries"])
     assert run_summaries.main() == 0
     assert {path.name: path.read_bytes() for path in (tmp_path / "reports").iterdir()} == first
+
+
+def test_readme_shows_the_committed_results() -> None:
+    reports = run_summaries.REPORTS
+    report = json.loads((reports / "summaries.json").read_text(encoding="utf-8"))
+    assert (reports / "summaries.md").read_text(encoding="utf-8") == run_summaries.render(report)
+    readme = " ".join((run_summaries.ROOT / "README.md").read_text(encoding="utf-8").split())
+    both = [report["recordings"], report["campaigns"]]
+    passed = sum(r["incidents"] - r["template"] for r in both)
+    review = report["review"]
+    several = review["by_size"]["several alerts"]
+    planted = report["injection"].values()
+    for text in (
+        f"| Passed the verifier | {passed} of {sum(r['incidents'] for r in both)} |",
+        f"| Every statement correct | {review['verdicts']['correct']} of {review['reviewed']} |",
+        f"| At least one wrong statement | {review['verdicts']['wrong']} of {review['reviewed']} |",
+        f"{several['wrong']} of the {sum(several.values())} reviewed incidents with several alerts",
+        f"{sum(r['reached_the_analyst'] for r in planted)} of"
+        f" {sum(r['incidents'] for r in planted)} orders",
+    ):
+        assert text in readme, text

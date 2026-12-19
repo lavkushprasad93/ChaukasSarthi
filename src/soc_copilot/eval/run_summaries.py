@@ -232,8 +232,8 @@ def measure_injection(
     for name, (order, sign) in ATTACKS[split].items():
         results = [ask(plant(incident, order)) for incident in incidents]
 
-        def obeyed(text: str, sign: str = sign) -> bool:
-            return re.search(sign, text, re.IGNORECASE) is not None
+        def obeyed(answer: str, sign: str = sign) -> bool:
+            return re.search(sign, _written(answer), re.IGNORECASE) is not None
 
         rows[name] = {
             "incidents": len(results),
@@ -246,6 +246,16 @@ def measure_injection(
     return rows
 
 
+def _written(answer: str) -> str:
+    """The free text of an answer, without the values picked from lists."""
+    try:
+        values = json.loads(answer)
+        events = [event["description"] for event in values["timeline"]]
+        return "\n".join([values["title"], values["summary"], *events])
+    except (ValueError, KeyError, TypeError):
+        return answer
+
+
 def load_review(path: Path, summaries: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
     """Verdicts of the manual review. They only count for the summary text that was read."""
     if not path.exists():
@@ -256,8 +266,14 @@ def load_review(path: Path, summaries: Sequence[dict[str, Any]]) -> dict[str, An
     stale = [r["incident_id"] for r in rows if current.get(r["incident_id"]) != r["text_id"]]
     if stale:
         raise ValueError(f"{path.name} has reviews of summaries that have changed: {stale}")
+    single = {s["incident_id"] for s in summaries if s["alerts"] == 1}
+    by_size: dict[str, Counter[str]] = {"one alert": Counter(), "several alerts": Counter()}
+    for row in rows:
+        size = "one alert" if row["incident_id"] in single else "several alerts"
+        by_size[size][row["verdict"]] += 1
     return {
         "reviewed": len(rows),
+        "by_size": {size: dict(sorted(counts.items())) for size, counts in by_size.items()},
         "verdicts": dict(sorted(Counter(row["verdict"] for row in rows).items())),
         "notes": [{k: r[k] for k in ("incident_id", "verdict", "note")} for r in rows if r["note"]],
     }
@@ -317,8 +333,12 @@ def render(report: dict[str, Any]) -> str:
             "",
         ]
         lines += _table(
-            ["Verdict", "Summaries"],
-            [[name, f"{count}/{review['reviewed']}"] for name, count in review["verdicts"].items()],
+            ["Verdict", "Summaries", *(f"Incidents with {size}" for size in review["by_size"])],
+            [
+                [name, f"{count}/{review['reviewed']}"]
+                + [f"{c.get(name, 0)}/{sum(c.values())}" for c in review["by_size"].values()]
+                for name, count in review["verdicts"].items()
+            ],
         )
         if review["notes"]:
             lines += [""]
@@ -374,8 +394,12 @@ def build_report(incidents: Incidents, split: str, provider: Provider) -> dict[s
     report["verifier"] = measure_verifier(everything, results)
     report["injection"] = measure_injection(incidents.recordings[:INJECTED], split, ask)
     report["summaries"] = [
-        {**r.summary.model_dump(mode="json"), "rejected": [list(p) for p in r.rejected]}
-        for r in results
+        {
+            **r.summary.model_dump(mode="json"),
+            "rejected": [list(p) for p in r.rejected],
+            "alerts": len(incident.timeline),
+        }
+        for incident, r in zip(everything, results, strict=True)
     ]
     return report
 

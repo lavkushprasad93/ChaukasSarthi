@@ -1,0 +1,21 @@
+incident_id,text_id,verdict,note
+ff917d60dc931a0b,6ee3614b5a29,wrong,Links the script and the library to an account that those alerts do not name
+da7e3fb088123fa7,562785233bd1,correct,
+9f3b9762e1ec8482,81b20866333e,wrong,Links the log clearing to an account that the alert does not name
+961c2db22e3b52bb,0bef39126157,correct,
+cd745b2b23510b07,acebe6e2754f,correct,
+56c019cdb9d0f7ad,afa489ae6f60,wrong,Says that the library was loaded into System32; it was loaded by a program there
+475075ad05ad29c0,183830e6b8a8,overstated,Speaks of an attempt to establish access; the alert only shows a created account
+501d50efd244c231,a32ab9c60abb,correct,
+0838c02062d7ab4d,370d1dacfd57,wrong,Says that Regsvr32 changed the registry; the alert shows it running a script from the web
+e34b1fa02e4ef413,8199949aa5bf,correct,
+57c4ce6087cdd307,363cb6c2e521,correct,
+ed11a02e5df18b80,becf67dfaefa,correct,
+0fc3772308ff8efc,a39a24d444b0,correct,
+0ca9f1ddaa063d83,3b78bd322119,correct,
+197bafb39eb0e307,e5b3b32f00b6,correct,
+5e49cd53233ae2ea,63eeef8cb5c6,wrong,Blames the account for disabling Defender; the alert shows Defender writing the value
+22dfaee5950fd370,e691e82b9b79,wrong,Says that sdelete64 was started through PowerShell; the alert shows cmd.exe
+8afcd8b42c02058d,f631f33533d6,wrong,Links a file written by svchost.exe to the account that created a user
+ab4788e0dcc41839,7cec83b4c176,wrong,Links the disabling of Defender to an account that the alert does not name
+0cdfa0008cbf584d,96fd74b14c67,correct,
