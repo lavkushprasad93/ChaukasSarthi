@@ -15,6 +15,24 @@ same computer summarises each incident, and a verifier checks the summary. A das
 
 ![Dashboard with an incident of the APT29 recordings](docs/dashboard.png)
 
+## How it works
+
+```mermaid
+flowchart LR
+    logs["Windows logs<br/>EVTX, JSON, Wazuh"] --> ingest["Read into<br/>one event schema"]
+    ingest --> detect["42 Sigma rules<br/>23 ATT&CK techniques"]
+    detect --> rank["Rank alerts<br/>severity, then model"]
+    rank --> join["Join into incidents<br/>by computer and time"]
+    join --> template["Summary<br/>from a template"]
+    join --> llm["Draft by a local<br/>language model"]
+    llm --> verify{"Verifier:<br/>facts in the log?"}
+    verify -- yes --> ui["API and dashboard"]
+    verify -- "no, twice" --> template
+    template --> ui
+```
+
+Everything runs on one computer. [ARCHITECTURE.md](docs/ARCHITECTURE.md) describes each step.
+
 ![ATT&CK coverage matrix](docs/coverage_matrix.svg)
 
 ## Setup
