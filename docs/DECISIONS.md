@@ -71,6 +71,7 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | The rule for admin shares still ignores text files | Widening it because of one lab test would tune the rules to the lab |
 | Three review verdicts were replaced, not kept | The fix changed three sampled incidents. A review counts only for the text that was read, so their replacements were read in the same way |
 | CI actions pinned to commit SHAs | Tags can be moved |
+| The demo video is in the repository, with captions and no voice | It is 2 MB. Captions can be checked against the reports like any other text, and most viewers watch without sound |
 
 ## Open
 

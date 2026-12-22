@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- M11: a demo video of the dashboard and the lab (`docs/demo.mp4`), and the lab in the README.
 - M10: a live lab with Windows, Sysmon, a Wazuh manager and Atomic Red Team tests ([docs/LAB.md](docs/LAB.md)),
   a reader for Windows events stored by Wazuh, its events in `data/lab` and `make lab`.
 - M9: an API (`make api`) and a dashboard (`make ui`) with the incident queue, a chart of each incident by

@@ -8,13 +8,15 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M10 (live lab). Labelled attack and benign logs are downloaded by script, parsed into one
+**Status:** all milestones are done (M0 to M11). Labelled attack and benign logs are downloaded by script, parsed into one
 event schema and checked against 42 Sigma rules for 23 ATT&CK techniques. A trained model ranks the
 alerts, and alerts on one computer are joined into incidents with a timeline. A language model on the
 same computer summarises each incident, and a verifier checks the summary. A dashboard shows the result,
 and a lab with Wazuh and Atomic Red Team tried the rules on new logs.
 
 ![Dashboard with an incident of the APT29 recordings](docs/dashboard.png)
+
+[Demo video](docs/demo.mp4): 2 minutes 39 seconds, with captions and no sound.
 
 ## How it works
 
