@@ -87,9 +87,18 @@ def _flatten_wazuh(win: dict[str, Any]) -> dict[str, Any]:
     return {**data, **system}
 
 
+_XML_ENTITIES = {"&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'", "&amp;": "&"}
+
+
 def _unescape(value: Any) -> Any:  # noqa: ANN401
-    """Undo Wazuh's escaping: it doubles every backslash in the event's values."""
-    return value.replace("\\\\", "\\") if isinstance(value, str) else value
+    """Undo Wazuh's escaping of the event's values.
+
+    Its Windows reader puts a backslash before backslashes and quotes, and keeps XML entities.
+    """
+    if not isinstance(value, str):
+        return value
+    value = re.sub(r"\\(.)", r"\1", value, flags=re.DOTALL)
+    return re.sub("|".join(_XML_ENTITIES), lambda found: _XML_ENTITIES[found[0]], value)
 
 
 def _windows_name(name: str) -> str:

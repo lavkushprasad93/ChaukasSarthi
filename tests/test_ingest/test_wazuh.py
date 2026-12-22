@@ -11,8 +11,8 @@ from chaukas_sarthi.ingest import ingest_file
 
 
 def wazuh(event_id: int, channel: str, **data: str) -> dict[str, Any]:
-    """A record as the manager writes it. It doubles every backslash in the event's values."""
-    data = {key: value.replace("\\", "\\\\") for key, value in data.items()}
+    """A record as the manager writes it, with the escaping of its Windows event reader."""
+    data = {key: wazuh_escape(value) for key, value in data.items()}
     return {
         "timestamp": "2026-12-19T12:00:09.000+0000",
         "agent": {"id": "001", "name": "lab-windows", "ip": "192.168.56.30"},
@@ -33,6 +33,13 @@ def wazuh(event_id: int, channel: str, **data: str) -> dict[str, Any]:
             }
         },
     }
+
+
+def wazuh_escape(value: str) -> str:
+    """Seen in archives.json: XML entities are kept, and backslashes and quotes get a backslash."""
+    for character, entity in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;")):
+        value = value.replace(character, entity)
+    return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def ingest(tmp_path: Path, *records: dict[str, Any]) -> Any:  # noqa: ANN401
@@ -68,6 +75,12 @@ def test_doubled_backslashes_are_undone(tmp_path: Path) -> None:
     (event,) = ingest(tmp_path, record).events
     assert event.fields["ShareName"] == "\\\\*\\C$"
     assert event.fields["RelativeTargetName"] == "a\\b.txt"
+
+
+def test_quotes_and_entities_are_undone(tmp_path: Path) -> None:
+    command = '"cmd.exe" /c net user /add "Admin" & mshta "about:<hta>"'
+    (event,) = ingest(tmp_path, wazuh(1, "Sysmon", commandLine=command)).events
+    assert event.process_commandline == command
 
 
 def test_numbered_parameters_keep_their_name(tmp_path: Path) -> None:
