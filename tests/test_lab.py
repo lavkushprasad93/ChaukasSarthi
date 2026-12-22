@@ -5,7 +5,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from chaukas_sarthi.detect.engine import Detection
-from chaukas_sarthi.eval.run_lab import Run, WazuhAlert, compare, load_runs, render, wazuh_alerts
+from chaukas_sarthi.eval.run_lab import (
+    CONTROL_COMMAND,
+    Run,
+    WazuhAlert,
+    compare,
+    is_control,
+    load_runs,
+    render,
+    wazuh_alerts,
+)
 from chaukas_sarthi.schema import Alert, Event
 
 RUNS = """kind,technique,test,name,start,end
@@ -72,7 +81,13 @@ def test_a_test_is_found_by_an_alert_for_its_technique(tmp_path: Path) -> None:
     assert (shadows["found"], shadows["shown"], shadows["wazuh_level"]) == (False, False, 12)
     assert shadows["other_alerts"] == ["Rule for T1059.001"]
 
-    report = {"events": 1, "alerts": 2, "incidents": [{}], "runs": [ordinary, user, shadows]}
+    report = {
+        "events": 1,
+        "control_events": 0,
+        "alerts": 2,
+        "incidents": [{}],
+        "runs": [ordinary, user, shadows],
+    }
     text = render(report)
     assert "alert for their technique: 1 of 2" in text
     assert "| T1490 | Delete shadows | **missed** |" in text
@@ -86,3 +101,26 @@ def test_only_wazuh_alerts_about_windows_events_count() -> None:
 
     found = wazuh_alerts([line(5), line(2), line(9, win=False), json.dumps({"data": {}})])
     assert [(alert.level, alert.rule) for alert in found] == [(5, "60000")]
+
+
+def test_commands_that_ran_the_lab_are_told_apart() -> None:
+    def process(command: str, parent: str = "") -> Event:
+        return Event(
+            raw_ref="log#1",
+            timestamp=at(0),
+            timestamp_source="recorded",
+            host="LAB",
+            event_id=1,
+            process_commandline=command,
+            parent_commandline=parent,
+        )
+
+    control = f"powershell -encodedcommand {CONTROL_COMMAND}AbCd"
+    assert is_control(process(control))
+    assert is_control(process("whoami.exe", parent=control))
+    assert not is_control(process("powershell -encodedcommand SQBFAFgA"))
+    block = process("").model_copy(update={"event_id": 4104})
+    assert is_control(
+        block.model_copy(update={"script_block": "$ProgressPreference = 'SilentlyContinue'\nls"})
+    )
+    assert not is_control(block.model_copy(update={"script_block": "Invoke-AtomicTest T1047"}))

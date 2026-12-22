@@ -14,6 +14,8 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | 2026-12-19 | Summaries use a local model through Ollama, not a cloud API | Free, offline, and log data stays on the computer |
 | 2026-12-19 | With several alerts, an incident shows a summary made from a template, and the language model's text below it as a draft | 8 of 13 reviewed texts of such incidents held a wrong statement, and 0 of 7 with a single alert |
 | 2026-12-19 | `fastapi` and `uvicorn` serve the API, `httpx` tests it | Named in the spec; `httpx` is what FastAPI's test client uses |
+| 2026-12-19 | The project is called Chaukas Sarthi, before that SOC Copilot | *Chaukas* is watchful and a *sarthi* guides the way, which says what a co-pilot for alerts does |
+| 2026-12-19 | M10, the live lab, is built after all | With the Wazuh manager alone, without its indexer and dashboard, it fits into 3 GB of memory |
 | 2026-12-18 | Benign data comes from public datasets, not the developer's own machine | Personal logs must not be used |
 
 ## Defaults, open to change
@@ -22,7 +24,6 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 |---|---|
 | MIT license | Recommended in SPEC section 14 |
 | No CIC-IDS2017 network track | Optional, and outside the Windows-log focus |
-| Skip M10 (live Wazuh lab) | The development laptop has 12 GB RAM, which is tight for the lab |
 | uv for environments, Python 3.12 locally, 3.11 and 3.12 in CI | Lockfile gives reproducible installs |
 | Public samples are downloaded, not committed | EVTX-ATTACK-SAMPLES is GPL-3.0 and this repository is MIT |
 | Benign logs come from Nextron evtx-baseline | Clean captures from several Windows versions, used by the Sigma project for false-positive tests |
@@ -59,6 +60,16 @@ This file overrides [SPEC.md](SPEC.md) where the two differ.
 | The API reads files into memory instead of a database | 321 incidents load in under a second |
 | The dashboard is written in TypeScript and has no chart, routing or state library | Three pages and one chart do not need them |
 | No font is downloaded | The dashboard has to work offline |
+| The lab runs in two virtual machines without internet, not in Docker | Attack tests need a Windows that can be thrown away, and Docker Desktop alone took 2.4 GB of memory |
+| The lab machines run on QEMU/KVM in WSL 2, not VirtualBox | With Memory Integrity on, VirtualBox was so slow that Windows took over an hour to install and hung at restarts |
+| Events of the commands that ran the lab are left out of its results, and counted | They are not part of the tests. WinRM runs them as encoded PowerShell, which a rule of this project flags |
+| Lab events start with the first run | The task that starts the runs is the lab's own and would otherwise be an alert |
+| The pipeline reads Wazuh's archive, not its alerts | The archive holds every event, so this project's rules decide, not Wazuh's |
+| Lab events are committed, unlike the public datasets | They were made for this project, are small and hold no personal data |
+| The lab is measured apart from the test split | A few tests chosen by the project itself are a demonstration, not a benchmark |
+| The account rule was fixed after the lab, and LAB.md and the README give the count before the fix | It was a real bug: `/add` may come before the name. Reporting only the count after the fix would hide that the lab was no longer unseen for this rule |
+| The rule for admin shares still ignores text files | Widening it because of one lab test would tune the rules to the lab |
+| Three review verdicts were replaced, not kept | The fix changed three sampled incidents. A review counts only for the text that was read, so their replacements were read in the same way |
 | CI actions pinned to commit SHAs | Tags can be moved |
 
 ## Open

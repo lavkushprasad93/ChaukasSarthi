@@ -8,10 +8,11 @@ recorded logs with Sigma-style rules, maps it to MITRE ATT&CK, ranks the alerts 
 model, groups them into incidents, and explains each incident with a summary checked against the
 evidence.
 
-**Status:** M9 (dashboard). Labelled attack and benign logs are downloaded by script, parsed into one
+**Status:** M10 (live lab). Labelled attack and benign logs are downloaded by script, parsed into one
 event schema and checked against 42 Sigma rules for 23 ATT&CK techniques. A trained model ranks the
 alerts, and alerts on one computer are joined into incidents with a timeline. A language model on the
-same computer summarises each incident, and a verifier checks the summary. A dashboard shows the result.
+same computer summarises each incident, and a verifier checks the summary. A dashboard shows the result,
+and a lab with Wazuh and Atomic Red Team tried the rules on new logs.
 
 ![Dashboard with an incident of the APT29 recordings](docs/dashboard.png)
 
@@ -172,6 +173,26 @@ These are results of the second version. The first one had more errors and was i
 review, then measured on new incidents; the APT29 ones are the same. [reports/summaries.md](reports/summaries.md)
 has all numbers.
 
+### A live lab
+
+To see the rules on logs they were not written for, a lab ran 18 [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team)
+tests and 7 pieces of ordinary work on Windows Server 2022 with Sysmon. A Wazuh agent sent the logs to
+a Wazuh manager, and the pipeline read what the manager stored. Both machines ran in KVM on a network
+with no way out. [docs/LAB.md](docs/LAB.md) explains the setup, and `make lab` gives the numbers again
+from the committed events.
+
+| Check | Result |
+|---|---|
+| Attack tests with an alert for their technique | 15 of 18 |
+| Of these, shown to the analyst | 15 of 15 |
+| Ordinary work with an alert | 2 of 7 |
+
+The lab found two bugs. Wazuh doubles backslashes and escapes quotes in what it stores, which the
+reader now undoes. And one rule expected `/add` after the account name, while Atomic Red Team puts it
+before: the first count was 14 of 18. Since that rule was fixed after seeing the lab, that test is no
+longer unseen. Defender stopped two tests before they ran, and the third miss wrote a text file to an
+admin share, which the rule for shares leaves alone. [reports/lab.md](reports/lab.md) has every test.
+
 ## Limitations
 
 - Labels come from lab and simulated datasets, so results will not equal production performance.
@@ -180,6 +201,7 @@ has all numbers.
   [rules catalog](docs/RULES_CATALOG.md) lists the expected ones for each rule.
 - The model relies most on which rule fired, so a new rule needs labelled alerts and retraining.
 - LLM summaries can be wrong even after the check, above all for incidents with several alerts.
+- The live lab is one run of 18 tests on one machine, chosen for techniques the rules cover.
 
 ## Documentation
 
@@ -187,6 +209,7 @@ has all numbers.
 - [Decisions](docs/DECISIONS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Rules catalog](docs/RULES_CATALOG.md)
+- [Live lab](docs/LAB.md)
 - [Evaluation protocol](docs/EVAL_PROTOCOL.md)
 - [Threat model](docs/THREAT_MODEL.md)
 

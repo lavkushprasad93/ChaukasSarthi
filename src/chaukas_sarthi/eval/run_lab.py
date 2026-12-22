@@ -4,6 +4,7 @@ Run it with `make lab`, after `make eval`. docs/LAB.md explains how the logs wer
 data/lab, writes reports/lab.json and reports/lab.md.
 """
 
+import base64
 import csv
 import gzip
 import json
@@ -23,6 +24,7 @@ from chaukas_sarthi.eval.labels import same_technique
 from chaukas_sarthi.eval.run_eval import PROCESSED, REPORTS, ROOT, _table
 from chaukas_sarthi.features.build import AlertRecord, build_features
 from chaukas_sarthi.ingest import ingest_file
+from chaukas_sarthi.schema import Event
 from chaukas_sarthi.triage.predict import load_model
 
 LAB = ROOT / "data" / "lab"
@@ -30,6 +32,10 @@ GROUP = "lab:atomic-red-team"
 # The lowest level that Wazuh itself stores as an alert, and the first that it calls important.
 WAZUH_ALERT, WAZUH_IMPORTANT = 3, 7
 LAST_RUN = timedelta(minutes=2)
+# lab/windows.py runs commands as "powershell -encodedcommand" with this script, so every command
+# that set the lab up or looked at it while the tests ran can be told apart from the tests.
+CONTROL_SCRIPT = "$ProgressPreference = 'SilentlyContinue'"
+CONTROL_COMMAND = base64.b64encode(CONTROL_SCRIPT.encode("utf-16-le")).decode()[:40]
 
 
 class Run(NamedTuple):
@@ -53,6 +59,14 @@ class WazuhAlert(NamedTuple):
     rule: str
     level: int
     title: str
+
+
+def is_control(event: Event) -> bool:
+    """Whether an event comes from the commands that ran the lab, not from what was tested."""
+    commands = (event.process_commandline or "", event.parent_commandline or "")
+    return any(CONTROL_COMMAND in command for command in commands) or (
+        event.script_block or ""
+    ).startswith(CONTROL_SCRIPT)
 
 
 def load_runs(path: Path) -> list[Run]:
@@ -121,7 +135,8 @@ def render(report: dict[str, Any]) -> str:
         "",
         f"{report['events']:,} Windows events from the Wazuh manager, from which the rules of this"
         f" project raised {report['alerts']} alerts in {len(report['incidents'])}"
-        f" {'incident' if len(report['incidents']) == 1 else 'incidents'}.",
+        f" {'incident' if len(report['incidents']) == 1 else 'incidents'}."
+        f" {report['control_events']:,} events of the commands that ran the lab are left out.",
         "",
         f"- Tests with an alert for their technique: {sum(r['found'] for r in attacks)}"
         f" of {len(attacks)}.",
@@ -181,7 +196,8 @@ def main() -> int:
         with archives.open(encoding="utf-8") as lines:
             wazuh = wazuh_alerts(lines)
 
-    detections = Detector(load_rules()).detections(result.events)
+    events = [event for event in result.events if not is_control(event)]
+    detections = Detector(load_rules()).detections(events)
     records = [AlertRecord(d.alert, d.events[0], GROUP) for d in detections]
     scores = load_model(PROCESSED / "model.joblib").score(
         build_features(records, load_rarity(PROCESSED))
@@ -190,7 +206,8 @@ def main() -> int:
     scored = [ScoredAlert(d.alert, d.events[0], s) for d, s in zip(detections, scores, strict=True)]
     shown = {item.alert.alert_id for item in scored if round(item.score, 6) >= threshold}
     report = {
-        "events": len(result.events),
+        "events": len(events),
+        "control_events": len(result.events) - len(events),
         "unreadable": len(result.errors),
         "alerts": len(detections),
         "hidden_alerts": len(detections) - len(shown),

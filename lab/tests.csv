@@ -1,0 +1,19 @@
+order,technique,test,name,arguments
+1,T1059.001,17,PowerShell Command Execution,
+2,T1059.001,10,PowerShell Fileless Script Execution,
+3,T1047,5,WMI Execute Local Process,
+4,T1218.011,2,Rundll32 execute VBscript command,
+5,T1218.005,10,Mshta used to Execute PowerShell,
+6,T1218.010,1,Regsvr32 local COM scriptlet execution,
+7,T1105,7,certutil download (urlcache),
+8,T1136.001,8,Create a new Windows admin user,password=Lab-Atomic-pw7!
+9,T1547.001,1,Reg Key Run,
+10,T1053.005,1,Scheduled Task Startup Script,
+11,T1053.005,7,Scheduled Task Executing Base64 Encoded Commands From Registry,
+12,T1543.003,2,Service Installation CMD,binary_path=C:\Windows\System32\cmd.exe /c echo atomic
+13,T1562.001,16,Tamper with Windows Defender ATP PowerShell,
+14,T1003.001,2,Dump LSASS.exe Memory using comsvcs.dll,
+15,T1021.002,4,Execute command writing output to local Admin Share,
+16,T1490,1,Windows - Delete Volume Shadow Copies,
+17,T1490,4,Windows - Disable Windows Recovery Console Repair,
+18,T1070.001,1,Clear Logs,

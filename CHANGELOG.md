@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- M10: a live lab with Windows, Sysmon, a Wazuh manager and Atomic Red Team tests ([docs/LAB.md](docs/LAB.md)),
+  a reader for Windows events stored by Wazuh, its events in `data/lab` and `make lab`.
 - M9: an API (`make api`) and a dashboard (`make ui`) with the incident queue, a chart of each incident by
   tactic and time, the alert list and an ATT&CK heatmap.
 - M8: incident summaries by a local language model, a verifier that checks them against the incident, a
@@ -26,6 +28,10 @@
 - M0: repository scaffold, Makefile, CI workflow, documentation skeleton and smoke tests.
 
 ### Changed
+- "User Account Created With Net.exe" also matches `/add` before the account name, as found in the
+  lab. All results were measured again, and three summaries of the manual review were read again.
+- The project is called Chaukas Sarthi (चौकस सारथी) instead of SOC Copilot. The package is
+  `chaukas_sarthi`, and the settings start with `CHAUKAS_`.
 - Alerts are ranked by severity first, and the model no longer sees how busy a computer is. The earlier
   model had learned that from recordings of single techniques, and it misjudged the APT29 campaign.
 - `make train` runs its repeats in parallel.
@@ -36,6 +42,7 @@
 - `raw_ref` can carry the path relative to the dataset folder, because datasets reuse file names.
 
 ### Fixed
+- Events stored by Wazuh: doubled backslashes, escaped quotes and XML entities are undone.
 - Times of JSON logs whose local time is marked as UTC, or only has the time of collection. All
   results were measured again.
 - JSON logs are no longer read into memory as a whole.

@@ -1,4 +1,4 @@
-.PHONY: setup samples data test lint detect coverage train eval summaries api ui
+.PHONY: setup samples data test lint detect coverage train eval summaries api ui lab
 
 setup:
 	uv sync --locked
@@ -34,6 +34,10 @@ eval: train
 # Needs Ollama with the model of src/chaukas_sarthi/llm/provider.py. `make eval` replays the answers.
 summaries:
 	uv run --locked python -m chaukas_sarthi.eval.run_summaries --live
+
+# The logs of the live lab, see docs/LAB.md. Run `make eval` first.
+lab:
+	uv run --locked python -m chaukas_sarthi.eval.run_lab
 
 # Serves the API and the dashboard, if it is built, on http://127.0.0.1:8000.
 api:

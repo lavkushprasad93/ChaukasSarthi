@@ -1,0 +1,1907 @@
+{
+  "events": 2180,
+  "control_events": 29,
+  "unreadable": 2,
+  "alerts": 34,
+  "hidden_alerts": 2,
+  "runs": [
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Look at services and disks",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [],
+      "wazuh_level": 4,
+      "wazuh_alerts": [
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Zip a folder of documents",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [],
+      "wazuh_level": 14,
+      "wazuh_alerts": [
+        {
+          "rule": "92212",
+          "level": 14,
+          "title": "Suspicious file compression activity by powershell: C:\\\\Users\\\\Public\\\\Documents\\\\reports.zip"
+        },
+        {
+          "rule": "60608",
+          "level": 4,
+          "title": "Summary event of the report's signatures."
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Read the event log",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "92110",
+          "level": 4,
+          "title": "Detected WinRM activity from 192.168.56.1 to 192.168.56.30"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67028",
+          "level": 3,
+          "title": "Special privileges assigned to new logon."
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "60137",
+          "level": 3,
+          "title": "Windows User Logoff"
+        },
+        {
+          "rule": "60106",
+          "level": 3,
+          "title": "Windows Logon Success"
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Add a nightly report task",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [
+        "Scheduled Task Registered"
+      ],
+      "wazuh_level": 9,
+      "wazuh_alerts": [
+        {
+          "rule": "60602",
+          "level": 9,
+          "title": "Windows application error event."
+        },
+        {
+          "rule": "60646",
+          "level": 5,
+          "title": "License activation (slui.exe) failed."
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "60228",
+          "level": 4,
+          "title": "A scheduled task was created"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "67014",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Add an ordinary account",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [
+        "User Account Created",
+        "User Account Created With Net.exe"
+      ],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "60111",
+          "level": 8,
+          "title": "User account disabled or deleted"
+        },
+        {
+          "rule": "60109",
+          "level": 8,
+          "title": "User account enabled or created"
+        },
+        {
+          "rule": "60160",
+          "level": 5,
+          "title": "Domain Users Group Changed"
+        },
+        {
+          "rule": "60104",
+          "level": 5,
+          "title": "Windows audit failure event"
+        },
+        {
+          "rule": "92110",
+          "level": 4,
+          "title": "Detected WinRM activity from 192.168.56.1 to 192.168.56.30"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92039",
+          "level": 3,
+          "title": "A net.exe account discovery command was initiated"
+        },
+        {
+          "rule": "92033",
+          "level": 3,
+          "title": "Discovery activity spawned via powershell execution"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "92031",
+          "level": 3,
+          "title": "Discovery activity executed"
+        },
+        {
+          "rule": "67028",
+          "level": 3,
+          "title": "Special privileges assigned to new logon."
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "60106",
+          "level": 3,
+          "title": "Windows Logon Success"
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Check the network",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "92110",
+          "level": 4,
+          "title": "Detected WinRM activity from 192.168.56.1 to 192.168.56.30"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67028",
+          "level": 3,
+          "title": "Special privileges assigned to new logon."
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "60137",
+          "level": 3,
+          "title": "Windows User Logoff"
+        },
+        {
+          "rule": "60106",
+          "level": 3,
+          "title": "Windows Logon Success"
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "technique": "",
+      "test": "",
+      "name": "Open and close Notepad",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [],
+      "wazuh_level": 12,
+      "wazuh_alerts": [
+        {
+          "rule": "91822",
+          "level": 12,
+          "title": "Powershell script used \"Invoke-command\" cmdlet to execute sub script"
+        },
+        {
+          "rule": "91820",
+          "level": 4,
+          "title": "Powershell script recursively collected files from a filesystem search"
+        },
+        {
+          "rule": "91819",
+          "level": 4,
+          "title": "Powershell script searching filesystem"
+        },
+        {
+          "rule": "91816",
+          "level": 4,
+          "title": "Powershell script querying system environment variables"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "60137",
+          "level": 3,
+          "title": "Windows User Logoff"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1059.001",
+      "test": "17",
+      "name": "PowerShell Command Execution",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Encoded PowerShell Command Line"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "92057",
+          "level": 12,
+          "title": "Powershell.exe spawned a powershell process which executed a base64 encoded command"
+        },
+        {
+          "rule": "91822",
+          "level": 12,
+          "title": "Powershell script used \"Invoke-command\" cmdlet to execute sub script"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1059.001",
+      "test": "10",
+      "name": "PowerShell Fileless Script Execution",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Encoded PowerShell Command Line",
+        "PowerShell Download or Hidden Command Line"
+      ],
+      "other_alerts": [
+        "Program or Script Written to a User-Writable Folder",
+        "Remote Thread Created",
+        "Remote Thread Created by a Suspicious Process"
+      ],
+      "wazuh_level": 12,
+      "wazuh_alerts": [
+        {
+          "rule": "62123",
+          "level": 12,
+          "title": "Windows Defender: Antimalware platform detected Severe potentially unwanted software (Unknown)"
+        },
+        {
+          "rule": "92217",
+          "level": 6,
+          "title": "Executable dropped in Windows root folder"
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "92110",
+          "level": 4,
+          "title": "Detected WinRM activity from 0:0:0:0:0:0:0:1 to 0:0:0:0:0:0:0:1"
+        },
+        {
+          "rule": "60228",
+          "level": 4,
+          "title": "A scheduled task was created"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "67015",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        },
+        {
+          "rule": "67014",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        },
+        {
+          "rule": "62124",
+          "level": 3,
+          "title": "Windows Defender: Antimalware platform performed an action to protect you from potentially unwanted software (Unknown)"
+        },
+        {
+          "rule": "61104",
+          "level": 3,
+          "title": "Service startup type was changed"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1047",
+      "test": "5",
+      "name": "WMI Execute Local Process",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Process Created Through WMIC",
+        "Program Started by the WMI Provider Host"
+      ],
+      "other_alerts": [
+        "Program or Script Written to a User-Writable Folder"
+      ],
+      "wazuh_level": 6,
+      "wazuh_alerts": [
+        {
+          "rule": "92217",
+          "level": 6,
+          "title": "Executable dropped in Windows root folder"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1218.011",
+      "test": "2",
+      "name": "Rundll32 execute VBscript command",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [
+        "Program or Script Written to a User-Writable Folder",
+        "Remote Thread Created",
+        "Remote Thread Created by a Suspicious Process"
+      ],
+      "wazuh_level": 12,
+      "wazuh_alerts": [
+        {
+          "rule": "62123",
+          "level": 12,
+          "title": "Windows Defender: Antimalware platform detected Severe potentially unwanted software (Unknown)"
+        },
+        {
+          "rule": "92217",
+          "level": 6,
+          "title": "Executable dropped in Windows root folder"
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "67016",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        },
+        {
+          "rule": "62124",
+          "level": 3,
+          "title": "Windows Defender: Antimalware platform performed an action to protect you from potentially unwanted software (Unknown)"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1218.005",
+      "test": "10",
+      "name": "Mshta used to Execute PowerShell",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Suspicious Mshta Execution"
+      ],
+      "other_alerts": [
+        "PowerShell Started Without Profile or Policy",
+        "Program or Script Written to a User-Writable Folder"
+      ],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "92217",
+          "level": 6,
+          "title": "Executable dropped in Windows root folder"
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "60608",
+          "level": 4,
+          "title": "Summary event of the report's signatures."
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "67016",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1218.010",
+      "test": "1",
+      "name": "Regsvr32 local COM scriptlet execution",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Suspicious Regsvr32 Execution"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 4,
+      "wazuh_alerts": [
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "61104",
+          "level": 3,
+          "title": "Service startup type was changed"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1105",
+      "test": "7",
+      "name": "certutil download (urlcache)",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [
+        "Remote Thread Created",
+        "Remote Thread Created by a Suspicious Process"
+      ],
+      "wazuh_level": 12,
+      "wazuh_alerts": [
+        {
+          "rule": "62123",
+          "level": 12,
+          "title": "Windows Defender: Antimalware platform detected Severe potentially unwanted software (Unknown)"
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "92110",
+          "level": 4,
+          "title": "Detected WinRM activity from 0:0:0:0:0:0:0:1 to 0:0:0:0:0:0:0:1"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "62124",
+          "level": 3,
+          "title": "Windows Defender: Antimalware platform performed an action to protect you from potentially unwanted software (Unknown)"
+        },
+        {
+          "rule": "61104",
+          "level": 3,
+          "title": "Service startup type was changed"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1136.001",
+      "test": "8",
+      "name": "Create a new Windows admin user",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "User Account Created With Net.exe"
+      ],
+      "other_alerts": [
+        "Administrators Group Changed With Net.exe"
+      ],
+      "wazuh_level": 12,
+      "wazuh_alerts": [
+        {
+          "rule": "92040",
+          "level": 12,
+          "title": "net1.exe executed a user creation command"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92036",
+          "level": 3,
+          "title": "A C:\\\\Windows\\\\System32\\\\net.exe binary was started by a Windows cmd shell"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "61104",
+          "level": 3,
+          "title": "Service startup type was changed"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1547.001",
+      "test": "1",
+      "name": "Reg Key Run",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Autostart Entry Added to a Run Key"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 10,
+      "wazuh_alerts": [
+        {
+          "rule": "92041",
+          "level": 10,
+          "title": "Value added to registry key has Base64-like pattern"
+        },
+        {
+          "rule": "92302",
+          "level": 6,
+          "title": "Registry entry to be executed on next logon was modified using command line application reg.exe"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1053.005",
+      "test": "1",
+      "name": "Scheduled Task Startup Script",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Scheduled Task Created With a Suspicious Action",
+        "Scheduled Task Registered",
+        "Suspicious Scheduled Task Registered"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 4,
+      "wazuh_alerts": [
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "60228",
+          "level": 4,
+          "title": "A scheduled task was created"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "67014",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1053.005",
+      "test": "7",
+      "name": "Scheduled Task Executing Base64 Encoded Commands From Registry",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Scheduled Task Created With a Suspicious Action",
+        "Scheduled Task Registered",
+        "Suspicious Scheduled Task Registered"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 10,
+      "wazuh_alerts": [
+        {
+          "rule": "92041",
+          "level": 10,
+          "title": "Value added to registry key has Base64-like pattern"
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "60228",
+          "level": 4,
+          "title": "A scheduled task was created"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "67014",
+          "level": 3,
+          "title": "Task Scheduler: ."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1543.003",
+      "test": "2",
+      "name": "Service Installation CMD",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Service Installed"
+      ],
+      "other_alerts": [
+        "Shell Started by a System or Server Process",
+        "Suspicious Service Installed"
+      ],
+      "wazuh_level": 5,
+      "wazuh_alerts": [
+        {
+          "rule": "61138",
+          "level": 5,
+          "title": "New Windows Service Created"
+        },
+        {
+          "rule": "61102",
+          "level": 5,
+          "title": "Windows System error event"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92004",
+          "level": 4,
+          "title": "Powershell process spawned Windows command shell instance"
+        },
+        {
+          "rule": "92307",
+          "level": 3,
+          "title": "Evidence of new service creation found in registry under HKLM\\\\System\\\\CurrentControlSet\\\\Services\\\\AtomicTestService_CMD\\\\ImagePath binary is: C:\\\\Windows\\\\System32\\\\cmd.exe /c echo atomic"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1562.001",
+      "test": "16",
+      "name": "Tamper with Windows Defender ATP PowerShell",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Microsoft Defender Protection Disabled",
+        "Microsoft Defender Tampering Command"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "62154",
+          "level": 5,
+          "title": "Windows Defender: Antimalware platform feature configuration changed"
+        },
+        {
+          "rule": "62152",
+          "level": 5,
+          "title": "Windows Defender: Antivirus real-time protection is disabled"
+        },
+        {
+          "rule": "92154",
+          "level": 4,
+          "title": "Process loaded taskschd.dll module. May be used to create delayed malware execution"
+        },
+        {
+          "rule": "92027",
+          "level": 4,
+          "title": "Powershell process spawned powershell instance"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "62153",
+          "level": 3,
+          "title": "Windows Defender: Antivirus real-time protection feature configuration has changed"
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1003.001",
+      "test": "2",
+      "name": "Dump LSASS.exe Memory using comsvcs.dll",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "LSASS Memory Dump Command",
+        "LSASS Process Memory Access"
+      ],
+      "other_alerts": [
+        "Suspicious Rundll32 Execution"
+      ],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "92027",
+          "level": 4,
+          "title": "Powershell process spawned powershell instance"
+        },
+        {
+          "rule": "91815",
+          "level": 4,
+          "title": "Powershell executing process discovery"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1021.002",
+      "test": "4",
+      "name": "Execute command writing output to local Admin Share",
+      "found": false,
+      "shown": false,
+      "alerts": [],
+      "other_alerts": [],
+      "wazuh_level": 4,
+      "wazuh_alerts": [
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1490",
+      "test": "1",
+      "name": "Windows - Delete Volume Shadow Copies",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Shadow Copies Deleted or Recovery Disabled"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 4,
+      "wazuh_alerts": [
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1490",
+      "test": "4",
+      "name": "Windows - Disable Windows Recovery Console Repair",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Shadow Copies Deleted or Recovery Disabled"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 4,
+      "wazuh_alerts": [
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        }
+      ]
+    },
+    {
+      "kind": "attack",
+      "technique": "T1070.001",
+      "test": "1",
+      "name": "Clear Logs",
+      "found": true,
+      "shown": true,
+      "alerts": [
+        "Windows Event Log Cleared"
+      ],
+      "other_alerts": [],
+      "wazuh_level": 15,
+      "wazuh_alerts": [
+        {
+          "rule": "92213",
+          "level": 15,
+          "title": "Executable file dropped in folder commonly used by malware"
+        },
+        {
+          "rule": "63104",
+          "level": 5,
+          "title": "A Windows log file was cleared"
+        },
+        {
+          "rule": "60702",
+          "level": 5,
+          "title": "The VSS service is shutting down due to idle timeout."
+        },
+        {
+          "rule": "92110",
+          "level": 4,
+          "title": "Detected WinRM activity from 192.168.56.1 to 192.168.56.30"
+        },
+        {
+          "rule": "92052",
+          "level": 4,
+          "title": "Windows command prompt started by an abnormal process"
+        },
+        {
+          "rule": "92032",
+          "level": 3,
+          "title": "Suspicious Windows cmd shell execution"
+        },
+        {
+          "rule": "67028",
+          "level": 3,
+          "title": "Special privileges assigned to new logon."
+        },
+        {
+          "rule": "67027",
+          "level": 3,
+          "title": "A process was created."
+        },
+        {
+          "rule": "60137",
+          "level": 3,
+          "title": "Windows User Logoff"
+        },
+        {
+          "rule": "60106",
+          "level": 3,
+          "title": "Windows Logon Success"
+        }
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "incident_id": "12ec1f3021ebe96b",
+      "host": "LAB-WINDOWS",
+      "users": [
+        "LAB-WINDOWS\\lab",
+        "NT AUTHORITY\\SYSTEM"
+      ],
+      "start": "2026-12-22T17:01:03.343817Z",
+      "end": "2026-12-22T17:21:37.988050Z",
+      "severity": "high",
+      "score": 3.736108574,
+      "techniques": [
+        "T1003.001",
+        "T1047",
+        "T1053.005",
+        "T1055",
+        "T1059",
+        "T1059.001",
+        "T1070.001",
+        "T1098",
+        "T1105",
+        "T1136.001",
+        "T1218.005",
+        "T1218.010",
+        "T1218.011",
+        "T1490",
+        "T1543.003",
+        "T1547.001",
+        "T1562.001",
+        "T1569.002"
+      ],
+      "tactics": [
+        "execution",
+        "persistence",
+        "privilege-escalation",
+        "defense-evasion",
+        "credential-access",
+        "command-and-control",
+        "impact"
+      ],
+      "timeline": [
+        {
+          "time": "2026-12-22T17:01:03.343817Z",
+          "alert_id": "82af225fe196b8bc",
+          "title": "Scheduled Task Registered",
+          "severity": "low",
+          "techniques": [
+            "T1053.005"
+          ],
+          "tactics": [
+            "execution",
+            "persistence",
+            "privilege-escalation"
+          ],
+          "score": 1.175241035,
+          "user": null,
+          "description": "event 106; task: \\Nightly cleanup",
+          "evidence": [
+            "lab/archives.json#298",
+            "lab/archives.json#317",
+            "lab/archives.json#1844",
+            "lab/archives.json#1841",
+            "lab/archives.json#1845",
+            "lab/archives.json#1843",
+            "lab/archives.json#1868",
+            "lab/archives.json#1855"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:01:23.412000Z",
+          "alert_id": "64a90c36aa55b18e",
+          "title": "User Account Created With Net.exe",
+          "severity": "medium",
+          "techniques": [
+            "T1136.001"
+          ],
+          "tactics": [
+            "persistence"
+          ],
+          "score": 2.567237668,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\net.exe; command: \"C:\\Windows\\system32\\net.exe\" user trainee Lab-Trainee-1! /add; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#348",
+            "lab/archives.json#349"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:01:23.528472Z",
+          "alert_id": "61b5fc10a1336e82",
+          "title": "User Account Created",
+          "severity": "low",
+          "techniques": [
+            "T1136.001"
+          ],
+          "tactics": [
+            "persistence"
+          ],
+          "score": 1.254608922,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 4720; account: LAB-WINDOWS\\trainee",
+          "evidence": [
+            "lab/archives.json#368"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:03:34.153000Z",
+          "alert_id": "1e9e9109b11dae85",
+          "title": "Encoded PowerShell Command Line",
+          "severity": "medium",
+          "techniques": [
+            "T1059.001"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 2.237534653,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: powershell.exe -e JgAgACgAZwBjAG0AIAAoACcAaQBlAHsAMAB9ACcAIAAtAGYAIAAnAHgAJwApACkAIAAoACIAVwByACIAKwAiAGkAdAAiACsAIgBlAC0ASAAiACsAIgBvAHMAdAAgACcASAAiACsAIgBlAGwAIgArACIAbABvACwAIABmAHIAIgArACIAbwBtAC...; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#549",
+            "lab/archives.json#558"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:04:37.876789Z",
+          "alert_id": "157698f154ceb7fc",
+          "title": "Encoded PowerShell Command Line",
+          "severity": "medium",
+          "techniques": [
+            "T1059.001"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 2.527767641,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 4688; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: \"powershell.exe\" & {# Encoded payload in next command is the following \\\"\"Set-Content -path \\\"\"$env:SystemRoot/Temp/art-marker.txt\\\"\" -value \\\"\"Hello from the Atomic Red Team\\\"\"\\\"\" reg.exe add \\\"\"HKEY...; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#577"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:04:37.876789Z",
+          "alert_id": "d541bc39fe5d4d52",
+          "title": "PowerShell Download or Hidden Command Line",
+          "severity": "medium",
+          "techniques": [
+            "T1059.001"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 2.53016742,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 4688; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: \"powershell.exe\" & {# Encoded payload in next command is the following \\\"\"Set-Content -path \\\"\"$env:SystemRoot/Temp/art-marker.txt\\\"\" -value \\\"\"Hello from the Atomic Red Team\\\"\"\\\"\" reg.exe add \\\"\"HKEY...; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#577"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:04:37.877000Z",
+          "alert_id": "80640d2bba0b5855",
+          "title": "Remote Thread Created by a Suspicious Process",
+          "severity": "high",
+          "techniques": [
+            "T1055"
+          ],
+          "tactics": [
+            "defense-evasion",
+            "privilege-escalation"
+          ],
+          "score": 3.678297699,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 8; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; target process: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#573",
+            "lab/archives.json#923",
+            "lab/archives.json#1464"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:04:37.877000Z",
+          "alert_id": "909c3e66ecc0eb41",
+          "title": "Remote Thread Created",
+          "severity": "low",
+          "techniques": [
+            "T1055"
+          ],
+          "tactics": [
+            "defense-evasion",
+            "privilege-escalation"
+          ],
+          "score": 1.289635057,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 8; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; target process: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#573",
+            "lab/archives.json#923",
+            "lab/archives.json#1464"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:05:15.933000Z",
+          "alert_id": "4f657f216163191f",
+          "title": "Program or Script Written to a User-Writable Folder",
+          "severity": "low",
+          "techniques": [
+            "T1105"
+          ],
+          "tactics": [
+            "command-and-control"
+          ],
+          "score": 1.05087953,
+          "user": "NT AUTHORITY\\SYSTEM",
+          "description": "event 11; program: C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorsvw.exe; file: C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\Temp\\11f8-0\\mscorlib.ni.dll",
+          "evidence": [
+            "lab/archives.json#677",
+            "lab/archives.json#706",
+            "lab/archives.json#735",
+            "lab/archives.json#742",
+            "lab/archives.json#749",
+            "lab/archives.json#755",
+            "lab/archives.json#763",
+            "lab/archives.json#783",
+            "lab/archives.json#792",
+            "lab/archives.json#802",
+            "lab/archives.json#808",
+            "lab/archives.json#813",
+            "lab/archives.json#823",
+            "lab/archives.json#832",
+            "lab/archives.json#837",
+            "lab/archives.json#841",
+            "lab/archives.json#849",
+            "lab/archives.json#858",
+            "lab/archives.json#866",
+            "lab/archives.json#873",
+            "lab/archives.json#878",
+            "lab/archives.json#887",
+            "lab/archives.json#897",
+            "lab/archives.json#902",
+            "lab/archives.json#908",
+            "lab/archives.json#937",
+            "lab/archives.json#945",
+            "lab/archives.json#953",
+            "lab/archives.json#958",
+            "lab/archives.json#969"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:05:38.489637Z",
+          "alert_id": "9c6dab334cb7c58c",
+          "title": "Process Created Through WMIC",
+          "severity": "medium",
+          "techniques": [
+            "T1047"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 2.368322261,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 4688; program: C:\\Windows\\System32\\wbem\\WMIC.exe; command: wmic process call create notepad.exe; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#772"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:05:38.625000Z",
+          "alert_id": "e5521c525ef4a994",
+          "title": "Program Started by the WMI Provider Host",
+          "severity": "low",
+          "techniques": [
+            "T1047"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 1.694803436,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\notepad.exe; command: notepad.exe; parent: C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+          "evidence": [
+            "lab/archives.json#782",
+            "lab/archives.json#773"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:06:57.425000Z",
+          "alert_id": "30948d69b35d647a",
+          "title": "Program or Script Written to a User-Writable Folder",
+          "severity": "low",
+          "techniques": [
+            "T1105"
+          ],
+          "tactics": [
+            "command-and-control"
+          ],
+          "score": 1.05087953,
+          "user": "NT AUTHORITY\\SYSTEM",
+          "description": "event 11; program: C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\mscorsvw.exe; file: C:\\Windows\\assembly\\NativeImages_v4.0.30319_32\\Temp\\12dc-0\\mscorlib.ni.dll",
+          "evidence": [
+            "lab/archives.json#1034",
+            "lab/archives.json#1039",
+            "lab/archives.json#1047",
+            "lab/archives.json#1057",
+            "lab/archives.json#1063",
+            "lab/archives.json#1070",
+            "lab/archives.json#1085",
+            "lab/archives.json#1101",
+            "lab/archives.json#1110",
+            "lab/archives.json#1118",
+            "lab/archives.json#1127",
+            "lab/archives.json#1132",
+            "lab/archives.json#1140",
+            "lab/archives.json#1145",
+            "lab/archives.json#1154",
+            "lab/archives.json#1164",
+            "lab/archives.json#1168",
+            "lab/archives.json#1185",
+            "lab/archives.json#1200",
+            "lab/archives.json#1211",
+            "lab/archives.json#1216",
+            "lab/archives.json#1238",
+            "lab/archives.json#1248",
+            "lab/archives.json#1253",
+            "lab/archives.json#1260",
+            "lab/archives.json#1267",
+            "lab/archives.json#1274",
+            "lab/archives.json#1280",
+            "lab/archives.json#1285",
+            "lab/archives.json#1357"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:07:40.163000Z",
+          "alert_id": "fd8b218e53e548c9",
+          "title": "Suspicious Mshta Execution",
+          "severity": "high",
+          "techniques": [
+            "T1218.005"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 3.642635585,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\mshta.exe; command: mshta.exe \"about:<hta:application><script language=\"VBScript\">Close(Execute(\"CreateObject(\"\"Wscript.Shell\"\").Run%%20\"\"powershell.exe%%20-nop%%20-Command%%20Write-Host%%20Hello,%%20MSHTA!;Start-Sleep%%...; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#1191",
+            "lab/archives.json#1183"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:07:42.105000Z",
+          "alert_id": "4b785ea3e61f7494",
+          "title": "PowerShell Started Without Profile or Policy",
+          "severity": "low",
+          "techniques": [
+            "T1059.001"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 1.370511626,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -nop -Command Write-Host Hello, MSHTA!;Start-Sleep -Seconds 5; parent: C:\\Windows\\System32\\mshta.exe",
+          "evidence": [
+            "lab/archives.json#1199",
+            "lab/archives.json#1207"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:07:42.105000Z",
+          "alert_id": "ce4decc469dca8a5",
+          "title": "Suspicious Mshta Execution",
+          "severity": "high",
+          "techniques": [
+            "T1218.005"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 3.704300179,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -nop -Command Write-Host Hello, MSHTA!;Start-Sleep -Seconds 5; parent: C:\\Windows\\System32\\mshta.exe",
+          "evidence": [
+            "lab/archives.json#1199",
+            "lab/archives.json#1207"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:08:43.024000Z",
+          "alert_id": "ec170293a01c0e1c",
+          "title": "Suspicious Regsvr32 Execution",
+          "severity": "medium",
+          "techniques": [
+            "T1218.010"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 2.61482245,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\regsvr32.exe; command: C:\\Windows\\system32\\regsvr32.exe /s /u /i:\"C:\\lab\\atomics\\T1218.010\\src\\RegSvr32.sct\" scrobj.dll; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#1445",
+            "lab/archives.json#1451"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:10:44.562000Z",
+          "alert_id": "7a9edab466dc0cf7",
+          "title": "User Account Created With Net.exe",
+          "severity": "medium",
+          "techniques": [
+            "T1136.001"
+          ],
+          "tactics": [
+            "persistence"
+          ],
+          "score": 2.399045631,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\net.exe; command: net user /add \"T1136.001_Admin\" \"Lab-T1136-pass!\"; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#1535",
+            "lab/archives.json#1539"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:11:25.820000Z",
+          "alert_id": "e32a64af912cb8bc",
+          "title": "Administrators Group Changed With Net.exe",
+          "severity": "medium",
+          "techniques": [
+            "T1098"
+          ],
+          "tactics": [
+            "persistence",
+            "privilege-escalation"
+          ],
+          "score": 2.186069048,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\net.exe; command: net localgroup administrators \"T1136.001_Admin\" /add; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#1562",
+            "lab/archives.json#1558"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:12:26.592000Z",
+          "alert_id": "ab2eeb09399cb42a",
+          "title": "Autostart Entry Added to a Run Key",
+          "severity": "medium",
+          "techniques": [
+            "T1547.001"
+          ],
+          "tactics": [
+            "persistence",
+            "privilege-escalation"
+          ],
+          "score": 2.389253846,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 13; program: C:\\Windows\\system32\\reg.exe; registry key: HKU\\S-1-5-21-3063413326-3544008453-1887628846-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Atomic Red Team; registry value: C:\\Path\\AtomicRedTeam.exe",
+          "evidence": [
+            "lab/archives.json#1815"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:13:27.132000Z",
+          "alert_id": "b492acec355875ce",
+          "title": "Scheduled Task Created With a Suspicious Action",
+          "severity": "medium",
+          "techniques": [
+            "T1053.005"
+          ],
+          "tactics": [
+            "execution",
+            "persistence",
+            "privilege-escalation"
+          ],
+          "score": 2.234990641,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\schtasks.exe; command: schtasks /create /tn \"T1053_005_OnLogon\" /sc onlogon /tr \"cmd.exe /c calc.exe\"; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#1826",
+            "lab/archives.json#1838",
+            "lab/archives.json#1834",
+            "lab/archives.json#1842",
+            "lab/archives.json#1862",
+            "lab/archives.json#1854"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:13:27.239291Z",
+          "alert_id": "a15989ed028634b5",
+          "title": "Suspicious Scheduled Task Registered",
+          "severity": "medium",
+          "techniques": [
+            "T1053.005"
+          ],
+          "tactics": [
+            "execution",
+            "persistence",
+            "privilege-escalation"
+          ],
+          "score": 2.322893212,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 4698; task: \\T1053_005_OnLogon",
+          "evidence": [
+            "lab/archives.json#1841",
+            "lab/archives.json#1843",
+            "lab/archives.json#1855"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:15:28.285682Z",
+          "alert_id": "66d62fedf84708ed",
+          "title": "Suspicious Service Installed",
+          "severity": "high",
+          "techniques": [
+            "T1569.002"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 3.30532174,
+          "user": null,
+          "description": "event 7045; service: AtomicTestService_CMD; service program: C:\\Windows\\System32\\cmd.exe /c echo atomic",
+          "evidence": [
+            "lab/archives.json#1901",
+            "lab/archives.json#1885"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:15:28.285682Z",
+          "alert_id": "7d150fb0f02743fb",
+          "title": "Service Installed",
+          "severity": "low",
+          "techniques": [
+            "T1543.003"
+          ],
+          "tactics": [
+            "persistence",
+            "privilege-escalation"
+          ],
+          "score": 1.166088709,
+          "user": null,
+          "description": "event 7045; service: AtomicTestService_CMD; service program: C:\\Windows\\System32\\cmd.exe /c echo atomic",
+          "evidence": [
+            "lab/archives.json#1901",
+            "lab/archives.json#1885"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:15:28.317000Z",
+          "alert_id": "dafa3f5a69831d10",
+          "title": "Shell Started by a System or Server Process",
+          "severity": "high",
+          "techniques": [
+            "T1059"
+          ],
+          "tactics": [
+            "execution"
+          ],
+          "score": 3.205232734,
+          "user": "NT AUTHORITY\\SYSTEM",
+          "description": "event 1; program: C:\\Windows\\System32\\cmd.exe; command: C:\\Windows\\System32\\cmd.exe /c echo atomic; parent: C:\\Windows\\System32\\services.exe",
+          "evidence": [
+            "lab/archives.json#1900",
+            "lab/archives.json#1887"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:16:29.018000Z",
+          "alert_id": "7422a53dcd5e4cfe",
+          "title": "Microsoft Defender Tampering Command",
+          "severity": "high",
+          "techniques": [
+            "T1562.001"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 3.538905676,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: \"powershell.exe\" & {Set-MpPreference -DisableRealtimeMonitoring 1 Set-MpPreference -DisableBehaviorMonitoring 1 Set-MpPreference -DisableScriptScanning 1 Set-MpPreference -DisableBlockAtFirstSeen 1}; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#1913",
+            "lab/archives.json#1917"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:16:33.433107Z",
+          "alert_id": "da090cf02a99d65b",
+          "title": "Microsoft Defender Protection Disabled",
+          "severity": "high",
+          "techniques": [
+            "T1562.001"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 3.295277062,
+          "user": null,
+          "description": "event 5001",
+          "evidence": [
+            "lab/archives.json#1965"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:17:33.015000Z",
+          "alert_id": "6811ec7458956838",
+          "title": "LSASS Memory Dump Command",
+          "severity": "high",
+          "techniques": [
+            "T1003.001"
+          ],
+          "tactics": [
+            "credential-access"
+          ],
+          "score": 3.713273887,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; command: \"powershell.exe\" & {C:\\Windows\\System32\\rundll32.exe C:\\windows\\System32\\comsvcs.dll, MiniDump (Get-Process lsass).id $env:TEMP\\lsass-comsvcs.dmp full}; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#2020",
+            "lab/archives.json#2014"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:17:34.715000Z",
+          "alert_id": "4c6f97011053a3bd",
+          "title": "Suspicious Rundll32 Execution",
+          "severity": "medium",
+          "techniques": [
+            "T1218.011"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 2.458951267,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\rundll32.exe; command: \"C:\\Windows\\System32\\rundll32.exe\" C:\\windows\\System32\\comsvcs.dll MiniDump 696 C:\\Users\\lab\\AppData\\Local\\Temp\\lsass-comsvcs.dmp full; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#2033",
+            "lab/archives.json#2032"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:17:34.715000Z",
+          "alert_id": "b6cbe01471696ac8",
+          "title": "LSASS Memory Dump Command",
+          "severity": "high",
+          "techniques": [
+            "T1003.001"
+          ],
+          "tactics": [
+            "credential-access"
+          ],
+          "score": 3.736108574,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\rundll32.exe; command: \"C:\\Windows\\System32\\rundll32.exe\" C:\\windows\\System32\\comsvcs.dll MiniDump 696 C:\\Users\\lab\\AppData\\Local\\Temp\\lsass-comsvcs.dmp full; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#2033",
+            "lab/archives.json#2032"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:17:34.791000Z",
+          "alert_id": "676214915d0d89b6",
+          "title": "LSASS Process Memory Access",
+          "severity": "high",
+          "techniques": [
+            "T1003.001"
+          ],
+          "tactics": [
+            "credential-access"
+          ],
+          "score": 3.592957058,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 10; program: C:\\Windows\\System32\\rundll32.exe; target process: C:\\Windows\\system32\\lsass.exe",
+          "evidence": [
+            "lab/archives.json#2040"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:19:36.842000Z",
+          "alert_id": "3d769fc4216d46f7",
+          "title": "Shadow Copies Deleted or Recovery Disabled",
+          "severity": "high",
+          "techniques": [
+            "T1490"
+          ],
+          "tactics": [
+            "impact"
+          ],
+          "score": 3.284467511,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\cmd.exe; command: \"cmd.exe\" /c vssadmin.exe delete shadows /all /quiet; parent: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "evidence": [
+            "lab/archives.json#2091",
+            "lab/archives.json#2071",
+            "lab/archives.json#2111",
+            "lab/archives.json#2104"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:19:36.923000Z",
+          "alert_id": "e4bb936fe3c5a7bd",
+          "title": "Shadow Copies Deleted or Recovery Disabled",
+          "severity": "high",
+          "techniques": [
+            "T1490"
+          ],
+          "tactics": [
+            "impact"
+          ],
+          "score": 3.2898942,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\vssadmin.exe; command: vssadmin.exe delete shadows /all /quiet; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#2093",
+            "lab/archives.json#2073"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:20:37.577000Z",
+          "alert_id": "624d31dc8d7b4b67",
+          "title": "Shadow Copies Deleted or Recovery Disabled",
+          "severity": "high",
+          "techniques": [
+            "T1490"
+          ],
+          "tactics": [
+            "impact"
+          ],
+          "score": 3.224853651,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 1; program: C:\\Windows\\System32\\bcdedit.exe; command: bcdedit.exe /set {default} bootstatuspolicy ignoreallfailures; parent: C:\\Windows\\System32\\cmd.exe",
+          "evidence": [
+            "lab/archives.json#2113",
+            "lab/archives.json#2106",
+            "lab/archives.json#2115",
+            "lab/archives.json#2107"
+          ]
+        },
+        {
+          "time": "2026-12-22T17:21:37.988050Z",
+          "alert_id": "46dd2a17954a0438",
+          "title": "Windows Event Log Cleared",
+          "severity": "high",
+          "techniques": [
+            "T1070.001"
+          ],
+          "tactics": [
+            "defense-evasion"
+          ],
+          "score": 3.636778375,
+          "user": "LAB-WINDOWS\\lab",
+          "description": "event 104",
+          "evidence": [
+            "lab/archives.json#2121"
+          ]
+        }
+      ]
+    }
+  ]
+}

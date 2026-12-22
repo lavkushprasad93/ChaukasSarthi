@@ -1,6 +1,6 @@
 # Architecture
 
-Data flow. Each stage is filled in as its milestone lands; M1 to M9 are done.
+Data flow. Each stage is filled in as its milestone lands; all are done.
 
 | Stage | Package | Milestone |
 |---|---|---|
@@ -12,6 +12,7 @@ Data flow. Each stage is filled in as its milestone lands; M1 to M9 are done.
 | Correlation | `chaukas_sarthi.correlate` | M7 |
 | LLM summary and verifier | `chaukas_sarthi.llm` | M8 |
 | API and dashboard | `chaukas_sarthi.api`, `ui/` | M9 |
+| Live lab | `lab/`, `chaukas_sarthi.eval.run_lab` | M10 |
 
 ## Ingest
 
