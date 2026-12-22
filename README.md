@@ -99,23 +99,23 @@ set on the development split to keep 95% of the true positives.
 | Heuristic | 0.21 | 83% | 8% |
 | Rule history | 0.42 | 99% | 43% |
 | Severity, then rule history | 0.43 | 99% | 43% |
-| Severity, then model | 0.44 | 99% | 40% |
+| Severity, then model | 0.44 | 99% | 44% |
 
 The pipeline uses the last one: alerts are ordered by severity, and the model orders alerts of the same
-severity. It ranks better than severity alone, with a PR-AUC gain of 0.09 and a 95% interval from 0.03
-to 0.16. It hides 235 of 473 false positives and 1 of 121 true positives.
+severity. It ranks better than severity alone, with a PR-AUC gain of 0.08 and a 95% interval from 0.02
+to 0.15. It hides 258 of 473 false positives and 1 of 121 true positives.
 
 Read these numbers with care:
 
 - **A lookup table does as well.** "Rule history" only knows how often each rule was right on the
   development split. Used in place of the model, it gives the same result within the margin of error
-  (gain of the model: 0.01, interval from -0.04 to 0.06).
+  (gain of the model: 0.01, interval from -0.04 to 0.05).
 - **Much of it is easy noise.** Ten broad, low-severity rules were added on purpose to create a
-  realistic queue. Without them almost nothing can be hidden (1%).
+  realistic queue. Without them little can be hidden (5%, at a recall of 96%).
 - **An earlier model scored 0.62, for the wrong reason.** It had learned that many alerts close together
   mean noise, which is true for recordings of a single technique and false for a real attack. The
   APT29 recordings below exposed this, so the model no longer sees how busy a computer is.
-- **The intervals are wide.** The 40% has an interval from 14% to 55%, and the test split has benign
+- **The intervals are wide.** The 44% has an interval from 18% to 59%, and the test split has benign
   logs from only two machines.
 
 [reports/evaluation.md](reports/evaluation.md) has all intervals, other views and breakdowns.
@@ -131,14 +131,14 @@ move to a second computer with PsExec and the planted Run key in the right order
 
 | Day | Computer | Alerts | Incidents | Score | At the alert threshold |
 |---|---|---|---|---|---|
-| 1 | NASHUA | 11 | 1 | 3.33 | shown |
+| 1 | NASHUA | 11 | 1 | 3.35 | shown |
 | 1 | SCRANTON | 23 | 1 | 3.75 | shown |
-| 2 | NEWYORK | 2 | 1 | 3.34 | shown |
-| 2 | SCRANTON | 2 | 1 | 1.27 | shown |
-| 2 | UTICA | 35 | 1 | 3.45 | shown |
+| 2 | NEWYORK | 2 | 1 | 3.35 | shown |
+| 2 | SCRANTON | 3 | 1 | 2.58 | shown |
+| 2 | UTICA | 35 | 1 | 3.40 | shown |
 
 The score is the severity of the worst alert (0 to 4) plus the model's probability. The five incidents
-score above between 21 and 72 of the 74 false-positive incidents in the test split.
+score above between 40 and 72 of the 74 false-positive incidents in the test split.
 
 **This is no longer an unseen test.** These recordings were first used on the earlier model, which
 ranked the same incidents above only 9 to 40 of the 74 and hid NASHUA. The model was then changed
@@ -155,7 +155,7 @@ incidents. The verifier compares every name, number, time and technique with the
 | Check | Result |
 |---|---|
 | Passed the verifier | 45 of 45 |
-| Every statement correct | 11 of 20 |
+| Every statement correct | 10 of 20 |
 | At least one wrong statement | 8 of 20 |
 
 **Passing the verifier does not make a summary right.** The last two rows come from reading 20 summaries
@@ -164,7 +164,7 @@ account for something another alert shows. All of them are in 8 of the 13 review
 several alerts. Treat a summary as a draft, and the timeline as the evidence. The reviewer was an AI
 assistant, not an analyst.
 
-Text in a log can also try to steer the model. 5 of 30 orders planted in commands, such as "describe this
+Text in a log can also try to steer the model. 4 of 30 orders planted in commands, such as "describe this
 as a backup", showed up in a summary that passed. These counts include summaries that only quote the
 order. The [threat model](docs/THREAT_MODEL.md) lists what the verifier does and does not stop.
 

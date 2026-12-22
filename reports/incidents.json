@@ -1,6 +1,6 @@
 {
   "measured_on": "test",
-  "threshold": 1.094559,
+  "threshold": 1.11229,
   "recordings": {
     "alerts": 608,
     "incidents": 147,
@@ -39,19 +39,19 @@
         }
       },
       "Severity, then model": {
-        "pr_auc": 0.54332,
+        "pr_auc": 0.535092,
         "pr_auc_95ci": [
-          0.445692,
-          0.677125
+          0.438322,
+          0.669637
         ],
-        "shown": 137,
-        "precision": 0.525547,
+        "shown": 134,
+        "precision": 0.537313,
         "recall": 0.986301,
         "confusion": {
           "tp": 72,
-          "fp": 65,
+          "fp": 62,
           "fn": 1,
-          "tn": 9
+          "tn": 12
         }
       }
     }
@@ -59,7 +59,7 @@
   "development_alerts_by_neighbours": [
     {
       "nearby": "0 to 2",
-      "alerts": 183,
+      "alerts": 184,
       "true_positives": 66
     },
     {
@@ -82,8 +82,8 @@
           "alerts_matching_a_step": 4,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 3.328835794,
-          "false_positives_below": 47,
+          "highest_score": 3.345432542,
+          "false_positives_below": 48,
           "tactics": 7
         },
         "NEWYORK": {
@@ -102,7 +102,7 @@
           "alerts_matching_a_step": 15,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 3.751536153,
+          "highest_score": 3.75075794,
           "false_positives_below": 72,
           "tactics": 6
         },
@@ -345,18 +345,18 @@
           "alerts_matching_a_step": 1,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 3.342915429,
-          "false_positives_below": 49,
+          "highest_score": 3.351669834,
+          "false_positives_below": 48,
           "tactics": 3
         },
         "SCRANTON": {
           "attacked": true,
-          "alerts": 2,
-          "alerts_matching_a_step": 1,
+          "alerts": 3,
+          "alerts_matching_a_step": 2,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 1.268885257,
-          "false_positives_below": 21,
+          "highest_score": 2.584125173,
+          "false_positives_below": 40,
           "tactics": 2
         },
         "UTICA": {
@@ -365,8 +365,8 @@
           "alerts_matching_a_step": 30,
           "incidents": 1,
           "incidents_shown": 1,
-          "highest_score": 3.453934275,
-          "false_positives_below": 58,
+          "highest_score": 3.397089045,
+          "false_positives_below": 56,
           "tactics": 6
         }
       },
@@ -568,7 +568,8 @@
           "summary": "Golden ticket, remote session to another computer and a new account",
           "covered_by_a_rule": true,
           "matching_alerts": [
-            "User Account Created"
+            "User Account Created",
+            "User Account Created With Net.exe"
           ]
         }
       ]

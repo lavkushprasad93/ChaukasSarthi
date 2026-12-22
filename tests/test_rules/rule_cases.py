@@ -199,6 +199,8 @@ CASES: dict[str, tuple[list[Case], list[Case]]] = {
     "proc_creation_net_user_add": (
         [
             process(SYSTEM32 + "net.exe", "net user helper Passw0rd /add"),
+            # The order that Atomic Red Team uses, found in the live lab.
+            process(SYSTEM32 + "net.exe", 'net  user /add "helper" "Passw0rd"'),
             process(SYSTEM32 + "net1.exe", "net1 user helper /ad", SYSTEM32 + "cmd.exe"),
         ],
         [

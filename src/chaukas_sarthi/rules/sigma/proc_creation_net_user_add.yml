@@ -21,7 +21,8 @@ detection:
         - net.exe
         - net1.exe
   command:
-    CommandLine|re: '(?i)\suser\s.*\s/ad?d?\b'
+    # /add may come before or after the name.
+    CommandLine|re: '(?i)\suser\s(.*\s)?/ad?d?\b'
   # net.exe passes the command on to net1.exe, which would raise a second alert.
   filter_child:
     Image|endswith: '\net1.exe'

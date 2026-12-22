@@ -10,7 +10,7 @@ Written by `make eval`. Do not edit. The method is in [EVAL_PROTOCOL.md](../docs
 |---|---|---|---|---|---|---|
 | Severity | 0.496 [0.398, 0.601] | 147 | 50% | 100% | 0 | 74 |
 | Severity, then rule history | 0.534 [0.431, 0.649] | 131 | 55% | 99% | 1 | 59 |
-| Severity, then model | 0.543 [0.446, 0.677] | 137 | 53% | 99% | 1 | 65 |
+| Severity, then model | 0.535 [0.438, 0.670] | 134 | 54% | 99% | 1 | 62 |
 
 ## Campaign otrf:apt29-day1
 
@@ -18,7 +18,7 @@ Full timelines: [campaign_timelines.json](campaign_timelines.json).
 
 | Host | Attacked | Alerts | Matching a step | Incidents | Shown | Highest score | False-positive incidents below it | Most tactics in one |
 |---|---|---|---|---|---|---|---|---|
-| NASHUA | yes | 11 | 4 | 1 | 1 | 3.33 | 47 of 74 | 7 |
+| NASHUA | yes | 11 | 4 | 1 | 1 | 3.35 | 48 of 74 | 7 |
 | NEWYORK | no | 0 | 0 | 0 | 0 | n/a | n/a | 0 |
 | SCRANTON | yes | 23 | 15 | 1 | 1 | 3.75 | 72 of 74 | 6 |
 | UTICA | no | 0 | 0 | 0 | 0 | n/a | n/a | 0 |
@@ -60,9 +60,9 @@ Full timelines: [campaign_timelines.json](campaign_timelines.json).
 | Host | Attacked | Alerts | Matching a step | Incidents | Shown | Highest score | False-positive incidents below it | Most tactics in one |
 |---|---|---|---|---|---|---|---|---|
 | NASHUA | no | 0 | 0 | 0 | 0 | n/a | n/a | 0 |
-| NEWYORK | yes | 2 | 1 | 1 | 1 | 3.34 | 49 of 74 | 3 |
-| SCRANTON | yes | 2 | 1 | 1 | 1 | 1.27 | 21 of 74 | 2 |
-| UTICA | yes | 35 | 30 | 1 | 1 | 3.45 | 58 of 74 | 6 |
+| NEWYORK | yes | 2 | 1 | 1 | 1 | 3.35 | 48 of 74 | 3 |
+| SCRANTON | yes | 3 | 2 | 1 | 1 | 2.58 | 40 of 74 | 2 |
+| UTICA | yes | 35 | 30 | 1 | 1 | 3.40 | 56 of 74 | 6 |
 
 9 of 24 steps have a matching alert: one on the step's host for one of its techniques. 9 steps use a technique that a rule covers.
 
@@ -91,7 +91,7 @@ Full timelines: [campaign_timelines.json](campaign_timelines.json).
 | 19.B | UTICA | Files are deleted from inside PowerShell | yes | Remote Thread Created |
 | 19.C | UTICA | Files are deleted from inside PowerShell | yes | Remote Thread Created |
 | 20.A | UTICA | After a reboot both persistence methods start | yes | Encoded PowerShell Command Line; PowerShell Download or Hidden Command Line; PowerShell Started Without Profile or Policy; Suspicious PowerShell Script Block; Suspicious Rundll32 Execution |
-| 20.B | UTICA, SCRANTON | Golden ticket, remote session to another computer and a new account | yes | User Account Created |
+| 20.B | UTICA, SCRANTON | Golden ticket, remote session to another computer and a new account | yes | User Account Created; User Account Created With Net.exe |
 
 ## Why the model ignores how busy a computer is
 
@@ -99,6 +99,6 @@ Judged alerts of the development split, which the model learned from, by the num
 
 | Other alerts nearby | Alerts | True positives |
 |---|---|---|
-| 0 to 2 | 183 | 66 |
+| 0 to 2 | 184 | 66 |
 | 3 to 9 | 103 | 20 |
 | 10 or more | 111 | 0 |

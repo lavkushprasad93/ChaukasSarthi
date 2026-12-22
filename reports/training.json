@@ -1,119 +1,119 @@
 {
   "split": "dev",
-  "alerts": 397,
+  "alerts": 398,
   "true_positives": 86,
   "groups": 85,
   "folds": 5,
   "repeats": 5,
-  "severity_pr_auc": 0.624027,
-  "severity_then_rule_history_pr_auc": 0.709719,
+  "severity_pr_auc": 0.622318,
+  "severity_then_rule_history_pr_auc": 0.70816,
   "logistic_regression": {
-    "pr_auc": 0.662796,
-    "lowest": 0.608276,
-    "highest": 0.720686
+    "pr_auc": 0.669768,
+    "lowest": 0.612907,
+    "highest": 0.72277
   },
   "gradient_boosting": [
     {
       "max_leaf_nodes": 4,
       "min_samples_leaf": 5,
-      "pr_auc": 0.673654,
-      "lowest": 0.648313,
-      "highest": 0.724071,
+      "pr_auc": 0.676748,
+      "lowest": 0.651335,
+      "highest": 0.715627,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 4,
       "min_samples_leaf": 10,
-      "pr_auc": 0.67327,
-      "lowest": 0.644395,
-      "highest": 0.722169,
+      "pr_auc": 0.676435,
+      "lowest": 0.636306,
+      "highest": 0.7149,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 4,
       "min_samples_leaf": 20,
-      "pr_auc": 0.685482,
-      "lowest": 0.652678,
-      "highest": 0.7263,
+      "pr_auc": 0.683471,
+      "lowest": 0.646498,
+      "highest": 0.73375,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 8,
       "min_samples_leaf": 5,
-      "pr_auc": 0.689103,
-      "lowest": 0.651607,
-      "highest": 0.744794,
+      "pr_auc": 0.699544,
+      "lowest": 0.64997,
+      "highest": 0.750154,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 8,
       "min_samples_leaf": 10,
-      "pr_auc": 0.694398,
-      "lowest": 0.664287,
-      "highest": 0.734614,
+      "pr_auc": 0.69576,
+      "lowest": 0.65599,
+      "highest": 0.750785,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 8,
       "min_samples_leaf": 20,
-      "pr_auc": 0.69602,
-      "lowest": 0.658178,
-      "highest": 0.751846,
+      "pr_auc": 0.702034,
+      "lowest": 0.661315,
+      "highest": 0.764528,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 16,
       "min_samples_leaf": 5,
-      "pr_auc": 0.70062,
-      "lowest": 0.65153,
-      "highest": 0.759828,
+      "pr_auc": 0.718074,
+      "lowest": 0.670759,
+      "highest": 0.761358,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 16,
       "min_samples_leaf": 10,
-      "pr_auc": 0.705736,
-      "lowest": 0.664615,
-      "highest": 0.752993,
+      "pr_auc": 0.708445,
+      "lowest": 0.668793,
+      "highest": 0.762747,
       "repeats_above_severity": 5
     },
     {
       "max_leaf_nodes": 16,
       "min_samples_leaf": 20,
-      "pr_auc": 0.697629,
-      "lowest": 0.661918,
-      "highest": 0.748638,
+      "pr_auc": 0.708511,
+      "lowest": 0.675443,
+      "highest": 0.7669,
       "repeats_above_severity": 5
     }
   ],
   "chosen": {
     "max_leaf_nodes": 16,
-    "min_samples_leaf": 10,
-    "pr_auc": 0.705736,
-    "lowest": 0.664615,
-    "highest": 0.752993,
+    "min_samples_leaf": 5,
+    "pr_auc": 0.718074,
+    "lowest": 0.670759,
+    "highest": 0.761358,
     "repeats_above_severity": 5
   },
   "probability_only": {
-    "pr_auc": 0.591248,
-    "lowest": 0.549753,
-    "highest": 0.638131
+    "pr_auc": 0.61108,
+    "lowest": 0.569104,
+    "highest": 0.653396
   },
   "probability_only_with_nearby_alerts": {
-    "pr_auc": 0.713574,
-    "lowest": 0.67509,
-    "highest": 0.763963
+    "pr_auc": 0.700842,
+    "lowest": 0.644441,
+    "highest": 0.735662
   },
   "importance": {
-    "severity": 0.391149,
-    "rule": 0.028538,
-    "repeats": 0.017033,
-    "user_type": 0.015385,
-    "tactic": 0.014262,
-    "command_length": 0.013078,
-    "command_entropy": 0.004447,
-    "program_folder": 0.004297,
-    "parent_child_share": -0.002713,
-    "program_share": -0.006449
+    "severity": 0.410642,
+    "rule": 0.039903,
+    "tactic": 0.020717,
+    "command_length": 0.01703,
+    "repeats": 0.013722,
+    "user_type": 0.004635,
+    "program_folder": 0.00273,
+    "command_entropy": 0.002621,
+    "program_share": -0.000467,
+    "parent_child_share": -0.000979
   }
 }

@@ -138,7 +138,8 @@ for an hour.
 
 ## proc_creation_net_user_add
 
-- **Logic:** `net user ... /add`, reported once even though `net.exe` starts `net1.exe`.
+- **Logic:** `net user` with `/add` before or after the name, reported once even though `net.exe`
+  starts `net1.exe`.
 - **Expected false positives:** setup scripts.
 - **Misses:** accounts created through PowerShell, the API or a graphical tool. The event-based rule
   covers those.
