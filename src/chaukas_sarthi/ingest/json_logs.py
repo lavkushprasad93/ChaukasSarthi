@@ -79,8 +79,17 @@ def _flatten_wazuh(win: dict[str, Any]) -> dict[str, Any]:
     system = {flat: win["system"][key] for key, flat in _WAZUH_KEYS.items() if key in win["system"]}
     # "eventdata", or a section named after the event, such as "logFileCleared".
     sections = [section for name, section in win.items() if name != "system"]
-    data = {_windows_name(key): value for section in sections for key, value in section.items()}
+    data = {
+        _windows_name(key): _unescape(value)
+        for section in sections
+        for key, value in section.items()
+    }
     return {**data, **system}
+
+
+def _unescape(value: Any) -> Any:  # noqa: ANN401
+    """Undo Wazuh's escaping: it doubles every backslash in the event's values."""
+    return value.replace("\\\\", "\\") if isinstance(value, str) else value
 
 
 def _windows_name(name: str) -> str:

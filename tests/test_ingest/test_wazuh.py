@@ -11,6 +11,8 @@ from chaukas_sarthi.ingest import ingest_file
 
 
 def wazuh(event_id: int, channel: str, **data: str) -> dict[str, Any]:
+    """A record as the manager writes it. It doubles every backslash in the event's values."""
+    data = {key: value.replace("\\", "\\\\") for key, value in data.items()}
     return {
         "timestamp": "2026-12-19T12:00:09.000+0000",
         "agent": {"id": "001", "name": "lab-windows", "ip": "192.168.56.30"},
@@ -59,6 +61,13 @@ def test_fields_get_their_windows_names_back(tmp_path: Path) -> None:
     assert (event.process_id, event.parent_process_id) == (16, 32)
     assert event.user == "LAB\\admin"
     assert event.fields["CommandLine"] == "net  user"
+
+
+def test_doubled_backslashes_are_undone(tmp_path: Path) -> None:
+    record = wazuh(5145, "Security", shareName="\\\\*\\C$", relativeTargetName="a\\b.txt")
+    (event,) = ingest(tmp_path, record).events
+    assert event.fields["ShareName"] == "\\\\*\\C$"
+    assert event.fields["RelativeTargetName"] == "a\\b.txt"
 
 
 def test_numbered_parameters_keep_their_name(tmp_path: Path) -> None:
